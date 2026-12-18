@@ -2,19 +2,21 @@ name: Daily morning brief
 
 on:
   schedule:
-    # 11 AM Toronto time year-round: 16:00 UTC in winter, 15:00 UTC in summer.
-    # Both run; the first step skips whichever one isn't 11 AM in Toronto.
-    - cron: "0 15 * * 1-5"
-    - cron: "0 16 * * 1-5"
+    # Aim for 11 AM Toronto. GitHub often starts scheduled runs late, so there are
+    # three tries (10, 11 and 12 o'clock in winter). The first step makes sure only
+    # one of them makes the brief: it waits until 11 AM and skips if today's is out.
+    - cron: "7 15 * * 1-5"
+    - cron: "7 16 * * 1-5"
+    - cron: "7 17 * * 1-5"
   workflow_dispatch:
     inputs:
       mode:
-        description: "site-only = rebuild website, no cost | no-podcast = new brief, no audio or email | full = everything"
+        description: "site-only = rebuild website, no cost | no-email = new brief, no email | full = new brief + email"
         type: choice
         default: site-only
         options:
           - site-only
-          - no-podcast
+          - no-email
           - full
 
 permissions:
@@ -24,18 +26,28 @@ jobs:
   brief:
     runs-on: ubuntu-latest
     steps:
-      - name: Check it's 11 AM in Toronto
+      - uses: actions/checkout@v4
+      - name: Check it's time for today's brief
         id: gate
         run: |
-          H=$(TZ=America/Toronto date +%H)
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$H" != "11" ]; then
-            echo "It's ${H}:00 in Toronto, not 11. Skipping this run."
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "Started by hand. Going ahead."
+            echo "go=yes" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          H=$(TZ=America/Toronto date +%-H)
+          D=$(TZ=America/Toronto date +%F)
+          if [ "$H" -lt 11 ]; then
+            echo "It's ${H}:xx in Toronto, before 11. Skipping this run."
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          elif [ "$H" -ge 16 ]; then
+            echo "It's ${H}:xx in Toronto, too late for a morning brief. Skipping."
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          elif [ -f "docs/days/$D.json" ]; then
+            echo "Today's brief ($D) is already out. Skipping."
             echo "go=no" >> "$GITHUB_OUTPUT"
           else
             echo "go=yes" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
-        if: steps.gate.outputs.go == 'yes'
       - uses: actions/setup-python@v5
         if: steps.gate.outputs.go == 'yes'
         with:
@@ -48,13 +60,12 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           BRIEF_TO: ${{ secrets.BRIEF_TO }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          FLAGS: ${{ github.event.inputs.mode == 'site-only' && '--rebuild-site' || (github.event.inputs.mode == 'no-podcast' && '--no-podcast --no-email' || '') }}
+          FLAGS: ${{ github.event.inputs.mode == 'site-only' && '--rebuild-site' || (github.event.inputs.mode == 'no-email' && '--no-email' || '') }}
       - name: Publish website
         if: steps.gate.outputs.go == 'yes'
         run: |
