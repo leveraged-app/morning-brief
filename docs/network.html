@@ -109,6 +109,83 @@ footer{color:#6E7684;font-size:12px;margin:26px 2px 0;text-align:center}
 footer a{color:#98A1B0}
 .agree{display:flex;gap:10px;align-items:flex-start;margin:12px 2px 4px;font-size:14px;color:#C6CCD6;cursor:pointer}
 .agree input{width:20px;height:20px;margin:1px 0 0;accent-color:#3DDC97;flex-shrink:0}
+/* ---- shared motion (all Leveraged pages) ---- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:lv-vt-out .16s ease both}
+::view-transition-new(root){animation:lv-vt-in .3s cubic-bezier(.2,.8,.2,1) both}
+.tabbar{view-transition-name:lv-tabbar}
+::view-transition-group(lv-tabbar),::view-transition-old(lv-tabbar),::view-transition-new(lv-tabbar){animation:none}
+@keyframes lv-vt-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes lv-vt-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes lv-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lv-pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes lv-shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+.lv-stagger>*{animation:lv-in .45s cubic-bezier(.2,.8,.2,1) backwards}
+.lv-stagger>*:nth-child(1){animation-delay:.02s}.lv-stagger>*:nth-child(2){animation-delay:.06s}
+.lv-stagger>*:nth-child(3){animation-delay:.10s}.lv-stagger>*:nth-child(4){animation-delay:.14s}
+.lv-stagger>*:nth-child(5){animation-delay:.18s}.lv-stagger>*:nth-child(6){animation-delay:.22s}
+.lv-stagger>*:nth-child(7){animation-delay:.26s}.lv-stagger>*:nth-child(8){animation-delay:.30s}
+.lv-stagger>*:nth-child(n+9){animation-delay:.34s}
+.skel{border-radius:14px;background:linear-gradient(90deg,#151B24 25%,#1F2733 50%,#151B24 75%);background-size:200% 100%;animation:lv-shimmer 1.3s linear infinite}
+.tabbar a{transition:color .2s}
+.tabbar a svg{transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+.tabbar a:active svg{transform:scale(.85)}
+.tabbar a.on svg,.tabbar a[aria-current="page"] svg{animation:lv-pop .45s cubic-bezier(.2,1.6,.4,1)}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  .lv-stagger>*,.skel,.tabbar a svg{animation:none!important}
+}
+
+.tracks.t4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero .me{cursor:pointer}
+.row.tap{cursor:pointer;transition:background .15s}
+.row.tap:active{background:rgba(255,255,255,.03)}
+.medal-rk{font-size:20px;width:28px;text-align:center}
+.podium-note{font-size:12px;color:var(--gold);font-weight:700;text-align:center;padding:8px 0 10px;border-bottom:1px dashed rgba(227,179,65,.35);margin-bottom:2px}
+.row.mine{box-shadow:inset 3px 0 0 var(--g)}
+/* feed */
+.cheers{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px}
+.cheers::-webkit-scrollbar{display:none}
+.cheer{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:rgba(227,179,65,.08);border:1px solid rgba(227,179,65,.3);font-size:13px;font-weight:600;animation:lv-pop .45s cubic-bezier(.2,1.5,.4,1) backwards}
+.cheer b{font-weight:800}
+.post{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px}
+.post-h{display:flex;align-items:center;gap:10px}
+.post-h .who{cursor:pointer}
+.post-ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:var(--card2);border:1px solid var(--line2)}
+.post-ic.streak{background:#1E1712;border-color:#3A2A1C}.post-ic.badge{background:#1F1A0E;border-color:#4A3B14}
+.post-ic.lesson{background:#0F1D17;border-color:#1E3A2D}.post-ic.club{background:#121A2A;border-color:#24345A}
+.post-t{font-size:15px;line-height:1.35;margin:10px 0 0}
+.post-t b{font-weight:800}
+.post-time{font-size:12px;color:var(--muted)}
+.reacts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.rx{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:var(--bg);font-size:14px;cursor:pointer;transition:transform .1s,border-color .15s,background .15s}
+.rx:active{transform:scale(.92)}
+.rx b{font-family:'Geist Mono',monospace;font-size:12px;color:var(--muted)}
+.rx.on{border-color:var(--gold);background:rgba(227,179,65,.12)}.rx.on b{color:var(--gold)}
+.rx.pop{animation:lv-pop .4s cubic-bezier(.2,1.8,.4,1)}
+.more{display:block;width:100%;margin-top:4px}
+/* profile sheet */
+.sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(4,6,9,.7);backdrop-filter:blur(4px);animation:fadein2 .2s;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--bg);border:1px solid var(--line2);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));animation:sheetup .35s cubic-bezier(.2,.9,.2,1)}
+.grab{width:44px;height:5px;border-radius:999px;background:var(--line2);margin:2px auto 14px}
+.pf-top{display:flex;align-items:center;gap:14px}
+.pf-top .av{width:66px;height:66px;font-size:24px;border-width:2px;border-color:var(--g)}
+.pf-nm{font-size:22px;font-weight:800;letter-spacing:-.4px;line-height:1.15}
+.pf-sub{font-size:13px;color:var(--muted)}
+.pf-tags{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.pf-tags span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line2);color:#C6CCD6}
+.pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.pf-stats .st{background:var(--card)}
+.pf-stats .st .v{font-size:19px}
+.pf-follow{display:flex;gap:16px;font-size:14px;color:var(--muted);margin:-4px 2px 16px}
+.pf-follow b{color:var(--ink)}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+.bdg{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11px;font-weight:700;color:#C6CCD6;line-height:1.2}
+.bdg .bi{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:radial-gradient(circle at 30% 25%,#3A4252,#1A202B 70%);border:2px solid var(--gold);box-shadow:0 8px 20px -12px rgba(227,179,65,.8);animation:lv-pop .45s cubic-bezier(.2,1.5,.4,1) backwards}
+.bdg.off{color:#5A6372}.bdg.off .bi{filter:grayscale(1);opacity:.35;border-color:var(--line2);box-shadow:none}
+.sec-h{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:6px 2px 4px}
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadein2{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -133,14 +210,27 @@ const SB_URL = "https://dhgkaxebqwqoqdjmrkqi.supabase.co";
 const SB_KEY = "sb_publishable_vXGHGR5nhC8sl6qeEr0rKw_339O-zOh";
 const LOCAL_KEY = "leveraged-learn-v1";
 const SCHOOLS = ["Wilfrid Laurier (Lazaridis)","Waterloo","Western (Ivey)","Queen's (Smith)","Toronto (Rotman)","York (Schulich)","McGill (Desautels)","UBC (Sauder)","TMU (Ted Rogers)","McMaster (DeGroote)","Ottawa (Telfer)","Carleton (Sprott)","Concordia (John Molson)","Alberta","Calgary (Haskayne)","Guelph (Lang)","Brock (Goodman)","Dalhousie (Rowe)","Other"];
-const TRACKS = {ib:"IB & Markets", consulting:"Consulting", accounting:"Accounting"};
+const TRACKS = {ib:"Investment Banking", consulting:"Consulting", accounting:"Accounting", markets:"ER & Markets"};
+const LESSONS = {"uI1l1": {"t": "Stocks, bonds and indexes", "u": "Markets 101"}, "uI1l2": {"t": "Money basics", "u": "Markets 101"}, "uI1l3": {"t": "Reading market news", "u": "Markets 101"}, "u0l1": {"t": "Interest rates and central banks", "u": "How markets move"}, "u0l2": {"t": "Bond yields", "u": "How markets move"}, "u0l3": {"t": "Oil and commodities", "u": "How markets move"}, "u0l4": {"t": "Currencies and the loonie", "u": "How markets move"}, "u0l5": {"t": "Earnings season", "u": "How markets move"}, "u0l6": {"t": "Economic data", "u": "How markets move"}, "u1l1": {"t": "The income statement", "u": "Accounting"}, "u1l2": {"t": "The balance sheet", "u": "Accounting"}, "u1l3": {"t": "The cash flow statement", "u": "Accounting"}, "u1l4": {"t": "Linking the 3 statements", "u": "Accounting"}, "u1l5": {"t": "Single-step changes", "u": "Accounting"}, "u1l6": {"t": "Multi-step scenarios", "u": "Accounting"}, "uC1l1": {"t": "What a case interview is", "u": "Case interview basics"}, "uC1l2": {"t": "Structuring and MECE", "u": "Case interview basics"}, "uC1l3": {"t": "Common frameworks", "u": "Case interview basics"}, "uC3l1": {"t": "Behavioural answers", "u": "Fit interviews"}, "uC3l2": {"t": "Why consulting", "u": "Fit interviews"}, "uA1l1": {"t": "What an audit is", "u": "Audit basics"}, "uA1l2": {"t": "Materiality and risk", "u": "Audit basics"}, "uA1l3": {"t": "Assertions and evidence", "u": "Audit basics"}, "uA3l1": {"t": "The Big 4 and service lines", "u": "Big 4 interviews"}, "uA3l2": {"t": "Big 4 interview questions", "u": "Big 4 interviews"}, "u2l1": {"t": "Equity value", "u": "Equity value & EV"}, "u2l2": {"t": "Enterprise value", "u": "Equity value & EV"}, "u2l3": {"t": "Diluted shares", "u": "Equity value & EV"}, "u2l4": {"t": "The EV bridge", "u": "Equity value & EV"}, "u2l5": {"t": "Which multiple to use", "u": "Equity value & EV"}, "u3l1": {"t": "The main valuation methods", "u": "Valuation"}, "u3l2": {"t": "Comparable companies", "u": "Valuation"}, "u3l3": {"t": "Precedent transactions", "u": "Valuation"}, "u3l4": {"t": "Valuation multiples", "u": "Valuation"}, "u3l5": {"t": "Putting it together", "u": "Valuation"}, "u4l1": {"t": "DCF basics", "u": "DCF"}, "u4l2": {"t": "Unlevered free cash flow", "u": "DCF"}, "u4l3": {"t": "The discount rate (WACC)", "u": "DCF"}, "u4l4": {"t": "Terminal value", "u": "DCF"}, "u4l5": {"t": "What moves a DCF", "u": "DCF"}, "u5l1": {"t": "Why companies buy", "u": "Merger model"}, "u5l2": {"t": "Accretion and dilution", "u": "Merger model"}, "u5l3": {"t": "Paying with cash, debt or stock", "u": "Merger model"}, "u5l4": {"t": "Deal accounting", "u": "Merger model"}, "u6l1": {"t": "What an LBO is", "u": "LBO"}, "u6l2": {"t": "Sources and uses", "u": "LBO"}, "u6l3": {"t": "Paying down debt", "u": "LBO"}, "u6l4": {"t": "LBO returns", "u": "LBO"}, "u7l1": {"t": "The sell-side process", "u": "The M&A deal process"}, "u7l2": {"t": "Bids and agreements", "u": "The M&A deal process"}, "u7l3": {"t": "Pitch books & comps", "u": "The M&A deal process"}, "uC2l1": {"t": "Market sizing", "u": "Market sizing & case math"}, "uC2l2": {"t": "Breakeven and margins", "u": "Market sizing & case math"}, "uC2l3": {"t": "Case math", "u": "Market sizing & case math"}, "uC4l1": {"t": "Profitability cases", "u": "Frameworks & synthesis"}, "uC4l2": {"t": "Market entry & pricing", "u": "Frameworks & synthesis"}, "uC4l3": {"t": "Synthesis", "u": "Frameworks & synthesis"}, "uA2l1": {"t": "IFRS vs ASPE", "u": "Key standards: IFRS & ASPE"}, "uA2l2": {"t": "Revenue recognition (IFRS 15)", "u": "Key standards: IFRS & ASPE"}, "uA2l3": {"t": "Leases and long-lived assets", "u": "Key standards: IFRS & ASPE"}, "uA4l1": {"t": "Planning the audit", "u": "Audit in practice"}, "uA4l2": {"t": "Controls and testing", "u": "Audit in practice"}, "uA4l3": {"t": "Wrapping up the audit", "u": "Audit in practice"}, "uP1l1": {"t": "Deferred taxes and NOLs", "u": "Advanced accounting & EV"}, "uP1l2": {"t": "Stock comp and investments", "u": "Advanced accounting & EV"}, "uP1l3": {"t": "Convertibles and dilution", "u": "Advanced accounting & EV"}, "uP2l1": {"t": "DCF fine-tuning", "u": "Advanced valuation & DCF"}, "uP2l2": {"t": "Betas and capital structure", "u": "Advanced valuation & DCF"}, "uP2l3": {"t": "Special situations", "u": "Advanced valuation & DCF"}, "uP3l1": {"t": "Advanced M&A", "u": "Advanced M&A, LBO & restructuring"}, "uP3l2": {"t": "Advanced LBO", "u": "Advanced M&A, LBO & restructuring"}, "uP3l3": {"t": "Restructuring", "u": "Advanced M&A, LBO & restructuring"}, "uPCl1": {"t": "Pricing and growth cases", "u": "Advanced cases"}, "uPCl2": {"t": "Case math under pressure", "u": "Advanced cases"}, "uPCl3": {"t": "Synthesis", "u": "Advanced cases"}, "uPAl1": {"t": "Consolidation and investments", "u": "Advanced reporting & audit"}, "uPAl2": {"t": "Impairment and deferred taxes", "u": "Advanced reporting & audit"}, "uPAl3": {"t": "Audit judgment", "u": "Advanced reporting & audit"}, "uM1l1": {"t": "What equity research does", "u": "Equity research basics"}, "uM1l2": {"t": "Reading a research report", "u": "Equity research basics"}, "uM1l3": {"t": "Valuation multiples", "u": "Equity research basics"}, "uM2l1": {"t": "Asset classes", "u": "Global markets 101"}, "uM2l2": {"t": "Markets around the world", "u": "Global markets 101"}, "uM2l3": {"t": "Sales & trading", "u": "Global markets 101"}, "uM3l1": {"t": "Sector KPIs", "u": "Reading a company like an analyst"}, "uM3l2": {"t": "Building the earnings model", "u": "Reading a company like an analyst"}, "uM3l3": {"t": "Earnings calls & guidance", "u": "Reading a company like an analyst"}, "uM4l1": {"t": "Rates and the curve", "u": "Macro & cross-asset"}, "uM4l2": {"t": "Currencies & commodities", "u": "Macro & cross-asset"}, "uM4l3": {"t": "Risk-on, risk-off", "u": "Macro & cross-asset"}, "uM5l1": {"t": "The thesis", "u": "Building a stock pitch"}, "uM5l2": {"t": "Valuing the idea", "u": "Building a stock pitch"}, "uM5l3": {"t": "Pitching it", "u": "Building a stock pitch"}, "uM6l1": {"t": "Risk & return", "u": "Portfolio & trading desk"}, "uM6l2": {"t": "Options basics", "u": "Portfolio & trading desk"}, "uM6l3": {"t": "Bonds & hedging", "u": "Portfolio & trading desk"}};
+const BADGES = {
+  first_lesson:{n:"First steps",d:"Finish your first lesson",i:"🎓"}, lessons_10:{n:"Getting serious",d:"Finish 10 lessons",i:"📚"},
+  lessons_50:{n:"Bookworm",d:"Finish 50 lessons",i:"🧠"}, lessons_100:{n:"Centurion",d:"Finish 100 lessons",i:"🏛️"},
+  streak_3:{n:"On a roll",d:"Reach a 3-day streak",i:"🔥"}, streak_7:{n:"Week warrior",d:"Reach a 7-day streak",i:"⚡"},
+  streak_30:{n:"Unstoppable",d:"Reach a 30-day streak",i:"🌋"}, streak_100:{n:"Legend",d:"Reach a 100-day streak",i:"👑"},
+  xp_1k:{n:"1K club",d:"Earn 1,000 XP",i:"💎"}, xp_5k:{n:"High flyer",d:"Earn 5,000 XP",i:"🚀"}, xp_25k:{n:"Whale",d:"Earn 25,000 XP",i:"🐋"},
+  caller_5:{n:"Market caller",d:"Get 5 market calls right",i:"📈"}, caller_25:{n:"Oracle",d:"Get 25 market calls right",i:"🔮"},
+  league_top3:{n:"Podium",d:"Finish top 3 in a weekly league",i:"🏆"}, club_founder:{n:"Founder",d:"Start a club",i:"🏁"},
+  connector:{n:"Connector",d:"Follow 5 people",i:"🤝"}, popular:{n:"Crowd favourite",d:"Get 10 followers",i:"⭐"},
+  cheerleader:{n:"Hype squad",d:"Cheer 25 posts",i:"📣"}
+};
+const RX = {fire:"🔥", clap:"👏", bull:"🐂", hundred:"💯"};
 const LEVELS = {intern:"Intern", analyst:"Analyst", partner:"Partner"};
 
 let sb = null;
 try { sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}}); } catch (e) { sb = null; }
 
 const app = document.getElementById("app");
-let me = null, profile = null, tab = "league", openClub = null;
+let me = null, profile = null, tab = "feed", openClub = null;
 // A link like network.html?join=ABC234 opens the Clubs tab with the code filled in
 let JOIN_CODE = (new URLSearchParams(location.search).get("join") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 try { if (JOIN_CODE) localStorage.setItem("lev-join", JOIN_CODE); else JOIN_CODE = localStorage.getItem("lev-join") || ""; } catch (e) {}
@@ -171,6 +261,7 @@ function torontoNow(){
 }
 function daysLeftInWeek(){ const map = {Mon:7, Tue:6, Wed:5, Thu:4, Fri:3, Sat:2, Sun:1}; return map[torontoNow().wd] || 7; }
 function liveStreak(p){
+  if (p && p.freezes != null && p.last_active) { const t = torontoNow().date; const g = Math.round((new Date(t + "T12:00:00Z") - new Date(p.last_active + "T12:00:00Z")) / 864e5); return g <= 1 + p.freezes ? (p.streak || 0) : 0; }
   if (!p || !p.last_active) return 0;
   const t = torontoNow().date, y = new Date(Date.parse(t + "T12:00:00Z") - 864e5).toISOString().slice(0, 10);
   return (p.last_active === t || p.last_active === y) ? p.streak : 0;
@@ -179,6 +270,51 @@ function lev(){
   return el("span", {class:"lev", "aria-hidden":"true", html:
   `<svg viewBox="0 0 120 112"><path d="M34 34c-12-2-19-10-18-22 5 7 12 11 22 12" fill="none" stroke="#E9EDF2" stroke-width="7" stroke-linecap="round"/><path d="M86 34c12-2 19-10 18-22-5 7-12 11-22 12" fill="none" stroke="#E9EDF2" stroke-width="7" stroke-linecap="round"/><ellipse cx="22" cy="48" rx="10" ry="6.5" fill="#3A4556" transform="rotate(-18 22 48)"/><ellipse cx="98" cy="48" rx="10" ry="6.5" fill="#3A4556" transform="rotate(18 98 48)"/><rect x="26" y="24" width="68" height="78" rx="32" fill="#232B38" stroke="#3A4556" stroke-width="2"/><path d="M52 27c3 4 13 4 16 0" fill="none" stroke="#3DDC97" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="55" r="7.5" fill="#F3F5F8"/><circle cx="47" cy="56" r="4.6" fill="#3DDC97"/><circle cx="47" cy="56" r="2.2" fill="#0A0D12"/><circle cx="48.6" cy="54.2" r="1.3" fill="#fff"/><circle cx="74" cy="55" r="7.5" fill="#F3F5F8"/><circle cx="75" cy="56" r="4.6" fill="#3DDC97"/><circle cx="75" cy="56" r="2.2" fill="#0A0D12"/><circle cx="76.6" cy="54.2" r="1.3" fill="#fff"/><rect x="42" y="70" width="36" height="24" rx="12" fill="#3A4556"/><circle cx="52" cy="80" r="2.6" fill="#0A0D12"/><circle cx="68" cy="80" r="2.6" fill="#0A0D12"/><path d="M54 87c3 3 9 3 12 0" fill="none" stroke="#0A0D12" stroke-width="2.4" stroke-linecap="round"/></svg>`});
 }
+function skeleton(n){ return el("div", {"aria-busy":"true", "aria-label":"Loading"}, Array.from({length:n || 4}, (_, i) => el("div", {class:"skel", style:"height:" + (i ? 58 : 34) + "px;margin-bottom:10px;width:" + (i ? 100 : 45) + "%"}))); }
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUp(node, to, ms){ if (reduceMotion || !to) { node.textContent = String(to); return; } const t0 = performance.now();
+  (function f(t){ const p = Math.min(1, (t - t0) / (ms || 800)); node.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); })(t0); }
+function ago(ts){ const s = Math.max(1, Math.round((Date.now() - new Date(ts)) / 1000));
+  if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + "m"; if (s < 86400) return Math.floor(s / 3600) + "h";
+  if (s < 604800) return Math.floor(s / 86400) + "d"; return new Date(ts).toLocaleDateString("en-CA", {month:"short", day:"numeric"}); }
+
+async function openProfile(uid){
+  if (!uid) return;
+  document.querySelectorAll(".sheet-bg").forEach(x => x.remove());
+  const sheet = el("div", {class:"sheet", role:"dialog", "aria-modal":"true", "aria-label":"Profile"}, el("div", {class:"grab"}), skeleton(4));
+  const bg = el("div", {class:"sheet-bg", onclick: (e) => { if (e.target === bg) bg.remove(); }}, sheet);
+  const esc = (e) => { if (e.key === "Escape") { bg.remove(); document.removeEventListener("keydown", esc); } };
+  document.addEventListener("keydown", esc);
+  document.body.append(bg);
+  const { data: c, error } = await sb.rpc("profile_card", {p_user: uid});
+  if (error || !c) { sheet.replaceChildren(el("div", {class:"grab"}), el("div", {class:"empty"}, "Couldn't load this profile.")); return; }
+  const mine = new Set(c.badges || []);
+  const badgeKeys = c.is_me ? Object.keys(BADGES) : Object.keys(BADGES).filter(k => mine.has(k));
+  const grid = el("div", {class:"bgrid"}, badgeKeys.map((k, i) => {
+    const b = BADGES[k], on = mine.has(k);
+    return el("div", {class:"bdg" + (on ? "" : " off"), title: b.d}, el("div", {class:"bi", style:"animation-delay:" + (i * 40) + "ms", "aria-hidden":"true"}, b.i), b.n);
+  }));
+  const vals = [["streak", "Day streak"], ["best_streak", "Best streak"], ["xp_total", "Total XP"], ["lessons", "Lessons"], ["xp_week", "XP this week"], [c.is_me ? "freezes" : "nbadges", c.is_me ? "Streak freezes" : "Badges"]];
+  c.nbadges = (c.badges || []).length;
+  const statEls = vals.map(([k, l]) => { const v = el("div", {class:"v"}, "0"); setTimeout(() => countUp(v, Number(c[k] || 0), 700), 120); return el("div", {class:"st"}, v, el("div", {class:"l"}, l)); });
+  let following = !!c.is_following;
+  const fbtn = c.is_me ? null : el("button", {class:"btn" + (following ? " ghost" : ""), type:"button", onclick: async () => {
+    fbtn.disabled = true;
+    if (following) { await sb.from("follows").delete().eq("follower", me.id).eq("followee", c.id); following = false; }
+    else { const { error } = await sb.from("follows").insert({follower: me.id, followee: c.id}); if (!error) { following = true; toast("Following " + c.display_name); } }
+    fbtn.disabled = false; fbtn.textContent = following ? "Following ✓" : "Follow"; fbtn.className = "btn" + (following ? " ghost" : "");
+  }}, following ? "Following ✓" : "Follow");
+  sheet.replaceChildren(el("div", {class:"grab"}),
+    el("div", {class:"pf-top"}, el("div", {class:"av"}, initials(c.display_name)),
+      el("div", {}, el("div", {class:"pf-nm"}, c.display_name + (c.is_me ? " (you)" : "")), el("div", {class:"pf-sub"}, "@" + c.username + (c.school ? " · " + c.school : "")))),
+    el("div", {class:"pf-tags"}, [TRACKS[c.track], LEVELS[c.level], "Joined " + new Date(c.joined).toLocaleDateString("en-CA", {month:"short", year:"numeric"})].filter(Boolean).map(t => el("span", {}, t))),
+    el("div", {class:"pf-stats"}, statEls),
+    el("div", {class:"pf-follow"}, el("span", {}, el("b", {}, String(c.followers)), c.followers === 1 ? " follower" : " followers"), el("span", {}, el("b", {}, String(c.following)), " following")),
+    el("div", {class:"sec-h"}, "Badges · " + mine.size + (c.is_me ? " of " + Object.keys(BADGES).length : "")),
+    badgeKeys.length ? grid : el("div", {class:"empty"}, "No badges yet."),
+    fbtn);
+}
+
 function spinner(){ return el("div", {class:"spin", role:"status", "aria-label":"Loading"}); }
 
 // ---------- boot ----------
@@ -301,7 +437,7 @@ function renderSetup(){
     el("div", {class:"field"}, el("label", {for:"dn"}, "Name"), name, el("span", {class:"hint"}, "Shown on leaderboards.")),
     el("div", {class:"field"}, el("label", {for:"un"}, "Username"), user, el("span", {class:"hint"}, "Friends find you with this.")),
     el("div", {class:"field"}, el("label", {for:"sc"}, "School"), school, other),
-    el("div", {class:"field"}, el("label", {}, "Track"), el("div", {class:"tracks", role:"group", "aria-label":"Track"}, trackBtns)),
+    el("div", {class:"field"}, el("label", {}, "Track"), el("div", {class:"tracks t4", role:"group", "aria-label":"Track"}, trackBtns)),
     el("div", {class:"field"}, el("label", {}, "Level"), el("div", {class:"tracks", role:"group", "aria-label":"Level"}, levelBtns),
       el("span", {class:"hint"}, "Intern: new to markets · Analyst: knows the basics · Partner: deep and technical")),
     el("div", {class:"field"}, el("label", {for:"cl"}, "Club (optional)"), club),
@@ -314,20 +450,20 @@ function renderSetup(){
 function renderHome(){
   document.getElementById("pill").textContent = "@" + profile.username;
   const head = el("section", {class:"hero"},
-    el("div", {class:"me"}, el("div", {class:"av"}, initials(profile.display_name)),
+    el("div", {class:"me", role:"button", tabindex:"0", "aria-label":"Open your profile", onclick: () => openProfile(me.id)}, el("div", {class:"av"}, initials(profile.display_name)),
       el("div", {}, el("div", {class:"nm"}, profile.display_name), el("div", {class:"meta"}, [profile.school, TRACKS[profile.track], LEVELS[profile.level]].filter(Boolean).join(" · ")))),
     el("div", {class:"stats"},
       el("div", {class:"st"}, el("div", {class:"v"}, String(liveStreak(profile))), el("div", {class:"l"}, "Day streak")),
-      el("div", {class:"st"}, el("div", {class:"v"}, String(profile.xp_total)), el("div", {class:"l"}, "Total XP")),
+      el("div", {class:"st"}, (() => { const v = el("div", {class:"v"}, "0"); countUp(v, profile.xp_total, 900); return v; })(), el("div", {class:"l"}, "Total XP")),
       el("div", {class:"st", id:"myrank"}, el("div", {class:"v"}, "–"), el("div", {class:"l"}, "League rank"))));
-  const tabs = [["league", "League"], ["clubs", "Clubs"], ["schools", "Schools"], ["friends", "Friends"], ["call", "Market call"]];
+  const tabs = [["feed", "Feed"], ["league", "League"], ["clubs", "Clubs"], ["friends", "Friends"], ["schools", "Schools"], ["call", "Market call"]];
   const segs = el("div", {class:"segs", role:"tablist", "aria-label":"Network sections"},
     tabs.map(([k, v]) => el("button", {class:"seg", type:"button", role:"tab", "aria-selected": tab === k ? "true" : "false", onclick: () => { tab = k; renderHome(); }}, v)));
-  const body = el("div", {id:"tabbody"}, spinner());
+  const body = el("div", {id:"tabbody"}, skeleton(5));
   app.replaceChildren(head, segs, body,
     el("div", {class:"center"}, el("button", {class:"link", type:"button", onclick: async () => { await sb.auth.signOut(); }}, "Sign out")));
   loadRank();
-  ({league: tabLeague, clubs: tabClubs, schools: tabSchools, friends: tabFriends, call: tabCall})[tab](body);
+  ({feed: tabFeed, league: tabLeague, clubs: tabClubs, schools: tabSchools, friends: tabFriends, call: tabCall})[tab](body);
 }
 
 async function loadRank(){
@@ -337,9 +473,9 @@ async function loadRank(){
   if (box) box.textContent = i >= 0 ? "#" + (i + 1) : "–";
 }
 
-function rowEl(rank, name, sub, right, mine){
-  return el("div", {class:"row" + (mine ? " mine" : "")},
-    el("div", {class:"rk" + (rank <= 3 ? " top" : "")}, String(rank)),
+function rowEl(rank, name, sub, right, mine, uid){
+  return el("div", {class:"row" + (mine ? " mine" : "") + (uid ? " tap" : ""), onclick: uid ? () => openProfile(uid) : null, role: uid ? "button" : null, tabindex: uid ? "0" : null},
+    rank <= 3 ? el("div", {class:"medal-rk", "aria-label":"Rank " + rank}, ["🥇", "🥈", "🥉"][rank - 1]) : el("div", {class:"rk"}, String(rank)),
     el("div", {class:"av sm"}, initials(name)),
     el("div", {class:"who"}, el("div", {class:"n"}, name + (mine ? " (you)" : "")), el("div", {class:"s"}, sub || "")),
     right);
@@ -348,11 +484,100 @@ function rowEl(rank, name, sub, right, mine){
 async function tabLeague(box){
   const { data, error } = await sb.rpc("league_week");
   const d = daysLeftInWeek();
-  const rows = (data || []).map((r, i) => rowEl(i + 1, r.display_name, r.school, el("div", {class:"xp"}, String(r.xp), el("small", {}, " XP")), r.user_id === me.id));
+  const rows = (data || []).map((r, i) => { const x = el("span", {}, "0"); setTimeout(() => countUp(x, Number(r.xp), 700 + i * 40), 150);
+    return rowEl(i + 1, r.display_name, r.school, el("div", {class:"xp"}, x, el("small", {}, " XP")), r.user_id === me.id, r.user_id); });
+  if (rows.length > 3) rows.splice(3, 0, el("div", {class:"podium-note"}, "🏆 Top 3 when the week ends earn the Podium badge"));
   box.replaceChildren(el("div", {class:"panel"},
     el("div", {class:"ph"}, el("h2", {}, "This week's league"), el("span", {}, "Resets in " + d + " day" + (d === 1 ? "" : "s"))),
     error ? el("div", {class:"empty"}, "Couldn't load the league. Try again soon.") :
-    rows.length ? el("div", {class:"list"}, rows) : el("div", {class:"empty"}, "No XP yet this week. Finish a lesson in Learn to take the lead.")));
+    rows.length ? el("div", {class:"list lv-stagger"}, rows) : el("div", {class:"empty"}, "No XP yet this week. Finish a lesson in Learn to take the lead.")));
+}
+
+function postText(a){
+  const d = a.data || {}, n = el("b", {}, a.display_name);
+  if (a.kind === "joined") return [n, " joined Leveraged. Say hi! 👋"];
+  if (a.kind === "streak") return [n, " hit a ", el("b", {}, d.n + "-day streak"), "."];
+  if (a.kind === "badge") { const b = BADGES[d.b] || {n: d.b}; return [n, " earned the ", el("b", {}, b.n), " badge."]; }
+  if (a.kind === "club") return [n, d.new ? " started the club " : " joined the club ", el("b", {}, d.c || "a club"), "."];
+  if (a.kind === "lessons") return [n, " finished ", el("b", {}, a.count + " lessons"), ", including ", el("b", {}, (LESSONS[a.data.l] || {}).t || "a lesson"), "."];
+  const L = LESSONS[d.l] || {};
+  return [n, " finished ", el("b", {}, L.t || "a lesson"), L.u ? " in " + L.u : "", "."];
+}
+function postIcon(a){
+  if (a.kind === "streak") return el("div", {class:"post-ic streak", "aria-hidden":"true"}, "🔥");
+  if (a.kind === "badge") return el("div", {class:"post-ic badge", "aria-hidden":"true"}, (BADGES[(a.data || {}).b] || {}).i || "🏅");
+  if (a.kind === "club") return el("div", {class:"post-ic club", "aria-hidden":"true"}, "🏁");
+  if (a.kind === "joined") return el("div", {class:"post-ic", "aria-hidden":"true"}, "👋");
+  return el("div", {class:"post-ic lesson", "aria-hidden":"true"}, "📘");
+}
+// Several lessons from the same person on the same day show as one post
+function groupFeed(rows){
+  const out = [];
+  for (const r of rows) {
+    const prev = out[out.length - 1];
+    if (prev && r.kind === "lesson" && (prev.kind === "lesson" || prev.kind === "lessons") && prev.user_id === r.user_id
+        && new Date(prev.created_at).toDateString() === new Date(r.created_at).toDateString()) {
+      prev.kind = "lessons"; prev.count = (prev.count || 1) + 1; prev.ids = (prev.ids || [prev.id]).concat(r.id); continue;
+    }
+    out.push(Object.assign({}, r));
+  }
+  return out;
+}
+function reactBar(a){
+  let mine = a.mine, counts = Object.assign({}, a.reactions || {});
+  const bar = el("div", {class:"reacts", role:"group", "aria-label":"Cheer this post"});
+  function draw(){
+    bar.replaceChildren(...Object.entries(RX).map(([k, e]) => {
+      const n = counts[k] || 0;
+      return el("button", {class:"rx" + (mine === k ? " on" : ""), type:"button", "aria-pressed": mine === k ? "true" : "false", "aria-label": k + " cheer, " + n,
+        onclick: async (ev) => {
+          const was = mine, next = mine === k ? null : k;
+          if (was) counts[was] = Math.max(0, (counts[was] || 1) - 1);
+          if (next) counts[next] = (counts[next] || 0) + 1;
+          mine = next; draw();
+          if (next) { const b = bar.querySelector(".rx.on"); if (b) b.classList.add("pop"); }
+          const { error } = await sb.rpc("react", {p_activity: a.id, p_emoji: next});
+          if (error) { toast("Couldn't save your cheer."); }
+        }}, e, n ? el("b", {}, String(n)) : null);
+    }));
+  }
+  draw(); return bar;
+}
+function postEl(a){
+  return el("article", {class:"post"},
+    el("div", {class:"post-h"}, postIcon(a),
+      el("div", {class:"who", role:"button", tabindex:"0", onclick: () => openProfile(a.user_id)},
+        el("div", {class:"n"}, a.display_name + (a.user_id === me.id ? " (you)" : "")), el("div", {class:"post-time"}, "@" + a.username + " · " + ago(a.created_at)))),
+    el("p", {class:"post-t"}, postText(a)),
+    reactBar(a));
+}
+async function tabFeed(box){
+  const [{ data, error }, { data: cheers }] = await Promise.all([sb.rpc("friends_feed", {p_before: null, p_limit: 40}), sb.rpc("my_cheers", {p_limit: 12})]);
+  const seenKey = "lev-cheers-seen";
+  let seen = 0; try { seen = Number(localStorage.getItem(seenKey) || 0); } catch (e) {}
+  const fresh = (cheers || []).filter(c => new Date(c.created_at).getTime() > seen);
+  try { if (cheers && cheers.length) localStorage.setItem(seenKey, String(new Date(cheers[0].created_at).getTime())); } catch (e) {}
+  const strip = fresh.length ? el("div", {class:"cheers", "aria-label":"New cheers"}, fresh.map((c, i) => el("div", {class:"cheer", style:"animation-delay:" + (i * 70) + "ms"},
+      el("span", {"aria-hidden":"true"}, RX[c.emoji] || "🎉"), el("span", {}, el("b", {}, c.display_name), " cheered your " + (c.kind === "streak" ? "streak" : c.kind === "badge" ? "badge" : c.kind === "club" ? "club" : "lesson"))))) : null;
+  const posts = groupFeed(data || []);
+  let oldest = (data || []).length ? data[data.length - 1].id : null;
+  const list = el("div", {class:"lv-stagger"}, posts.map(postEl));
+  const more = (data || []).length >= 40 ? el("button", {class:"btn ghost more", type:"button", onclick: async () => {
+    more.disabled = true; const r = await sb.rpc("friends_feed", {p_before: oldest, p_limit: 40}); more.disabled = false;
+    const rows = r.data || []; if (!rows.length) { more.remove(); return; }
+    oldest = rows[rows.length - 1].id; groupFeed(rows).forEach(p => list.append(postEl(p))); if (rows.length < 40) more.remove();
+  }}, "Load more") : null;
+  const lonely = posts.every(p => p.user_id === me.id);
+  box.replaceChildren(el("div", {class:"panel"},
+    el("div", {class:"ph"}, el("h2", {}, "Feed"), el("span", {}, "You, friends and clubmates")),
+    strip,
+    error ? el("div", {class:"empty"}, "Couldn't load the feed. Try again soon.") : list,
+    lonely ? el("div", {class:"soon"}, el("h3", {}, "Your feed is quiet"),
+      el("p", {}, "Follow friends or join a club to see their lessons, streaks and badges here, and cheer them on."),
+      el("div", {style:"display:flex;gap:8px;margin-top:12px"},
+        el("button", {class:"mini on", type:"button", onclick: () => { tab = "friends"; renderHome(); }}, "Find friends"),
+        el("button", {class:"mini", type:"button", onclick: () => { tab = "clubs"; renderHome(); }}, "Join a club"))) : null,
+    more));
 }
 
 function errMsg(error, fallback){ const m = error && error.message || ""; return /club|code|name|full|own up|be in up/i.test(m) ? m : fallback; }
@@ -396,7 +621,7 @@ async function clubDetail(box, c){
     try { if (navigator.share) { await navigator.share({title:"Leveraged club", text, url: link}); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(text + ": " + link); toast("Invite link copied"); } catch (e) { toast("Code: " + c.code); }
   }}, "Invite");
-  const rows = (data || []).map((r, i) => rowEl(i + 1, r.display_name, "@" + r.username, el("div", {class:"xp"}, String(r.xp_week), el("small", {}, " XP")), r.user_id === me.id));
+  const rows = (data || []).map((r, i) => rowEl(i + 1, r.display_name, "@" + r.username, el("div", {class:"xp"}, String(r.xp_week), el("small", {}, " XP")), r.user_id === me.id, r.user_id));
   box.replaceChildren(el("div", {class:"panel"},
     el("button", {class:"backlink", type:"button", onclick: () => { openClub = null; tabClubs(box); }}, "‹ All clubs"),
     el("div", {class:"ph"}, el("h2", {}, c.name), el("span", {}, "Resets in " + d + " day" + (d === 1 ? "" : "s"))),
@@ -425,7 +650,7 @@ async function tabSchools(box){
   box.replaceChildren(el("div", {class:"panel"},
     el("div", {class:"ph"}, el("h2", {}, "School rankings"), el("span", {}, "This week's XP")),
     error ? el("div", {class:"empty"}, "Couldn't load school rankings.") :
-    rows.length ? el("div", {class:"list"}, rows) : el("div", {class:"empty"}, "No school has XP yet this week. Put yours on the board.")));
+    rows.length ? el("div", {class:"list lv-stagger"}, rows) : el("div", {class:"empty"}, "No school has XP yet this week. Put yours on the board.")));
 }
 
 async function tabFriends(box){
@@ -445,12 +670,12 @@ async function tabFriends(box){
         tabFriends(box);
       }}, on ? "Remove" : "Add");
       return el("div", {class:"row"}, el("div", {class:"av sm"}, initials(p.display_name)),
-        el("div", {class:"who"}, el("div", {class:"n"}, p.display_name), el("div", {class:"s"}, "@" + p.username + (p.school ? " · " + p.school : ""))), b);
+        el("div", {class:"who", style:"cursor:pointer", onclick: () => openProfile(p.id)}, el("div", {class:"n"}, p.display_name), el("div", {class:"s"}, "@" + p.username + (p.school ? " · " + p.school : ""))), b);
     })) : el("div", {class:"empty"}, "No one found with that username."));
   }
   let t = null;
   q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(doSearch, 250); });
-  const rows = (fr || []).map((r, i) => el("div", {class:"row"},
+  const rows = (fr || []).map((r, i) => el("div", {class:"row tap", role:"button", tabindex:"0", onclick: () => openProfile(r.user_id)},
     el("div", {class:"av sm"}, initials(r.display_name)),
     el("div", {class:"who"}, el("div", {class:"n"}, r.display_name), el("div", {class:"s"}, "@" + r.username)),
     el("span", {class:"fl", title:"Day streak"}, el("span", {"aria-hidden":"true", html:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>'}), String(r.streak)),
@@ -458,7 +683,7 @@ async function tabFriends(box){
   box.replaceChildren(el("div", {class:"panel"},
     el("div", {class:"ph"}, el("h2", {}, "Friends"), el("span", {}, "Streaks and this week's XP")),
     el("div", {class:"search"}, q), results,
-    rows.length ? el("div", {class:"list"}, rows) : el("div", {class:"empty"}, "Add friends by username to compare streaks and XP.")));
+    rows.length ? el("div", {class:"list lv-stagger"}, rows) : el("div", {class:"empty"}, "Add friends by username to compare streaks and XP.")));
 }
 
 async function tabCall(box){

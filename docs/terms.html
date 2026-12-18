@@ -22,17 +22,18 @@ h2{color:var(--ink);font-size:17px;margin:28px 0 6px}
 ul{padding-left:20px}li{margin:4px 0}
 a{color:var(--g)}strong{color:var(--ink)}
 footer{color:#6E7684;font-size:12px;margin-top:36px;text-align:center}
+@view-transition{navigation:auto}
 </style>
 </head>
 <body><div class="wrap">
 <div class="top"><a class="back" href="settings.html" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><h1>Terms of Use</h1><span></span></div>
-<p class="eff">Effective November 10, 2026</p>
+<p class="eff">Effective December 17, 2026</p>
 <div class="sum"><b>The short version:</b> Leveraged is a free learning app for students. Everything here is for
 education only and is not investment advice. Much of it is written by AI and can be wrong. Be respectful in the
 Network, and use the app at your own risk.</div>
 
 <h2>1. Agreeing to these terms</h2>
-<p>By using Leveraged (the website, daily brief, podcast, lessons and Network), you agree to these Terms and to our
+<p>By using Leveraged (the website, daily brief, lessons and Network), you agree to these Terms and to our
 <a href="privacy.html">Privacy Policy</a>. If you don't agree, please don't use the app.</p>
 
 <h2>2. Education only, not advice</h2>
@@ -42,9 +43,9 @@ any security. We are not a registered adviser or dealer. We don't know your situ
 registered professional before making financial decisions. Past market moves don't predict future results.</p>
 
 <h2>3. AI-generated content</h2>
-<p>The daily brief, podcast scripts and voices, interview lines and some lesson material are created with AI tools,
+<p>The daily brief, interview lines and some lesson material are created with AI tools,
 based on public information. AI can make mistakes, leave things out or describe events inaccurately. Check
-anything important against original sources. The podcast voice is an AI voice, not a real person.</p>
+anything important against original sources.</p>
 
 <h2>4. Market data</h2>
 <p>Prices and figures come from third-party sources, including Financial Modeling Prep, FRED (Federal Reserve Bank of
@@ -74,7 +75,7 @@ leaderboards). When you choose usernames, display names or club names, or make m
 prizes unless we announce official rules for a specific contest.</p>
 
 <h2>8. Our content</h2>
-<p>The app's design, lessons, briefs and podcasts belong to Leveraged. You can use them for your own learning and
+<p>The app's design, lessons and briefs belong to Leveraged. You can use them for your own learning and
 share links to them. Please don't copy, resell or republish them in bulk, or use them to train other AI models,
 without permission.</p>
 
@@ -101,5 +102,5 @@ after an update means you accept the new Terms.</p>
 <p>Questions or reports: <a href="mailto:leveragedbrief@gmail.com">leveragedbrief@gmail.com</a></p>
 <footer><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="index.html">Back to Leveraged</a></footer>
 </div>
-<script>try{var r=document.referrer;if(r&&new URL(r).origin===location.origin&&!/(terms|privacy)\.html/.test(r))document.querySelector('.back').href=r;}catch(e){}</script>
+<script>document.querySelector('.back').addEventListener('click',function(ev){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){ev.preventDefault();history.back();}}catch(e){}});</script>
 </body></html>
