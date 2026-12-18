@@ -298,9 +298,33 @@ happened; that goes in "Already out today".
 2-4 short bullets. Always include at least 2: the TSX, Bank of Canada, the
 loonie, Canadian data or a notable Canadian company.
 
+## Research desk
+Company spotlight, written the way an equity research analyst would frame the
+debate. Pick ONE public company that was in today's news (ideally one from the
+stories or deals above; Canadian or US). Use exactly these lines:
+Company: Name (TICKER)
+What it does: one plain sentence.
+Bull case: 2 bullets, the strongest arguments an optimistic analyst would make.
+Bear case: 2 bullets, the strongest arguments a skeptic would make.
+Metric to watch: the one number that would settle the debate, and why.
+Analyst question: one question an analyst would ask management.
+Only use facts and figures you found in your sources. Never give a rating, a
+price target, or a buy, sell or hold view; present both sides evenly.
+
+## Sector in focus
+Sector: the sector most in the news today.
+Read: 2-3 sentences on what's driving it right now and the two metrics analysts
+covering that sector watch most closely.
+
+## Around the world
+Three bullets, each starting with the region or market and a colon: one for
+Europe, one for Asia, and one for another market or asset class (commodities,
+FX, emerging markets or crypto). Say what moved and why in 1-2 sentences each.
+
 ## The takeaway
-Three short interview lines, one for each type of candidate, each 1-2 sentences:
-- IB & Markets: start with "If someone asks you about markets today:" and give the market view.
+Four short interview lines, one for each type of candidate, each 1-2 sentences:
+- Investment Banking: the deal, financing or valuation angle on today's biggest story.
+- Markets: start with "If someone asks you about markets today:" and give the market view.
 - Consulting: the strategic or business angle on today's biggest story, e.g. what a
   company should do or what it means for an industry.
 - Accounting: the accounting or audit angle, e.g. how a deal, write-down or
@@ -309,7 +333,7 @@ Three short interview lines, one for each type of candidate, each 1-2 sentences:
 ## Sources
 A numbered list of the pages you used, as Markdown links.
 
-Rules: keep everything except the full stories under 550 words, plain language,
+Rules: keep everything except the full stories under 750 words, plain language,
 no hype, no buy/sell recommendations. Do not repeat the numbers table. Don't comment on data timing.
 """
 
@@ -432,7 +456,15 @@ BRIEF_SCHEMA = {
         "canada": {"type": "array", "items": {"type": "string"}},
         "glossary": {"type": "array", "items": {"type": "object", "properties": {
             "term": {"type": "string"}, "meaning": {"type": "string"}}, "required": ["term", "meaning"]}},
-        "takeaway": {"type": "string", "description": "The IB & Markets interview line"},
+        "research": {"type": "object", "description": "The Research desk company spotlight", "properties": {
+            "company": {"type": "string"}, "ticker": {"type": "string"}, "what": {"type": "string"},
+            "bull": {"type": "array", "items": {"type": "string"}}, "bear": {"type": "array", "items": {"type": "string"}},
+            "metric": {"type": "string"}, "question": {"type": "string"}}},
+        "sector": {"type": "object", "properties": {"name": {"type": "string"}, "read": {"type": "string"}}},
+        "world": {"type": "array", "items": {"type": "object", "properties": {
+            "region": {"type": "string"}, "text": {"type": "string"}}, "required": ["region", "text"]}},
+        "takeaway": {"type": "string", "description": "The Markets interview line (the market view)"},
+        "takeaway_ib": {"type": "string", "description": "The Investment Banking interview line (deal/valuation angle)"},
         "takeaway_consulting": {"type": "string", "description": "The Consulting interview line"},
         "takeaway_accounting": {"type": "string", "description": "The Accounting interview line"},
         "sources": {"type": "array", "items": {"type": "object", "properties": {
@@ -460,7 +492,8 @@ def structure_brief(md, level="analyst"):
             "audience), keeping the paragraph breaks. Use plain text only (no citation tags, HTML or markdown). "
             "Leave deals empty if the brief says none. If nothing is scheduled today, leave "
             "calendar empty and say so in calendar_note. Put the 'Already out today' items in results "
-            "(leave it empty if none) and only future events in calendar.\n\n" + CITE_RE.sub("", md)}],
+            "(leave it empty if none) and only future events in calendar. Fill research, sector and world from the "
+            "Research desk, Sector in focus and Around the world sections (keep both bull and bear sides, no rating).\n\n" + CITE_RE.sub("", md)}],
     }
     r = requests.post("https://api.anthropic.com/v1/messages",
                       headers={"x-api-key": key, "anthropic-version": "2023-06-01",
@@ -472,9 +505,12 @@ def structure_brief(md, level="analyst"):
         if blk.get("type") == "tool_use":
             d = clean_text(blk.get("input") or {})
             d.setdefault("headline", "Today's markets")
-            for k in ("stories", "calendar", "canada", "sources", "deals", "glossary", "results"):
+            for k in ("stories", "calendar", "canada", "sources", "deals", "glossary", "results", "world"):
                 if not isinstance(d.get(k), list):
                     d[k] = []
+            for k in ("research", "sector"):
+                if not isinstance(d.get(k), dict):
+                    d[k] = {}
             return d
     return None
 
@@ -507,7 +543,7 @@ def parse_markdown_brief(md):
     d = {"headline": plain((get("headline") or ["Today's markets"])[0]),
          "mood": " ".join(plain(x) for x in get("mood")),
          "stories": [], "deals": [], "calendar": [], "calendar_note": "", "canada": [], "results": [],
-         "takeaway": "", "sources": []}
+         "takeaway": "", "sources": [], "research": {}, "sector": {}, "world": []}
 
     st = None
     infull = False
@@ -577,6 +613,38 @@ def parse_markdown_brief(md):
 
     d["canada"] = [plain(x) for x in get("canada") if plain(x)][:4]
 
+    rd, mode = {"bull": [], "bear": []}, None
+    for line in get("research desk"):
+        t = plain(line); low = t.lower()
+        m = re.match(r"^(company|what it does|bull case|bear case|metric to watch|analyst question)\s*:\s*(.*)$", t, re.I)
+        if m:
+            k, v = m.group(1).lower(), m.group(2).strip()
+            if k == "company":
+                mm = re.match(r"^(.*?)\s*\(([^)]+)\)\s*$", v)
+                rd["company"], rd["ticker"] = (mm.group(1), mm.group(2)) if mm else (v, "")
+            elif k == "what it does": rd["what"] = v
+            elif k == "metric to watch": rd["metric"] = v
+            elif k == "analyst question": rd["question"] = v
+            mode = "bull" if k == "bull case" else "bear" if k == "bear case" else None
+            if mode and v:
+                rd[mode].append(v)
+        elif mode and t:
+            rd[mode].append(t)
+    if rd.get("company"):
+        d["research"] = rd
+    for line in get("sector in focus"):
+        t = plain(line)
+        m = re.match(r"^(sector|read)\s*:\s*(.*)$", t, re.I)
+        if m:
+            d["sector"]["name" if m.group(1).lower() == "sector" else "read"] = m.group(2).strip()
+        elif t and d["sector"].get("read"):
+            d["sector"]["read"] += " " + t
+    for line in get("around the world"):
+        t = plain(line)
+        m = re.match(r"^([^:]{2,30}):\s*(.+)$", t)
+        if m:
+            d["world"].append({"region": m.group(1).strip(), "text": m.group(2).strip()})
+
     for line in get("already out", "out today", "results"):
         t = plain(line)
         if not t or t.lower().rstrip(".") == "none":
@@ -596,8 +664,10 @@ def parse_markdown_brief(md):
             d["takeaway_consulting"] = t.split(":", 1)[-1].strip()
         elif low.startswith("accounting"):
             d["takeaway_accounting"] = t.split(":", 1)[-1].strip()
-        elif low.startswith("ib") or "markets today" in low or not d["takeaway"]:
-            d["takeaway"] = re.sub(r"^ib\s*(?:&|and)\s*markets\s*:\s*", "", t, flags=re.I).strip()
+        elif low.startswith("investment banking"):
+            d["takeaway_ib"] = t.split(":", 1)[-1].strip()
+        elif low.startswith("ib") or low.startswith("markets") or "markets today" in low or not d["takeaway"]:
+            d["takeaway"] = re.sub(r"^(?:ib\s*(?:&|and)\s*)?markets\s*:\s*", "", t, flags=re.I).strip()
 
     for line in get("sources"):
         for title, url in re.findall(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", line):
@@ -637,7 +707,17 @@ def brief_markdown(d, full=False):
     if d.get("calendar_note"):
         out.append(d["calendar_note"])
     out += ["", "## 4. Canada corner"] + [f"- {x}" for x in d["canada"]]
+    rd = d.get("research") or {}
+    if rd.get("company"):
+        out += ["", "## Research desk", f"**{rd.get('company')}** ({rd.get('ticker', '')}): {rd.get('what', '')}"]
+        out += [f"- Bull: {x}" for x in rd.get("bull", [])] + [f"- Bear: {x}" for x in rd.get("bear", [])]
+        if rd.get("metric"):
+            out.append(f"Metric to watch: {rd['metric']}")
+    if d.get("world"):
+        out += ["", "## Around the world"] + [f"- {w.get('region')}: {w.get('text')}" for w in d["world"]]
     out += ["", "## 5. The takeaway", d.get("takeaway", "")]
+    if d.get("takeaway_ib"):
+        out.append(f"Investment banking angle: {d['takeaway_ib']}")
     if d.get("takeaway_consulting"):
         out.append(f"Consulting angle: {d['takeaway_consulting']}")
     if d.get("takeaway_accounting"):
@@ -649,7 +729,9 @@ def brief_markdown(d, full=False):
 
 
 # ---------------------------------------------------------------------------
-# 4b. THE PODCAST (needs OPENAI_API_KEY; skipped if it's not set)
+# 4b. THE PODCAST: turned off (Dec 2026). The code stays so it can come back:
+#     set the GitHub secret/env BRIEF_PODCAST=1 to switch it on again.
+PODCAST_ON = os.getenv("BRIEF_PODCAST", "0") == "1"
 # ---------------------------------------------------------------------------
 HOSTS = {  # one host. "ash" was the deeper of the two voices.
     "ALEX": os.getenv("VOICE_ALEX", "ash"),
@@ -1078,6 +1160,58 @@ button{font:inherit;color:inherit}
 .canada li:last-child{border-bottom:0}
 .canada li::before{content:"";position:absolute;left:0;top:17px;width:7px;height:7px;border-radius:50%;background:#E5484D}
 .line{background:linear-gradient(180deg,#10291F,#0C1F18);border:1px solid #1D4A36;border-radius:24px;padding:20px}
+/* ---- shared motion (all Leveraged pages) ---- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:lv-vt-out .16s ease both}
+::view-transition-new(root){animation:lv-vt-in .3s cubic-bezier(.2,.8,.2,1) both}
+.tabbar{view-transition-name:lv-tabbar}
+::view-transition-group(lv-tabbar),::view-transition-old(lv-tabbar),::view-transition-new(lv-tabbar){animation:none}
+@keyframes lv-vt-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes lv-vt-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes lv-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lv-pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes lv-shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+.lv-stagger>*{animation:lv-in .45s cubic-bezier(.2,.8,.2,1) backwards}
+.lv-stagger>*:nth-child(1){animation-delay:.02s}.lv-stagger>*:nth-child(2){animation-delay:.06s}
+.lv-stagger>*:nth-child(3){animation-delay:.10s}.lv-stagger>*:nth-child(4){animation-delay:.14s}
+.lv-stagger>*:nth-child(5){animation-delay:.18s}.lv-stagger>*:nth-child(6){animation-delay:.22s}
+.lv-stagger>*:nth-child(7){animation-delay:.26s}.lv-stagger>*:nth-child(8){animation-delay:.30s}
+.lv-stagger>*:nth-child(n+9){animation-delay:.34s}
+.skel{border-radius:14px;background:linear-gradient(90deg,#151B24 25%,#1F2733 50%,#151B24 75%);background-size:200% 100%;animation:lv-shimmer 1.3s linear infinite}
+.tabbar a{transition:color .2s}
+.tabbar a svg{transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+.tabbar a:active svg{transform:scale(.85)}
+.tabbar a.on svg,.tabbar a[aria-current="page"] svg{animation:lv-pop .45s cubic-bezier(.2,1.6,.4,1)}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  .lv-stagger>*,.skel,.tabbar a svg{animation:none!important}
+}
+
+.sums>.sum{animation:lv-in .45s cubic-bezier(.2,.8,.2,1) backwards}
+.sums>.sum:nth-child(2){animation-delay:.05s}.sums>.sum:nth-child(3){animation-delay:.1s}.sums>.sum:nth-child(4){animation-delay:.15s}
+.sums>.sum:nth-child(5){animation-delay:.2s}.sums>.sum:nth-child(6){animation-delay:.25s}.sums>.sum:nth-child(n+7){animation-delay:.3s}
+.sum{transition:transform .12s,border-color .2s}.sum:active{transform:scale(.98)}
+.sum.rd{background:linear-gradient(135deg,#141B26,#121820 60%,#17142A);border-color:#2E2A4A}
+.rd-tile{display:flex;align-items:center;gap:8px}
+.tick{font-family:'Geist Mono',monospace;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(178,140,255,.14);color:#C9B2FF;border:1px solid rgba(178,140,255,.35)}
+.rdesk{display:flex;flex-direction:column;gap:12px}
+.rd-head h3{font-size:22px;margin:8px 0 4px;letter-spacing:-.4px}.rd-head p{margin:0;color:#C6CCD6}
+.rd-cases{display:grid;grid-template-columns:1fr;gap:10px}
+.rd-bull,.rd-bear,.rd-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.rd-bull{border-color:rgba(61,220,151,.35)}.rd-bear{border-color:rgba(255,154,92,.4)}
+.rd-h{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.rd-bull .rd-h{color:var(--g)}.rd-bear .rd-h{color:#FF9A5C}
+.rd-bull ul,.rd-bear ul{margin:0;padding-left:18px}.rd-bull li,.rd-bear li{margin:4px 0;color:#D6DBE3}
+.rd-box p{margin:0;color:#D6DBE3}
+.rd-note{font-size:12px;color:var(--muted);margin:4px 2px 0}
+.world{display:flex;flex-direction:column;gap:10px}
+.wrow{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.wrow .wr{font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--blue,#6EA8FF)}
+.wrow p{margin:4px 0 0;color:#D6DBE3}
+.nudge{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:18px;background:#17130F;border:1px solid rgba(255,138,61,.45);color:var(--ink);text-decoration:none;animation:lv-in .45s cubic-bezier(.2,.8,.2,1) backwards}
+.nudge.ok{background:#0F1A15;border-color:rgba(61,220,151,.35)}
+.nudge .nf{font-size:26px}.nudge .nt{font-weight:800;font-size:15px}.nudge .ns{font-size:13px;color:var(--muted)}
+.nudge .ng{margin-left:auto;font-weight:800;font-size:13px;color:var(--g);white-space:nowrap}
 .lsegs{display:flex;gap:6px;margin:12px 0 2px;flex-wrap:wrap}
 .lseg{border:1px solid rgba(255,255,255,.14);background:transparent;color:#BFE8D6;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
 .lseg[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#06140E}
@@ -1215,6 +1349,21 @@ SITE_JS = r"""
   window.addEventListener('popstate', function(){ var id=location.hash.slice(1); if(id && document.getElementById(id)) openSheet(id,false); else closeSheets(); });
   document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && document.querySelector('.sheet:not([hidden])')){ var x=document.querySelector('.sheet:not([hidden]) .sheet-x'); if(x) x.click(); } });
   if(location.hash && document.getElementById(location.hash.slice(1)) && document.getElementById(location.hash.slice(1)).classList.contains('sheet')) openSheet(location.hash.slice(1), false);
+  // Learn nudge: streak and daily goal, from this device's Learn progress
+  (function(){ var n=document.getElementById('nudge'); if(!n) return;
+    try{ var st=JSON.parse(localStorage.getItem('leveraged-learn-v1')||'{}'); if(!st.track) return;
+      var d=new Date(), t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      var gap=st.last?Math.round((new Date(t+'T12:00:00')-new Date(st.last+'T12:00:00'))/864e5):99;
+      var streak=(st.streak&&gap<=1+(st.freezes||0))?st.streak:0, goal=st.goal||60, xp=(st.daily&&st.daily.date===t)?st.daily.xp:0;
+      var title, sub, ok=false;
+      if(xp>=goal){ ok=true; title='Daily goal done'; sub=(streak?streak+'-day streak safe. ':'')+'Nice work.'; }
+      else if(streak && st.last!==t){ title='Keep your '+streak+'-day streak'; sub='One lesson today keeps it alive.'; }
+      else if(streak){ title=streak+'-day streak'; sub=(goal-xp)+' XP to today\u2019s goal.'; ok=true; }
+      else { title='Start a streak today'; sub='A 3-minute lesson on today\u2019s markets.'; }
+      n.className='nudge'+(ok?' ok':''); n.hidden=false;
+      n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'\u2705':'\uD83D\uDD25')+'</span><span><div class="nt"></div><div class="ns"></div></span><span class="ng">'+(ok?'Learn':'Go')+' \u203A</span>';
+      n.querySelector('.nt').textContent=title; n.querySelector('.ns').textContent=sub;
+    }catch(e){} })();
   // interview line: one per track, defaults to the track picked in Learn
   var segs=document.querySelectorAll('.lseg'), qs=document.querySelectorAll('.lq');
   function showLine(k){ var found=false; qs.forEach(function(q){ if(q.getAttribute('data-k')===k) found=true; });
@@ -1243,7 +1392,7 @@ SITE_JS = r"""
         if(!w||!t||!m||!evs.length) return;
         if(left.length){ w.textContent=left[0].querySelector('.t').textContent; t.textContent=left[0].querySelector('.e').textContent;
           m.textContent=left.length>1?('+'+(left.length-1)+' more'):(iso===now.iso?'Last one today':'Today'); }
-        else { w.textContent='All done'; t.textContent="That's everything scheduled. Results land in tomorrow's brief."; m.textContent=evs.length+' events'; }
+        else { w.textContent='All done'; t.textContent="That's everything scheduled. Results land in tomorrow's brief."; m.textContent=evs.length+(evs.length===1?' event':' events'); }
       });
     }
     run(); setInterval(run, 60000);
@@ -1299,8 +1448,8 @@ def page(title, body, root, active):
 <body><div class="wrap">
 <div class="appbar"><div class="brand"><span class="logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3DDC97" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg></span>{SITE_NAME}</div>
 <div class="barr">{{datepill}}<a class="gear" href="{root}settings.html" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></div>
-{body}
-<footer>Written and voiced by AI, so it can contain errors. For education only, not investment advice.<br>Market data: Financial Modeling Prep, FRED (Federal Reserve Bank of St. Louis) and the Bank of Canada. Some numbers come from ETFs that track an index and may be delayed.<br><a href="{root}terms.html">Terms</a> · <a href="{root}privacy.html">Privacy</a></footer>
+{'<a id="nudge" class="nudge" href="learn.html" hidden></a>' if active == 'today' else ''}{body}
+<footer>Written with AI, so it can contain errors. For education only, not investment advice.<br>Market data: Financial Modeling Prep, FRED (Federal Reserve Bank of St. Louis) and the Bank of Canada. Some numbers come from ETFs that track an index and may be delayed.<br><a href="{root}terms.html">Terms</a> · <a href="{root}privacy.html">Privacy</a></footer>
 </div>
 <nav class="tabbar" aria-label="Main"><div class="in">{tab("index.html", "Today", "today")}{tab("learn.html", "Learn", "learn")}{tab("network.html", "Network", "network")}{tab("archive.html", "Archive", "archive")}</div></nav>
 <script>{SITE_JS}</script>
@@ -1341,6 +1490,8 @@ def markets_html(nums):
 
 
 def player_html(rec, root):
+    if not PODCAST_ON:
+        return ""
     if not rec.get("audio"):
         return '<div class="player"><span class="noaudio">No episode for this day.</span></div>'
     return (f'<div class="player"><button class="pbtn" type="button" aria-label="Play episode">'
@@ -1517,10 +1668,43 @@ def _day_variant(rec, root):
         tiles.append(tile_btn("canada", "Canada desk", f'{len(can)} points', f'<p class="sum-t sm">{e(_first_sentence(can[0], 110))}</p>'))
         sheets.append(sheet("canada", "Canada desk", '<div class="canada"><ul>' + "".join(f"<li>{e(x)}</li>" for x in can) + "</ul></div>"))
 
+    # Around the world
+    world = [w for w in d.get("world", []) if w.get("region") and w.get("text")]
+    if world:
+        w0 = world[0]
+        tiles.append(tile_btn("world", "Around the world", f'{len(world)} markets',
+                              f'<span class="when">{e(w0["region"])}</span><p class="sum-t sm">{e(_first_sentence(w0["text"], 100))}</p>'))
+        sheets.append(sheet("world", "Around the world", '<div class="world">' + "".join(
+            f'<div class="wrow"><div class="wr">{e(w["region"])}</div><p>{e(w["text"])}</p></div>' for w in world) + "</div>"))
+
+    # Research desk: one company, both sides, no rating
+    rd = d.get("research") or {}
+    sec = d.get("sector") or {}
+    if rd.get("company"):
+        tick = f'<span class="tick">{e(rd.get("ticker", ""))}</span>' if rd.get("ticker") else ""
+        tiles.append(tile_btn("research", "Research desk", "Bull vs bear",
+                              f'<div class="rd-tile">{tick}<p class="sum-t">{e(rd["company"])}</p></div>'
+                              f'<p class="sum-t sm">{e(_first_sentence(rd.get("what", ""), 120))}</p>', wide=True)
+                     .replace('class="sum wide"', 'class="sum wide rd"', 1))
+        li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs if x)
+        inner = (f'<div class="rd-head">{tick}<h3>{e(rd["company"])}</h3><p>{e(rd.get("what", ""))}</p></div>'
+                 f'<div class="rd-cases"><div class="rd-bull"><div class="rd-h">▲ Bull case</div><ul>{li(rd.get("bull", []))}</ul></div>'
+                 f'<div class="rd-bear"><div class="rd-h">▼ Bear case</div><ul>{li(rd.get("bear", []))}</ul></div></div>')
+        if rd.get("metric"):
+            inner += f'<div class="rd-box"><div class="rd-h">Metric to watch</div><p>{e(rd["metric"])}</p></div>'
+        if rd.get("question"):
+            inner += f'<div class="rd-box"><div class="rd-h">The analyst\'s question</div><p>{e(rd["question"])}</p></div>'
+        if sec.get("name") and sec.get("read"):
+            inner += f'<div class="rd-box"><div class="rd-h">Sector in focus: {e(sec["name"])}</div><p>{e(sec["read"])}</p></div>'
+        inner += (f'<p class="rd-note">Both sides, no rating: this is how analysts frame a debate, not a recommendation. '
+                  f'<a href="{root}learn.html">Practise stock pitches in Learn</a></p>')
+        sheets.append(sheet("research", "Research desk", f'<div class="rdesk">{inner}</div>'))
+
     # Interview line (one per track)
     take = re.sub(r"^\s*If someone asks you about markets today:\s*", "", d.get("takeaway", ""), flags=re.I)
     take = take[:1].upper() + take[1:]
-    lines = [x for x in [("ib", "IB & Markets", take), ("consulting", "Consulting", d.get("takeaway_consulting", "")),
+    lines = [x for x in [("ib", "Investment Banking", d.get("takeaway_ib") or take), ("markets", "ER & Markets", take),
+                         ("consulting", "Consulting", d.get("takeaway_consulting", "")),
                          ("accounting", "Accounting", d.get("takeaway_accounting", ""))] if x[2]]
     if lines:
         prev = "".join(f'<p class="sum-t sm lprev" data-k="{k}"{"" if i == 0 else " hidden"}>{e(_first_sentence(t, 120))}</p>'
@@ -1672,7 +1856,7 @@ def render_site(site_dir):
     items = []
     for r in records:
         head = (r.get("data") or {}).get("headline") or "Morning brief"
-        chips = '<span class="c">Podcast</span>' if r.get("audio") else ""
+        chips = '<span class="c">Podcast</span>' if (PODCAST_ON and r.get("audio")) else ""
         items.append(f'<a href="days/{r["iso"]}.html"><div class="d">{html.escape(short_date(r["iso"]))}</div>'
                      f'<div class="h">{html.escape(head)}</div>{chips}</a>')
     (site_dir / "archive.html").write_text(
@@ -1712,7 +1896,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2026-11-10b"
+BRIEF_VERSION = "2026-12-18a"
 
 
 def main():
@@ -1782,7 +1966,7 @@ def main():
     elif written:
         print("  ! couldn't format the brief; the site will show it as plain text", file=sys.stderr)
         if looks_like_json(written):
-            written = "_Today's written brief couldn't be formatted. The numbers and podcast above are still current._"
+            written = "_Today's written brief couldn't be formatted. The numbers above are still current._"
     else:
         written = ("_AI sections not generated. Set ANTHROPIC_API_KEY to have Claude "
                    "write sections 1-5._")
@@ -1801,7 +1985,7 @@ def main():
     (out_dir / path.name.replace(".md", ".html")).write_text(html_body, encoding="utf-8")
 
     mp3s = {}
-    if not args.no_podcast:
+    if not args.no_podcast and PODCAST_ON:
         print("Making podcasts...")
         for lvl in (LEVELS if levels else ["analyst"]):
             d_l = levels.get(lvl)
