@@ -96,6 +96,58 @@ button{font:inherit;color:inherit}
 .canada li:last-child{border-bottom:0}
 .canada li::before{content:"";position:absolute;left:0;top:17px;width:7px;height:7px;border-radius:50%;background:#E5484D}
 .line{background:linear-gradient(180deg,#10291F,#0C1F18);border:1px solid #1D4A36;border-radius:24px;padding:20px}
+/* ---- shared motion (all Leveraged pages) ---- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:lv-vt-out .16s ease both}
+::view-transition-new(root){animation:lv-vt-in .3s cubic-bezier(.2,.8,.2,1) both}
+.tabbar{view-transition-name:lv-tabbar}
+::view-transition-group(lv-tabbar),::view-transition-old(lv-tabbar),::view-transition-new(lv-tabbar){animation:none}
+@keyframes lv-vt-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes lv-vt-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes lv-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lv-pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes lv-shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+.lv-stagger>*{animation:lv-in .45s cubic-bezier(.2,.8,.2,1) backwards}
+.lv-stagger>*:nth-child(1){animation-delay:.02s}.lv-stagger>*:nth-child(2){animation-delay:.06s}
+.lv-stagger>*:nth-child(3){animation-delay:.10s}.lv-stagger>*:nth-child(4){animation-delay:.14s}
+.lv-stagger>*:nth-child(5){animation-delay:.18s}.lv-stagger>*:nth-child(6){animation-delay:.22s}
+.lv-stagger>*:nth-child(7){animation-delay:.26s}.lv-stagger>*:nth-child(8){animation-delay:.30s}
+.lv-stagger>*:nth-child(n+9){animation-delay:.34s}
+.skel{border-radius:14px;background:linear-gradient(90deg,#151B24 25%,#1F2733 50%,#151B24 75%);background-size:200% 100%;animation:lv-shimmer 1.3s linear infinite}
+.tabbar a{transition:color .2s}
+.tabbar a svg{transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+.tabbar a:active svg{transform:scale(.85)}
+.tabbar a.on svg,.tabbar a[aria-current="page"] svg{animation:lv-pop .45s cubic-bezier(.2,1.6,.4,1)}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  .lv-stagger>*,.skel,.tabbar a svg{animation:none!important}
+}
+
+.sums>.sum{animation:lv-in .45s cubic-bezier(.2,.8,.2,1) backwards}
+.sums>.sum:nth-child(2){animation-delay:.05s}.sums>.sum:nth-child(3){animation-delay:.1s}.sums>.sum:nth-child(4){animation-delay:.15s}
+.sums>.sum:nth-child(5){animation-delay:.2s}.sums>.sum:nth-child(6){animation-delay:.25s}.sums>.sum:nth-child(n+7){animation-delay:.3s}
+.sum{transition:transform .12s,border-color .2s}.sum:active{transform:scale(.98)}
+.sum.rd{background:linear-gradient(135deg,#141B26,#121820 60%,#17142A);border-color:#2E2A4A}
+.rd-tile{display:flex;align-items:center;gap:8px}
+.tick{font-family:'Geist Mono',monospace;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(178,140,255,.14);color:#C9B2FF;border:1px solid rgba(178,140,255,.35)}
+.rdesk{display:flex;flex-direction:column;gap:12px}
+.rd-head h3{font-size:22px;margin:8px 0 4px;letter-spacing:-.4px}.rd-head p{margin:0;color:#C6CCD6}
+.rd-cases{display:grid;grid-template-columns:1fr;gap:10px}
+.rd-bull,.rd-bear,.rd-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.rd-bull{border-color:rgba(61,220,151,.35)}.rd-bear{border-color:rgba(255,154,92,.4)}
+.rd-h{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.rd-bull .rd-h{color:var(--g)}.rd-bear .rd-h{color:#FF9A5C}
+.rd-bull ul,.rd-bear ul{margin:0;padding-left:18px}.rd-bull li,.rd-bear li{margin:4px 0;color:#D6DBE3}
+.rd-box p{margin:0;color:#D6DBE3}
+.rd-note{font-size:12px;color:var(--muted);margin:4px 2px 0}
+.world{display:flex;flex-direction:column;gap:10px}
+.wrow{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.wrow .wr{font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--blue,#6EA8FF)}
+.wrow p{margin:4px 0 0;color:#D6DBE3}
+.nudge{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:18px;background:#17130F;border:1px solid rgba(255,138,61,.45);color:var(--ink);text-decoration:none;animation:lv-in .45s cubic-bezier(.2,.8,.2,1) backwards}
+.nudge.ok{background:#0F1A15;border-color:rgba(61,220,151,.35)}
+.nudge .nf{font-size:26px}.nudge .nt{font-weight:800;font-size:15px}.nudge .ns{font-size:13px;color:var(--muted)}
+.nudge .ng{margin-left:auto;font-weight:800;font-size:13px;color:var(--g);white-space:nowrap}
 .lsegs{display:flex;gap:6px;margin:12px 0 2px;flex-wrap:wrap}
 .lseg{border:1px solid rgba(255,255,255,.14);background:transparent;color:#BFE8D6;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
 .lseg[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#06140E}
@@ -192,8 +244,8 @@ body.locked{overflow:hidden}
 <body><div class="wrap">
 <div class="appbar"><div class="brand"><span class="logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3DDC97" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg></span>Leveraged</div>
 <div class="barr"><span class="datepill">Tue, Nov 24</span><a class="gear" href="../settings.html" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></div>
-<section class="hero"><div class="eyebrow">Morning brief</div><h1>Today's markets</h1><div class="player"><span class="noaudio">No episode for this day.</span></div></section><section class="sec reveal" aria-label="Markets"><div class="sech"><h2>Markets</h2><span>Live this morning · change vs. last close</span></div><div class="tabs" role="tablist" aria-label="Market groups"><button class="tab" type="button" role="tab" id="tmk0" aria-controls="mk0" aria-selected="true">Stocks</button><button class="tab" type="button" role="tab" id="tmk1" aria-controls="mk1" aria-selected="false">Rates</button><button class="tab" type="button" role="tab" id="tmk2" aria-controls="mk2" aria-selected="false">Commodities</button><button class="tab" type="button" role="tab" id="tmk3" aria-controls="mk3" aria-selected="false">FX & crypto</button></div><div class="panel show" id="mk0" role="tabpanel" aria-labelledby="tmk0"><div class="tile"><div class="n"><span>S&amp;P 500</span><span class="live">LIVE</span></div><div class="v">7,169.43</div><span class="chg down">▼ 0.94%</span></div><div class="tile"><div class="n"><span>Nasdaq</span><span class="live">LIVE</span></div><div class="v">23,573.11</div><span class="chg down">▼ 2.14%</span></div><div class="tile"><div class="n"><span>TSX</span></div><div class="v">n/a</div><span class="chg na">n/a</span></div><div class="tile"><div class="n"><span>VIX</span><span class="live">LIVE</span></div><div class="v">27.93</div><span class="chg up">▲ 4.92%</span></div></div><div class="panel" id="mk1" role="tabpanel" aria-labelledby="tmk1" hidden><div class="tile"><div class="n"><span>US 10Y yield</span><span class="close">CLOSE</span></div><div class="v">4.92%</div><span class="chg down">▼ 12 bps</span></div><div class="tile"><div class="n"><span>Canada 10Y yield</span><span class="close">CLOSE</span></div><div class="v">3.68%</div><span class="chg down">▼ 1 bps</span></div></div><div class="panel" id="mk2" role="tabpanel" aria-labelledby="tmk2" hidden><div class="tile"><div class="n"><span>WTI oil ($/bbl)</span><span class="close">CLOSE</span></div><div class="v">89.53</div><span class="chg up">▲ 0.32%</span></div><div class="tile"><div class="n"><span>Gold ($/oz)</span><span class="live">LIVE</span></div><div class="v">3,573.80</div><span class="chg down">▼ 2.13%</span></div><div class="tile"><div class="n"><span>Natural gas ($/MMBtu)</span><span class="close">CLOSE</span></div><div class="v">3.10</div><span class="chg down">▼ 3.13%</span></div></div><div class="panel" id="mk3" role="tabpanel" aria-labelledby="tmk3" hidden><div class="tile"><div class="n"><span>USD/CAD</span><span class="live">LIVE</span></div><div class="v">1.4316</div><span class="chg down">▼ 0.31%</span></div><div class="tile"><div class="n"><span>US dollar index</span><span class="close">CLOSE</span></div><div class="v">123.60</div><span class="chg up">▲ 0.06%</span></div><div class="tile"><div class="n"><span>Bitcoin</span><span class="live">LIVE</span></div><div class="v">59,517.18</div><span class="chg down">▼ 2.77%</span></div></div></section><section class="sec"><div class="card md"><p style="margin:0 0 12px;line-height:1.5;">_AI sections not generated. Set ANTHROPIC_API_KEY to have Claude write sections 1-5._</p></div></section>
-<footer>Written and voiced by AI, so it can contain errors. For education only, not investment advice.<br>Market data: Financial Modeling Prep, FRED (Federal Reserve Bank of St. Louis) and the Bank of Canada. Some numbers come from ETFs that track an index and may be delayed.<br><a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a></footer>
+<section class="hero"><div class="eyebrow">Morning brief</div><h1>Today's markets</h1></section><section class="sec reveal" aria-label="Markets"><div class="sech"><h2>Markets</h2><span>Live this morning · change vs. last close</span></div><div class="tabs" role="tablist" aria-label="Market groups"><button class="tab" type="button" role="tab" id="tmk0" aria-controls="mk0" aria-selected="true">Stocks</button><button class="tab" type="button" role="tab" id="tmk1" aria-controls="mk1" aria-selected="false">Rates</button><button class="tab" type="button" role="tab" id="tmk2" aria-controls="mk2" aria-selected="false">Commodities</button><button class="tab" type="button" role="tab" id="tmk3" aria-controls="mk3" aria-selected="false">FX & crypto</button></div><div class="panel show" id="mk0" role="tabpanel" aria-labelledby="tmk0"><div class="tile"><div class="n"><span>S&amp;P 500</span><span class="live">LIVE</span></div><div class="v">7,169.43</div><span class="chg down">▼ 0.94%</span></div><div class="tile"><div class="n"><span>Nasdaq</span><span class="live">LIVE</span></div><div class="v">23,573.11</div><span class="chg down">▼ 2.14%</span></div><div class="tile"><div class="n"><span>TSX</span></div><div class="v">n/a</div><span class="chg na">n/a</span></div><div class="tile"><div class="n"><span>VIX</span><span class="live">LIVE</span></div><div class="v">27.93</div><span class="chg up">▲ 4.92%</span></div></div><div class="panel" id="mk1" role="tabpanel" aria-labelledby="tmk1" hidden><div class="tile"><div class="n"><span>US 10Y yield</span><span class="close">CLOSE</span></div><div class="v">4.92%</div><span class="chg down">▼ 12 bps</span></div><div class="tile"><div class="n"><span>Canada 10Y yield</span><span class="close">CLOSE</span></div><div class="v">3.68%</div><span class="chg down">▼ 1 bps</span></div></div><div class="panel" id="mk2" role="tabpanel" aria-labelledby="tmk2" hidden><div class="tile"><div class="n"><span>WTI oil ($/bbl)</span><span class="close">CLOSE</span></div><div class="v">89.53</div><span class="chg up">▲ 0.32%</span></div><div class="tile"><div class="n"><span>Gold ($/oz)</span><span class="live">LIVE</span></div><div class="v">3,573.80</div><span class="chg down">▼ 2.13%</span></div><div class="tile"><div class="n"><span>Natural gas ($/MMBtu)</span><span class="close">CLOSE</span></div><div class="v">3.10</div><span class="chg down">▼ 3.13%</span></div></div><div class="panel" id="mk3" role="tabpanel" aria-labelledby="tmk3" hidden><div class="tile"><div class="n"><span>USD/CAD</span><span class="live">LIVE</span></div><div class="v">1.4316</div><span class="chg down">▼ 0.31%</span></div><div class="tile"><div class="n"><span>US dollar index</span><span class="close">CLOSE</span></div><div class="v">123.60</div><span class="chg up">▲ 0.06%</span></div><div class="tile"><div class="n"><span>Bitcoin</span><span class="live">LIVE</span></div><div class="v">59,517.18</div><span class="chg down">▼ 2.77%</span></div></div></section><section class="sec"><div class="card md"><p style="margin:0 0 12px;line-height:1.5;">_AI sections not generated. Set ANTHROPIC_API_KEY to have Claude write sections 1-5._</p></div></section>
+<footer>Written with AI, so it can contain errors. For education only, not investment advice.<br>Market data: Financial Modeling Prep, FRED (Federal Reserve Bank of St. Louis) and the Bank of Canada. Some numbers come from ETFs that track an index and may be delayed.<br><a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a></footer>
 </div>
 <nav class="tabbar" aria-label="Main"><div class="in"><a href="../index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Today</a><a href="../learn.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg>Learn</a><a href="../network.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg>Network</a><a href="../archive.html" class="on" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg>Archive</a></div></nav>
 <script>
@@ -232,6 +284,21 @@ body.locked{overflow:hidden}
   window.addEventListener('popstate', function(){ var id=location.hash.slice(1); if(id && document.getElementById(id)) openSheet(id,false); else closeSheets(); });
   document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && document.querySelector('.sheet:not([hidden])')){ var x=document.querySelector('.sheet:not([hidden]) .sheet-x'); if(x) x.click(); } });
   if(location.hash && document.getElementById(location.hash.slice(1)) && document.getElementById(location.hash.slice(1)).classList.contains('sheet')) openSheet(location.hash.slice(1), false);
+  // Learn nudge: streak and daily goal, from this device's Learn progress
+  (function(){ var n=document.getElementById('nudge'); if(!n) return;
+    try{ var st=JSON.parse(localStorage.getItem('leveraged-learn-v1')||'{}'); if(!st.track) return;
+      var d=new Date(), t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      var gap=st.last?Math.round((new Date(t+'T12:00:00')-new Date(st.last+'T12:00:00'))/864e5):99;
+      var streak=(st.streak&&gap<=1+(st.freezes||0))?st.streak:0, goal=st.goal||60, xp=(st.daily&&st.daily.date===t)?st.daily.xp:0;
+      var title, sub, ok=false;
+      if(xp>=goal){ ok=true; title='Daily goal done'; sub=(streak?streak+'-day streak safe. ':'')+'Nice work.'; }
+      else if(streak && st.last!==t){ title='Keep your '+streak+'-day streak'; sub='One lesson today keeps it alive.'; }
+      else if(streak){ title=streak+'-day streak'; sub=(goal-xp)+' XP to today\u2019s goal.'; ok=true; }
+      else { title='Start a streak today'; sub='A 3-minute lesson on today\u2019s markets.'; }
+      n.className='nudge'+(ok?' ok':''); n.hidden=false;
+      n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'\u2705':'\uD83D\uDD25')+'</span><span><div class="nt"></div><div class="ns"></div></span><span class="ng">'+(ok?'Learn':'Go')+' \u203A</span>';
+      n.querySelector('.nt').textContent=title; n.querySelector('.ns').textContent=sub;
+    }catch(e){} })();
   // interview line: one per track, defaults to the track picked in Learn
   var segs=document.querySelectorAll('.lseg'), qs=document.querySelectorAll('.lq');
   function showLine(k){ var found=false; qs.forEach(function(q){ if(q.getAttribute('data-k')===k) found=true; });
@@ -260,7 +327,7 @@ body.locked{overflow:hidden}
         if(!w||!t||!m||!evs.length) return;
         if(left.length){ w.textContent=left[0].querySelector('.t').textContent; t.textContent=left[0].querySelector('.e').textContent;
           m.textContent=left.length>1?('+'+(left.length-1)+' more'):(iso===now.iso?'Last one today':'Today'); }
-        else { w.textContent='All done'; t.textContent="That's everything scheduled. Results land in tomorrow's brief."; m.textContent=evs.length+' events'; }
+        else { w.textContent='All done'; t.textContent="That's everything scheduled. Results land in tomorrow's brief."; m.textContent=evs.length+(evs.length===1?' event':' events'); }
       });
     }
     run(); setInterval(run, 60000);
