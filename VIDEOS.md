@@ -11,7 +11,7 @@ They aren't one AI prompt. Each video is 4 layers:
 Only layer 1 is AI video. The rest is done in **CapCut** (free).
 
 ## Step by step
-1. **Use the bull's reference image** (`mascot-bull.png`). Save it as `bull-reference.png` and upload it every time,
+1. **Use the bull's reference image** (how to get it is below). Save it as `bull-reference.png` and upload it every time,
    so he always looks the same.
 2. **Make a scene image** by uploading the reference and asking for the bull in a scene (prompts below).
 3. **Animate it** in an image-to-video tool:
@@ -24,58 +24,59 @@ Only layer 1 is AI video. The rest is done in **CapCut** (free).
 7. **Post** (checklist below).
 
 ## The bull: character bible (keep every video consistent)
-- **Black bull in a tailored navy suit**, white shirt, **gold tie** and gold pocket square
-- Polished **gold horns** and a small gold nose ring, dark charcoal skin, warm amber eyes, strong brow
-- Build: broad shoulders, upright, confident. Calm mentor energy, dry humour, never goofy
-- Style: clean 3D render, soft studio light, near-black background, gold highlights
-- Props: gold-edged tablet, black coffee cup, gold watch
-- Settings: trading floor, boardroom, corner office at night, library, coffee shop, interview room
-- Colours: Obsidian #0B0E14, Midnight Navy #0A2540, Champagne Gold #D4AF37 (matches the app). No green.
-- Three signature poses, the same as in the app: **tablet** (explaining), **coffee and watch** (waiting), **fist pump**
+- **Black bull in a dark suit**, white shirt, **gold tie**. White horns, white muzzle, gold nose ring
+- Heavy-lidded eyes and a flat brow. Calm mentor energy, dry humour, never goofy
+- Style: **minimalist hand-drawn editorial illustration**, like a New Yorker or Financial Times spot drawing. Bold ink
+  outlines, all the same thickness, with flat matte fills and a few short hatch lines on the shoulder
+- **Only four colours:** Obsidian #0B0E14, Slate Charcoal #151B26, Champagne Gold #D4AF37, Alabaster #F8FAFC
+- Never: 3D renders, gradients, glossy shading, soft lighting, extra colours
+- Backgrounds: one flat gold disc, or a flat obsidian scene with a few simple props
+- Props: a page with a rising line, a paper coffee cup, a newspaper
+- Three signature poses, the same as in the app: **holding a chart** (explaining), **coffee** (waiting), **raised fist**
   (celebrating)
+- Movement: small and dry. A raised eyebrow, a sip, a page turn. Nothing bouncy
 
 ## Copy-paste prompts
 
 ### Character image
-You already have the reference (`mascot-bull.png`). Save it as `bull-reference.png` and upload it with every prompt. If you
-ever need to remake it:
-> 3D character, a black bull standing upright in a tailored navy suit, white shirt, gold tie and gold pocket square,
-> polished gold horns, small gold nose ring, amber eyes, confident calm expression, broad shoulders, clean
-> premium 3D render, soft studio light with gold highlights. Full body, front view, plain near-black background,
-> character design sheet.
+Use the app's own drawing as the reference. Open `docs/assets/bull-explain.svg` in a browser, take a screenshot, save it as
+`bull-reference.png` and upload it with every prompt. If you ever need to remake it:
+> Minimalist hand-drawn editorial spot illustration in the style of a newspaper drawing: a black bull in a dark suit, white
+> shirt and gold tie, white horns, white muzzle, gold nose ring, heavy-lidded calm eyes. Bold ink outlines of one even
+> thickness, flat matte fills, on a flat gold circle. Only four colours: #0B0E14, #151B26, #D4AF37, #F8FAFC.
+> No gradients, no shading, no 3D.
 
 ### Scene images (upload `bull-reference.png` with each)
+Start every scene prompt with this line, so the style never drifts:
+> Same character and same drawing style as the reference: bold ink outlines of one even thickness, flat matte fills, only the
+> four reference colours, no gradients, no shading, no 3D, lots of empty space, vertical 9:16.
+
 **Late-night study desk**
-> Same character sitting at a desk in a dark city apartment at 1 AM, laptop open showing a gold stock chart,
-> warm desk lamp, coffee mug, stack of finance books, digital clock reading 1:12, soft shadows, shallow depth of
-> field, cinematic lighting, vertical 9:16.
+> He sits at a desk at 1 AM with a laptop showing a rising gold line, a paper coffee cup and a small stack of books. A
+> window behind him shows a plain night skyline.
 
 **Trading floor**
-> Same character at a trading desk surrounded by glowing screens with gold and white charts, busy blurred office in
-> the background, soft volumetric light, cinematic, vertical 9:16.
+> He stands at a trading desk with three flat screens, each with one simple gold or white line chart.
 
 **Interview room**
-> Same character sitting across a table from a 3D interviewer in a grey suit in a bright
-> glass office, calm, attentive expression, soft shadows, cinematic, vertical 9:16.
+> He sits across a plain table from an interviewer drawn in the same style, in a dark suit. One sheet of paper on the table.
 
 **Coffee chat**
-> Same character in a cozy coffee shop holding a latte, chatting with a 3D banker in a suit, warm window
-> light, shallow depth of field, vertical 9:16.
+> He sits at a small round cafe table with a paper cup, talking with a banker drawn in the same style.
 
 **Celebration**
-> Same character pumping his fist beside a glowing gold streak flame, a few gold flecks in the air, warm lighting,
-> vertical 9:16.
+> He raises one fist, eyes closed and smiling, beside a flat gold flame. A few short gold strokes in the air.
 
 ### Animation (in Kling or Veo, using a scene image)
-> The bull types on the laptop, looks up at the camera, smiles and nods. Subtle head bob, steam rising from the mug,
-> slow gentle camera push-in. Calm, loopable, 5 seconds.
+> Keep the flat drawn style exactly. The bull types on the laptop, looks up at the camera and gives a small nod. Steam lines
+> rise from the cup. The camera stays still. Calm, loopable, 5 seconds.
 
-Other motions to try: "scratches head while looking at the chart, then has a lightbulb moment", "points at the
-screen and gives a thumbs up", "sips coffee and leans back in the chair", "raises an eyebrow as the chart drops, then calmly checks his watch".
+Other motions to try: "studies the chart, then raises one eyebrow", "taps the page he is holding", "sips coffee and leans
+back in the chair", "watches the chart drop, then calmly turns the page".
 
-**Prompt words that make video look good:** soft shadows, shallow depth of field, cinematic lighting, volumetric
-light, warm rim light, slow camera push-in, loopable. **Avoid:** fast camera moves, lots of characters, readable
-text inside the AI clip (add text in CapCut instead), real company logos.
+**Prompt words that keep the style:** flat, hand-drawn, ink outline, matte, limited animation, still camera, loopable.
+**Avoid:** cinematic, realistic, 3D, glow, depth of field, fast camera moves, lots of characters, readable text inside the AI
+clip (add text in CapCut instead), real company logos.
 
 ### Script prompt (paste to Claude)
 > Write a 30-second TikTok script in the "10 things in 30 seconds" list style about [topic] for students new to

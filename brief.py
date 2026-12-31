@@ -866,8 +866,8 @@ SITE_CSS = """
 html{scroll-behavior:smooth}
 .hero{margin:40px 0 0}
 .hero .mood{color:var(--soft);margin:16px 0 0;text-wrap:pretty}
-.edlink{display:inline-flex;align-items:center;min-height:24px;margin-left:8px;color:var(--muted);font-weight:400;text-underline-offset:3px}
-.nudge{display:flex;align-items:center;gap:16px;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;transition:transform .1s;animation:lv-in .4s cubic-bezier(.2,.8,.2,1) backwards}
+.edlink{display:inline-flex;align-items:center;min-height:24px;margin-left:8px;color:var(--muted);font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;text-underline-offset:3px}
+.nudge{display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;transition:transform .1s;animation:lv-in .4s cubic-bezier(.2,.8,.2,1) backwards}
 .nudge:active{transform:scale(.98)}
 .nudge .nf{flex:none;display:flex;color:var(--accent)}.nudge .nf svg{width:24px;height:24px}
 .nudge .nt{font-weight:600}.nudge .ns{font-size:14px;color:var(--muted)}
@@ -875,12 +875,14 @@ html{scroll-behavior:smooth}
 .note{font-size:14px;color:var(--muted);margin:0 0 16px}
 .sec{margin:48px 0 0}
 .sech{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 16px}
-.sech h2{font-size:24px;font-weight:600;letter-spacing:-.03em;margin:0}
+.sech h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0}
 .sech span{font-size:14px;color:var(--muted)}
 /* one card style */
-.sum,.tile,.story-full,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.list a{background:var(--card);border:1px solid var(--line);border-radius:20px}
+.sum,.tile,.story-full,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.list a{background:var(--card);border:1px solid var(--line);border-radius:16px}
 .story-full,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card{padding:24px}
 .deals,.world,.gloss,.rdesk,.rd-cases{display:flex;flex-direction:column;gap:8px}
+/* small capital labels */
+.sum-l,.sum .tag,.story-full .tag,.longread .tag,.deal .dtype,.rd-h,.wrow .wr,.lbl,.list .d,.tile .live,.tile .close{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 /* section tiles */
 .sums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sum{display:flex;flex-direction:column;gap:8px;text-align:left;padding:16px;min-height:168px;cursor:pointer;transition:transform .1s,border-color .15s;animation:lv-in .4s cubic-bezier(.2,.8,.2,1) backwards}
@@ -888,21 +890,20 @@ html{scroll-behavior:smooth}
 .sum:active{transform:scale(.98);border-color:var(--line2)}
 .sum.wide{grid-column:1/-1;min-height:0;padding:24px}
 .sum-h{display:flex;justify-content:space-between;align-items:center}
-.sum-l{font-size:14px;font-weight:600;color:var(--accent)}
 .go{color:var(--muted)}
 .sum-t{margin:0;font-weight:600;line-height:1.35;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sum.wide .sum-t:not(.sm){font-size:20px;letter-spacing:-.02em}
 .sum-t.sm{font-size:14px;font-weight:400;letter-spacing:0;color:var(--soft)}
 .sum-m{margin-top:auto;font-size:12px;color:var(--muted)}
-.tag,.dtype,.count,.when{font-size:12px;color:var(--muted)}
+.dtype,.count,.when{font-size:12px;color:var(--muted)}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0}
 .mini{display:flex;flex-direction:column}
 .mini b{font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mini .chg{font-size:20px;letter-spacing:-.03em}
+.mini .chg{font-size:20px;letter-spacing:-.02em}
 .chg{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chg.up{color:var(--ink)}.chg.down,.chg.na{color:var(--muted)}
+.chg.up{color:var(--ok)}.chg.down{color:var(--bad)}.chg.na{color:var(--muted)}
 .rd-tile{display:flex;align-items:center;gap:8px}
-.tick{flex:none;font-family:'Geist Mono',monospace;font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;border:1px solid var(--accent);color:var(--accent)}
+.tick{flex:none;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);color:var(--soft)}
 .srcbtn{background:none;border:0;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;min-height:48px;padding:0;text-decoration:underline;text-underline-offset:3px}
 /* markets */
 .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 16px;padding:4px 16px}
@@ -914,38 +915,37 @@ html{scroll-behavior:smooth}
 .panel.show .tile{animation:lv-in .3s cubic-bezier(.2,.8,.2,1) backwards}
 .tile{padding:16px}
 .tile .n{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.tile .live,.tile .close{font-size:12px;flex-shrink:0;text-transform:lowercase}.tile .live{color:var(--accent)}
-.tile .live::first-letter,.tile .close::first-letter{text-transform:uppercase}
-.tile .v{font-size:24px;font-weight:600;letter-spacing:-.04em;margin:8px 0 0;font-variant-numeric:tabular-nums}
+.tile .live,.tile .close{flex:none}
+.tile .v{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:8px 0 0;font-variant-numeric:tabular-nums}
 /* stories, deals and events */
 .story-full{margin:0 0 8px}
 .story-full .top,.deal .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 8px}
-.story-full .tag,.longread .tag,.deal .dtype,.rd-h,.wrow .wr{font-size:14px;font-weight:600;color:var(--accent)}
 .story-full h3,.parties{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:0 0 8px}
-.lbl{font-size:14px;font-weight:600;margin:24px 0 4px}
+.lbl{margin:24px 0 8px}
 .story-full p,.deal p,.rd-box p,.wrow p,.gterm p{margin:0;color:var(--soft)}
-.dval{font-size:20px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dval{font-family:var(--serif);font-size:24px;line-height:1.15;color:var(--accent)}
 .arrow{color:var(--muted);font-weight:400;margin:0 8px}
 .readfull{margin-top:24px;display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line2);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
 .readfull:active{background:var(--card2)}
 .ev{display:flex;gap:16px;padding:0 0 24px}
 .ev:last-child{padding-bottom:0}
-.ev .t{flex:0 0 80px;font-size:14px;line-height:24px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.ev .t{flex:0 0 80px;font-size:14px;line-height:24px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .ev .e{font-weight:600}.ev .w{font-size:14px;color:var(--muted)}
 .ae{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
-.ae .act{font-size:20px;font-weight:600;letter-spacing:-.03em}
+.ae .act{font-size:20px;font-weight:600;letter-spacing:-.02em}
 .ae .exp{font-size:14px;color:var(--muted)}
 .ev.past .t,.ev.past .e{color:var(--muted);font-weight:400}.ev.past .t::after{content:" · Done"}
 .empty{color:var(--muted)}
 .canada ul,.rd-bull ul,.rd-bear ul{margin:0;padding:0;list-style:none}
 .canada li,.rd-bull li,.rd-bear li{position:relative;padding-left:16px;color:var(--soft)}
 .canada li+li{margin-top:16px}.rd-bull li+li,.rd-bear li+li{margin-top:8px}
-.canada li::before,.rd-bull li::before,.rd-bear li::before{content:"";position:absolute;left:0;top:10px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.canada li::before,.rd-bull li::before,.rd-bear li::before{content:"";position:absolute;left:0;top:10px;width:4px;height:4px;border-radius:50%;background:var(--muted)}
 .wrow .wr,.rd-h{margin:0 0 8px}
 .rd-head{margin:0 0 24px}
-.rd-head h3{font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.04em;margin:16px 0 8px}.rd-head p{margin:0;color:var(--soft)}
+.rd-head h3{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:16px 0 8px}.rd-head p{margin:0;color:var(--soft)}
 .rd-note{font-size:12px;color:var(--muted);margin:16px 0 0}
 .gterm h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.deal .row{flex-direction:column;gap:8px}
 /* interview line */
 .lsegs{display:flex;gap:8px;margin:0 0 24px;flex-wrap:wrap}
 .line blockquote{margin:0 0 24px;font-size:20px;line-height:1.4;letter-spacing:-.02em}
@@ -961,7 +961,7 @@ html{scroll-behavior:smooth}
 .sheet-body .sec{margin:0}
 .sheet-body .sech h2{display:none}
 .longread{padding:8px 0}
-.longread h3{font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.04em;margin:8px 0 24px;text-wrap:balance}
+.longread h3{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:8px 0 24px;text-wrap:balance}
 .lr-body p{line-height:1.65;color:var(--soft);margin:0 0 16px}
 .lr-body p:first-child{font-size:20px;line-height:1.5;color:var(--ink)}
 .srclist{margin:0;padding-left:24px}.srclist li{margin:0 0 16px;overflow-wrap:anywhere}
@@ -970,12 +970,12 @@ body.locked{overflow:hidden}
 .archive .hl{margin:0 0 32px}
 .list a{display:block;padding:16px 24px;margin:0 0 8px;text-decoration:none;color:var(--ink);transition:transform .1s,border-color .15s}
 .list a:active{transform:scale(.98);border-color:var(--line2)}
-.list .d{font-size:14px;color:var(--accent);font-weight:600}
+.list .d{margin:0 0 4px}
 .list .h{font-weight:600;letter-spacing:-.01em}
 /* days saved as plain text before the app existed */
 .card.md h2,.card.md h3,.card.md b,.card.md strong,.card.md p,.card.md li{color:var(--ink)!important}
 .card.md h2{border-color:var(--line)!important}
-.card.md a{color:var(--accent)!important}
+.card.md a{color:var(--ink)!important}
 .reveal{opacity:0;transform:translateY(12px);transition:opacity .4s ease,transform .4s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
@@ -1090,13 +1090,14 @@ def page(title, body, root, active):
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>{html.escape(title)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&amp;family=Geist+Mono:wght@600&amp;display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="{root}assets/favicon.png">
 <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
 <script src="{root}assets/theme.js"></script>
 <link rel="stylesheet" href="{root}assets/theme.css">
 <style>{SITE_CSS}</style></head>
-<body><div class="beam" aria-hidden="true"></div><div class="wrap">
+<body><div class="wrap">
 <div class="appbar"><div class="brand"><span class="mark" aria-hidden="true"></span>{SITE_NAME}</div>
 <div class="barr">{{datepill}}<a class="gear" href="{root}settings.html" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></div>
 {'<a id="nudge" class="nudge" href="learn.html" hidden></a>' if active == 'today' else ''}{body}
@@ -1482,7 +1483,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2026-12-31b"
+BRIEF_VERSION = "2026-12-31c"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."

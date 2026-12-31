@@ -1,11 +1,14 @@
-/* Leveraged: every colour in the app, plus the parts all pages share.
-   Change colours here only. Emerald and crimson (--ok, --bad) are for right and wrong answers, nothing else. */
+/* Leveraged design system, "Modern Institutional": every colour in the app, plus the parts all pages share.
+   Change colours here only. 60% background, 30% cards, 10% gold.
+   Gold: main buttons, active tabs, streaks, league places and hero numbers.
+   Emerald and crimson: right/wrong answers and market up/down, nothing else. */
 :root{
   color-scheme:dark;
-  --bg:#0B0E14; --card:#12161F; --card2:#1B212C; --line:#232A37; --line2:#363F4F; --field:#697386;
-  --ink:#F5F5F2; --soft:#CBD0D8; --muted:#9AA2AF; --fade:#828B99;
-  --gold:#D4AF37;                                /* champagne gold: fills, coins, glow */
-  --accent:#D4AF37; --tint:rgba(212,175,55,.1);  /* gold for text, icons and bars */
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --bg:#0B0E14; --card:#151B26; --card2:#1E2635; --line:#232B3A; --line2:#364154; --field:#718096;
+  --ink:#F8FAFC; --soft:#CBD5E1; --muted:#94A3B8; --fade:#94A3B8;
+  --gold:#D4AF37;                                /* champagne gold: fills and sparks */
+  --accent:#D4AF37; --tint:rgba(212,175,55,.1);  /* gold for text, icons and outlines */
   --btn:#D4AF37; --on-btn:#0B0E14;               /* the main action */
   --ok:#10B981; --on-ok:#0B0E14; --ok-bg:#0F2422;
   --bad:#EF4444; --on-bad:#0B0E14; --bad-bg:#1F1219;
@@ -26,9 +29,9 @@
 
 /* ---- base ---- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Geist,Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
-a{color:var(--accent)}
+a{color:var(--ink)}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{position:relative;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom))}
@@ -38,19 +41,22 @@ footer a{color:var(--muted)}
 /* ---- header ---- */
 .appbar{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin:0 0 24px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:-.02em}
-.mark{flex:none;display:block;width:28px;height:28px;background:var(--accent);-webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat}
+.mark{flex:none;display:block;width:32px;height:32px;background:url(logo.svg) center/contain no-repeat}
 .barr{display:flex;align-items:center;gap:8px}
 .pill{font-size:14px;color:var(--soft);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gear{width:44px;height:44px;margin-right:-8px;border-radius:12px;color:var(--soft);display:flex;align-items:center;justify-content:center;text-decoration:none}
 .gear:active{color:var(--ink);background:var(--card2)}
 
-/* ---- type: a small gold label, then a big tight headline whose end fades to grey ---- */
-.eyebrow{font-size:14px;font-weight:600;color:var(--accent)}
-.hl{width:fit-content;max-width:100%;margin:8px 0;font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.04em;padding-bottom:.08em;text-wrap:balance;
+/* ---- type: a small capital label, then a serif title whose end fades to slate ---- */
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.5;color:var(--accent)}
+.hl{width:fit-content;max-width:100%;margin:8px 0;font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;padding-bottom:.08em;text-wrap:balance;
   color:var(--ink);background:linear-gradient(90deg,var(--ink) 50%,var(--fade));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+/* hero metric: a gold serif number with a small slate label underneath */
+.hero-n{font-family:var(--serif);font-size:56px;font-weight:400;line-height:1.15;letter-spacing:-.01em;color:var(--accent)}
+.hero-l{font-size:12px;color:var(--muted)}
 @media (forced-colors:active){.hl{background:none;-webkit-text-fill-color:currentColor}}
 
-/* ---- the one light beam a screen may have. Text that crosses it uses --soft, not --muted (behind the bull on celebrations) ---- */
+/* ---- one soft light beam, only on welcome, sign-in and celebration screens. Text that crosses it uses --soft, not --muted ---- */
 .beam{--x:80%;position:absolute;z-index:-1;top:0;left:50%;width:min(100vw,640px);height:400px;transform:translateX(-50%);pointer-events:none;background:
   radial-gradient(8px 92% at var(--x) 0,var(--beam-core),transparent),
   radial-gradient(48px 96% at var(--x) 0,var(--beam),transparent),
@@ -65,9 +71,9 @@ footer a{color:var(--muted)}
 .btn.ghost{background:none;border-color:var(--field);color:var(--ink)}
 .btn:focus-visible{outline-offset:3px}
 
-/* ---- mascot: one per screen, small ---- */
-.bull{display:block;height:160px;width:auto;margin:0 auto}
-.bull-bust{display:block;width:72px;height:72px;object-fit:cover;object-position:50% 0}
+/* ---- mascot: welcome, sign-in, celebrations and empty states only. One per screen ---- */
+.bull{display:block;width:auto;height:144px;margin:0 auto}
+.empty .bull{height:112px;margin:0 0 16px}
 
 /* ---- tab bar ---- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom));view-transition-name:lv-tabbar}

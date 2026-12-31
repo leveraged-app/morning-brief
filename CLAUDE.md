@@ -61,40 +61,66 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
 - Vercel's free plan is meant for non-commercial projects, so move to Vercel Pro (or another host that allows
   commercial use) before charging money.
 
-## Design system (keep it consistent)
-- **Calm, premium, not busy (this rule wins over any other design note here or in `PROMPTS.md`).** Think "premium
-  Duolingo": keep the learning loop (path, XP, streaks, chests), never the cartoon look. Where `PROMPTS.md` still says
-  Lev, mint or green, read it as the bull and gold.
-  - Before adding anything visual, ask "does this help the user?" If it's only decoration, leave it out.
-  - No scenes, patterns, grain or moving/parallax backgrounds. Backgrounds are flat.
-  - The look: a small gold label (`.eyebrow`) above a big, tight headline whose end fades to grey (`.hl`), thin-bordered
-    cards with 16–24 px padding, big confident numbers, lots of space.
-  - **One soft vertical light beam per screen at most** (`.beam`). Text that crosses it uses `--soft`, not `--muted`.
-  - Gold is the one accent: main button, active tab, progress, streaks, XP, top-3 league places. Everything else is
-    greys. Never colour units, cards or tracks just for variety.
-  - Generous whitespace: at least 24 px around groups and 48 px between sections.
-  - The bull appears at most once per screen, small and standing still, only where he helps.
-  - Rewards are short and small (about half a second, a handful of particles).
-- Mobile-first (test at 390 px wide **in both themes**), Geist font (Geist Mono only for join codes and tickers).
-- **Colours live only in `docs/assets/theme.css`** as variables. Never write a hex code in a page; use the variable, so
-  dark and light both work. Every text pair must pass WCAG AA (4.5:1, or 3:1 for big headlines and outlines).
-  - **Dark "Institutional" (default):** Obsidian `#0B0E14` background, cards `#12161F`, text `#F5F5F2`, Champagne Gold
-    `#D4AF37` for the accent and main button (dark text on it).
-  - **Light "Study":** white background, Midnight Navy `#0A2540` for text and main buttons, darker gold `#7A5C0A` for gold
-    text and icons (champagne gold is too pale to read on white).
-  - **Emerald `#10B981` and Crimson `#EF4444` (`--ok`, `--bad`) are only for right and wrong answers** (darker shades in
-    light mode). Market moves, bull/bear cases, errors and delete buttons stay neutral, with arrows or words.
-- **Themes:** `docs/assets/theme.js` sets the theme before the page draws. Settings → Theme saves `dark`, `light` or `auto`
-  (match phone) in `localStorage["leveraged-theme"]`. New pages load `theme.js` then `theme.css` in the head.
-- **Mascot: the bull**, a black bull in a navy suit with gold horns, nose ring and tie. Three poses in `docs/assets/`:
-  `bull-tablet.webp` = explaining (first visit, Guidebook), `bull-coffee.webp` = idle or waiting (beside the current
-  lesson, lesson loading, check your inbox, offline), `bull-fist.webp` = celebrating. Use `bull()` in the pages, or
-  `.bull-bust` for the head-and-shoulders crop. The logo mark is `logo.svg` (`.mark` colours it). Videos use the same
-  character: see `VIDEOS.md`.
+## Design system: "Modern Institutional"
+**This is THE design system. It overrides any older font, size, colour or mascot note here or in `PROMPTS.md`** (where that
+file says Lev, mint, green or Geist, read it as this section).
+
+- **Theme:** FT editorial prestige meets Bloomberg precision and Duolingo habit loops. Sharp, authoritative, high-status,
+  late-night friendly. No bright, childish gamification colours.
+- **Calm, premium, not busy.** Before adding anything visual, ask "does this help the user?" If it's only decoration, leave
+  it out. No scenes, patterns, grain or moving backgrounds. At least 24 px around groups and 48 px between sections.
+  Rewards are short and small (about half a second, a handful of particles).
+
+**Colour (60-30-10).** Every colour is a variable in `docs/assets/theme.css`. Never write a hex code in a page. Every text pair
+passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
+
+| Role | Variable | Dark (default) | Light "Study" |
+|---|---|---|---|
+| Background, 60% | `--bg` | Obsidian `#0B0E14`, never pure black | White `#FFFFFF` |
+| Cards, 30% | `--card` | Slate Charcoal `#151B26` | `#F7F9FC` |
+| Card border, 1px solid | `--line` | `#232B3A` | `#DFE6EE` |
+| Accent, 10% | `--accent` | Champagne Gold `#D4AF37` | Darker gold `#7A5C0A` |
+| Main button | `--btn` | Champagne Gold, dark text | Midnight Navy `#0A2540`, white text |
+| Main text | `--ink` | Alabaster `#F8FAFC` | Midnight Navy `#0A2540` |
+| Muted text | `--muted` | Cool Slate `#94A3B8` | `#526378` |
+| Right, market up | `--ok` | Emerald `#10B981` | `#047857` |
+| Wrong, market down | `--bad` | Crimson `#EF4444` | `#B91C1C` |
+
+- **Gold only for** main buttons, active tabs and choices, streak milestones, leaderboard places and badges, hero numbers and
+  one capital label per screen. Links, progress bars, icons and card labels are alabaster or slate.
+- **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
+  Bull/bear cases, errors and delete buttons stay neutral.
+
+**Fonts** (Google Fonts, loaded with preconnect, `display=swap` and only the weights below).
+- **Instrument Serif** (400): major screen titles (`.hl`), rank promotion banners and hero numbers (`.hero-n`), such as a
+  streak `14d`, a multiple `14.2x` or XP `+250`. Line height 1.15. Hero numbers are gold with a small slate label
+  underneath (`.hero-l`).
+- **Inter** (400 and 600): everything else, including posts, questions, answers, buttons and navigation. Use
+  `font-variant-numeric:tabular-nums` for inline data, timers and leaderboard tables.
+- **Capital labels** (`.eyebrow`): Inter 11 px, 600, ALL CAPS, letter-spacing .08em, in gold or slate.
+
+**Cards:** 16 px radius (12 px for small inner parts), 1px border, 16–24 px padding.
+
+**Titles and light:** `.hl` titles fade to slate at the end. One soft light beam (`.beam`) at most, and only on welcome,
+sign-in and celebration screens. Text that crosses it uses `--soft`, not `--muted`.
+
+**Mascot: the bull.** A small, occasional part of the app.
+- **Only on** celebrations (streak, daily goal, badge, chest), empty states, and the welcome and sign-in screens. Never on the
+  Learn path, Today, Settings, or any Network screen that has content. One per screen, 144 px or smaller, standing still.
+- **Style:** hand-drawn editorial spot illustration (New Yorker / FT). Bold single-weight ink outlines and flat matte fills on
+  a gold disc. Strict four colours: `#0B0E14`, `#151B26`, `#D4AF37`, `#F8FAFC`. No gradients, shading or 3D.
+- **Files** in `docs/assets/`: `bull-explain.svg` (welcome, sign-in), `bull-wait.svg` (empty states, check your inbox,
+  offline), `bull-celebrate.svg` (celebrations). Use `bull("explain")` and so on. `logo.svg` is the simplified head for
+  the header (`.mark`); the favicon and app icon match it. Videos use the same character: see `VIDEOS.md`.
+
+**Also**
+- Mobile-first: test at 390 px wide **in both themes**.
+- **Switching themes:** `docs/assets/theme.js` sets the theme before the page draws. Settings → Theme saves `dark`, `light` or
+  `auto` (match phone) in `localStorage["leveraged-theme"]`. New pages load `theme.js` then `theme.css` in the head.
 - Growth: people arrive from TikTok/Reels/Shorts ("link in bio"), so first-visit screens should explain the app in
   seconds and get someone into their first lesson fast.
 - Each track has a small line icon and a world name (Bank City, Boardroom Island, The Vault, Trading Floor), not an
-  illustrated scene. No 3D libraries or live 3D effects: they're slow on phones. The bull is a small still image.
+  illustrated scene. No 3D libraries or live 3D effects: they're slow on phones.
 - Motion: use the shared classes (`lv-in`, `lv-pop`, `lv-stagger`, `skel`, view transitions).
   Always respect `prefers-reduced-motion`. Animations should feel quick (under 0.5 s), never block taps.
 - Interaction patterns to use everywhere: pill buttons that shrink slightly when pressed, a sliding tab indicator, odometer-style number
@@ -107,8 +133,8 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
 ## Polish rules (so the app doesn't look AI-made)
 1. Left-align body text and cards; centre only celebration screens.
 2. One icon set (same stroke weight and style); emoji only for cheers and badges.
-3. Real content: show real users' names and the bull, never placeholder names or stock photos.
-4. Colour comes last: build hierarchy with greys, size and weight first; gold only for the main action and progress.
+3. Real content: show real users' names, never placeholder names or stock photos.
+4. Colour comes last: build hierarchy with size, weight and slate first, then gold where the design system allows it.
 5. Titles fit on one line (truncate with an ellipsis if needed).
 6. Short labels: buttons are 1–3 words.
 7. Equal spacing on an **8-point grid**: 8, 16, 24, 32, 48 px (4 px only for tight gaps like icon-to-label).
@@ -122,12 +148,12 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
 15. Group settings into clear sections with short headings.
 16. Human dates: "Today", "Yesterday", "2h ago", "Mon, Dec 14", never ISO dates.
 17. Every tappable element has a visible pressed state.
-18. The app icon and favicon are the gold bull-head mark on obsidian, readable at small sizes.
+18. The app icon and favicon are the drawn bull head on gold, readable at small sizes.
 19. **Visual hierarchy**: each screen has one clear main thing and one main action. Make it the biggest and
     boldest; everything else steps down in size, weight and contrast.
-20. **Type scale** (Geist), use only these sizes: 12 (captions), 14 (secondary), 16 (body), 20 (card titles),
-    24 (section titles), 32 (screen titles), 44 (hero/celebration numbers). Weights 400 and 600 only.
-    Numbers use Geist with `tabular-nums`, and thousands get commas.
+20. **Type scale**, use only these sizes. Inter: 11 (capital labels), 12 (captions), 14 (secondary), 16 (body), 20 (card and
+    section titles), 24 (quiz questions, market prices). Instrument Serif: 24 (deal values), 32 and 40 (titles, stats),
+    56 (the one hero number). Thousands get commas.
 21. **Full-bleed hero** only where it earns it: the landing page
     and the Today headline. Everywhere else, use normal padded content.
 22. **Layered glass** (frosted blur) only on things that float above content: the tab bar, sticky headers and

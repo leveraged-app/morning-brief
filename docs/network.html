@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#0B0E14">
 <title>Leveraged: Network</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&amp;family=Geist+Mono:wght@600&amp;display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <script src="assets/theme.js"></script>
@@ -15,14 +16,16 @@
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 .hero{margin:40px 0 0}
 .sub{color:var(--soft);margin:0 0 32px;text-wrap:pretty}
-.bull-w{margin:0 0 24px}.bull-w .bull{margin:0}
+.hero>.bull{margin:0 0 24px}
+.wrap:has(.stats)~.beam,.beam:has(~.wrap .stats){display:none}
 .field{display:flex;flex-direction:column;gap:8px;margin:0 0 24px}
 .field label{font-size:14px;font-weight:600}
 .field .hint{font-size:12px;color:var(--muted)}
 .input{width:100%;min-height:56px;border-radius:16px;border:1px solid var(--field);background:var(--card);padding:0 16px;font-size:16px;color:var(--ink)}
 .input::placeholder{color:var(--muted)}
-.input:focus{outline:none;border-color:var(--accent)}
-.input.code{font-family:'Geist Mono',monospace;letter-spacing:3px;text-transform:uppercase}
+.input:focus{outline:none;border-color:var(--ink)}
+.input.code{font-variant-numeric:tabular-nums;letter-spacing:3px;text-transform:uppercase}
+.input.code::placeholder{letter-spacing:0;text-transform:none}
 .sel{position:relative;display:block}
 .sel::after{content:"";position:absolute;right:20px;top:22px;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 .sel select{appearance:none;-webkit-appearance:none;padding-right:44px}
@@ -42,11 +45,10 @@
 .me>div:last-child{min-width:0}
 .av{width:56px;height:56px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:20px;letter-spacing:-.02em;color:var(--ink);flex-shrink:0}
 .av.sm{width:40px;height:40px;font-size:14px}
-.me .nm{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me .nm{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .me .meta{font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
-.st .v{font-size:32px;font-weight:600;line-height:1.25;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.st .l{font-size:12px;color:var(--soft)}
+.st .hero-n{font-size:40px}
 /* section tabs */
 .segs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:32px -16px 0;padding:4px 16px}
 .segs::-webkit-scrollbar{display:none}
@@ -56,18 +58,18 @@
 #tabbody{margin-top:32px}
 .panel{animation:lv-in .3s cubic-bezier(.2,.8,.2,1)}
 .ph{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 16px}
-.ph h2{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.35;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph h2{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.35;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ph span{font-size:14px;color:var(--muted);flex:none}
 .ph.next{margin-top:48px}
 /* one card style */
-.list,.call,.cl-card,.cl-form,.codebox,.soon,.post{background:var(--card);border:1px solid var(--line);border-radius:20px}
+.list,.call,.cl-card,.cl-form,.codebox,.soon,.post{background:var(--card);border:1px solid var(--line);border-radius:16px}
 .list{padding:8px 16px}
 .row{display:flex;align-items:center;gap:12px;padding:12px 0}
 .row.mine{background:var(--tint);margin:0 -8px;padding:12px 8px;border-radius:12px}
 .row.tap{cursor:pointer}
 .row.tap:active{opacity:.7}
 .rk{width:24px;text-align:center;font-size:14px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
-.rk.top{color:var(--accent);font-size:20px;letter-spacing:-.03em}
+.rk.top{color:var(--accent);font-size:20px;letter-spacing:-.02em}
 .who{flex:1;min-width:0}
 .who .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who .s{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -82,24 +84,27 @@
 .fl span{display:flex}
 .search{margin:0 0 16px}
 .call{padding:24px}
-.call .q{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.25;margin:8px 0}
+.call .eyebrow{color:var(--muted)}
+.call .q{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin:8px 0}
 .call .qs{font-size:14px;color:var(--muted);margin:0}
 .ud{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
 .ub{min-height:80px;border-radius:16px;border:1px solid var(--line2);background:none;font-size:20px;font-weight:600;letter-spacing:-.02em;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .1s}
-.ub:active{transform:scale(.97);border-color:var(--accent);background:var(--tint)}
+.ub.up{color:var(--ok)}.ub.down{color:var(--bad)}
+.ub:active{transform:scale(.97);border-color:currentColor;background:var(--card2)}
 .ub small{font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
 .res{font-size:14px;font-weight:600;text-transform:capitalize;color:var(--muted)}
 .res.right{color:var(--ok)}.res.wrong{color:var(--bad)}
 /* clubs */
 .cl-card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:16px;margin-bottom:8px;cursor:pointer;transition:transform .1s}
 .cl-card:active{transform:scale(.98)}
+.soon .empty{padding:0}
 .cl-form,.soon{padding:24px;margin-top:16px}
 .cl-form h3,.soon h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
 .cl-form p,.soon p{margin:0;font-size:14px;color:var(--muted)}
 .cl-form .input{margin:16px 0 8px}
 .soon .acts{display:flex;gap:8px;margin-top:16px}
 .codebox{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;margin-bottom:16px}
-.codebox .cd{font-family:'Geist Mono',monospace;font-size:24px;font-weight:600;letter-spacing:4px;line-height:1.35}
+.codebox .cd{font-size:24px;font-weight:600;letter-spacing:.16em;line-height:1.35;font-variant-numeric:tabular-nums}
 .codebox .lb{font-size:12px;color:var(--muted)}
 .backlink{background:none;border:0;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;min-height:44px;padding:0}
 .center{margin-top:32px}
@@ -108,12 +113,13 @@
 /* feed */
 .cheers{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 16px}
 .cheers::-webkit-scrollbar{display:none}
-.cheer{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid var(--accent);font-size:14px;animation:lv-pop .3s backwards}
+.cheer{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid var(--line2);font-size:14px;animation:lv-pop .3s backwards}
 .cheer b,.post-t b{font-weight:600;color:var(--ink)}
 .post{padding:16px;margin-bottom:8px}
 .post-h{display:flex;align-items:center;gap:12px}
 .post-h .who{cursor:pointer}
-.post-ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:var(--card2);color:var(--accent)}
+.post-ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:var(--card2);color:var(--muted)}
+.post-ic.streak{color:var(--accent)}
 .post-ic svg{width:20px;height:20px}
 .post-t{margin:16px 0 0;color:var(--soft)}
 .post-time{font-size:12px;color:var(--muted)}
@@ -126,19 +132,19 @@
 .more{margin-top:16px}
 /* profile sheet */
 .sheet-bg{position:fixed;inset:0;z-index:50;background:var(--scrim);animation:fadein2 .2s;display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;padding:8px 24px calc(24px + env(safe-area-inset-bottom));animation:sheetup .3s cubic-bezier(.2,.9,.2,1)}
+.sheet{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:16px 16px 0 0;padding:8px 24px calc(24px + env(safe-area-inset-bottom));animation:sheetup .3s cubic-bezier(.2,.9,.2,1)}
 .grab{width:40px;height:4px;border-radius:999px;background:var(--line2);margin:0 auto 24px}
 .pf-top{display:flex;align-items:center;gap:16px}
 .pf-top>div:last-child{min-width:0}
-.pf-nm{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.25;overflow-wrap:anywhere}
+.pf-nm{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}
 .pf-sub{font-size:14px;color:var(--muted)}
 .pf-tags{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
 .pf-tags span{font-size:12px;padding:4px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--soft)}
 .pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:32px 0 16px}
-.pf-stats .st .v{font-size:24px}
+.pf-stats .st .hero-n{font-size:32px}
 .pf-follow{display:flex;gap:16px;font-size:14px;color:var(--muted);margin:0 0 32px}
 .pf-follow b{color:var(--ink);font-weight:600}
-.sec-h{font-size:16px;font-weight:600;margin:0 0 16px}
+.sec-h{margin:0 0 16px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 .bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px;margin:0 0 32px}
 .bdg{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:12px;color:var(--soft);line-height:1.3}
 .bdg .bi{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--card2);border:1px solid var(--accent);animation:lv-pop .3s backwards}
@@ -229,12 +235,15 @@ function liveStreak(p){
   const t = torontoNow().date, y = new Date(Date.parse(t + "T12:00:00Z") - 864e5).toISOString().slice(0, 10);
   return (p.last_active === t || p.last_active === y) ? p.streak : 0;
 }
-function bull(){ return el("div", {class:"bull-w"}, el("img", {class:"bull", src:"assets/bull-coffee.webp", alt:"", width:224, height:480})); }
+// The bull appears on the sign-in screens and in empty states only: explain, wait
+function bull(pose){ return el("img", {class:"bull", src:"assets/bull-" + pose + ".svg", alt:"", width:204, height:232}); }
+function emptyState(text){ return el("div", {class:"empty"}, bull("wait"), text); }
+function stat(value, label, id){ return el("div", {class:"st", id: id || null}, value, el("div", {class:"hero-l"}, label)); }
 function skeleton(n){ return el("div", {"aria-busy":"true", "aria-label":"Loading"}, Array.from({length:n || 4}, (_, i) => el("div", {class:"skel", style:"height:" + (i ? 64 : 32) + "px;margin-bottom:8px;width:" + (i ? 100 : 45) + "%"}))); }
 const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 function num(n){ return Number(n).toLocaleString("en-CA"); }
-function countUp(node, to, ms){ if (reduceMotion || !to) { node.textContent = num(to); return; } const t0 = performance.now();
-  (function f(t){ const p = Math.min(1, (t - t0) / (ms || 800)); node.textContent = num(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); })(t0); }
+function countUp(node, to, ms, suf = ""){ if (reduceMotion || !to) { node.textContent = num(to) + suf; return; } const t0 = performance.now();
+  (function f(t){ const p = Math.min(1, (t - t0) / (ms || 800)); node.textContent = num(Math.round(to * (1 - Math.pow(1 - p, 3)))) + suf; if (p < 1) requestAnimationFrame(f); })(t0); }
 function ago(ts){ const s = Math.max(1, Math.round((Date.now() - new Date(ts)) / 1000));
   if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + "m"; if (s < 86400) return Math.floor(s / 3600) + "h";
   if (s < 604800) return Math.floor(s / 86400) + "d"; return new Date(ts).toLocaleDateString("en-CA", {month:"short", day:"numeric"}); }
@@ -257,7 +266,7 @@ async function openProfile(uid){
   }));
   const vals = [["streak", "Day streak"], ["best_streak", "Best streak"], ["xp_total", "Total XP"], ["lessons", "Lessons"], ["xp_week", "XP this week"], [c.is_me ? "freezes" : "nbadges", c.is_me ? "Streak freezes" : "Badges"]];
   c.nbadges = (c.badges || []).length;
-  const statEls = vals.map(([k, l]) => { const v = el("div", {class:"v"}, "0"); setTimeout(() => countUp(v, Number(c[k] || 0), 700), 120); return el("div", {class:"st"}, v, el("div", {class:"l"}, l)); });
+  const statEls = vals.map(([k, l]) => { const v = el("div", {class:"hero-n"}, "0"); setTimeout(() => countUp(v, Number(c[k] || 0), 700, /streak$/.test(k) ? "d" : ""), 120); return stat(v, l); });
   let following = !!c.is_following;
   const fbtn = c.is_me ? null : el("button", {class:"btn" + (following ? " ghost" : ""), type:"button", onclick: async () => {
     fbtn.disabled = true;
@@ -281,7 +290,7 @@ function spinner(){ return el("div", {class:"spin", role:"status", "aria-label":
 // ---------- boot ----------
 async function boot(){
   if (!sb) {
-    app.replaceChildren(el("section", {class:"hero"}, bull(), el("h1", {class:"hl"}, "Network is offline"), el("p", {class:"sub"}, "We couldn't reach the Network service. Check your connection and refresh.")));
+    app.replaceChildren(el("section", {class:"hero"}, bull("wait"), el("h1", {class:"hl"}, "Network is offline"), el("p", {class:"sub"}, "We couldn't reach the Network service. Check your connection and refresh.")));
     return;
   }
   const { data } = await sb.auth.getSession();
@@ -348,7 +357,7 @@ function signInError(error){
 function renderSignIn(sent){
   document.getElementById("pill").textContent = "Network";
   if (sent) {
-    app.replaceChildren(el("section", {class:"hero"}, bull(),
+    app.replaceChildren(el("section", {class:"hero"}, bull("wait"),
       el("div", {class:"eyebrow"}, "Check your inbox"),
       el("h1", {class:"hl"}, "We sent you a sign-in link"),
       el("p", {class:"sub"}, "Open the email from Leveraged on this device and tap the link. Check spam if it isn't there in a minute. It brings you straight back here, signed in."),
@@ -376,7 +385,7 @@ function renderSignIn(sent){
     renderSignIn(true);
   }}, el("div", {class:"field"}, el("label", {for:"email"}, "Email"), email), agreeRow, box, err, btn);
   app.replaceChildren(
-    el("section", {class:"hero"}, el("div", {class:"eyebrow"}, "Network"),
+    el("section", {class:"hero"}, bull("explain"), el("div", {class:"eyebrow"}, "Network"),
       el("h1", {class:"hl"}, "Compete, compare and keep each other going"),
       el("p", {class:"sub"}, "Weekly leagues, school rankings, friends and a daily market call. Sign in with your email, no password needed."),
       form),
@@ -438,9 +447,9 @@ function renderHome(){
     el("div", {class:"me", role:"button", tabindex:"0", "aria-label":"Open your profile", onclick: () => openProfile(me.id)}, el("div", {class:"av"}, initials(profile.display_name)),
       el("div", {}, el("div", {class:"nm"}, profile.display_name), el("div", {class:"meta"}, [profile.school, TRACKS[profile.track], LEVELS[profile.level]].filter(Boolean).join(" · ")))),
     el("div", {class:"stats"},
-      el("div", {class:"st"}, el("div", {class:"v"}, String(liveStreak(profile))), el("div", {class:"l"}, "Day streak")),
-      el("div", {class:"st"}, (() => { const v = el("div", {class:"v"}, "0"); countUp(v, profile.xp_total, 900); return v; })(), el("div", {class:"l"}, "Total XP")),
-      el("div", {class:"st", id:"myrank"}, el("div", {class:"v"}, "–"), el("div", {class:"l"}, "League rank"))));
+      stat(el("div", {class:"hero-n"}, liveStreak(profile) + "d"), "Day streak"),
+      stat((() => { const v = el("div", {class:"hero-n"}, "0"); countUp(v, profile.xp_total, 900); return v; })(), "Total XP"),
+      stat(el("div", {class:"hero-n"}, "–"), "League rank", "myrank")));
   const tabs = [["feed", "Feed"], ["league", "League"], ["clubs", "Clubs"], ["friends", "Friends"], ["schools", "Schools"], ["call", "Market call"]];
   const segs = el("div", {class:"segs", role:"tablist", "aria-label":"Network sections"},
     tabs.map(([k, v]) => el("button", {class:"seg", type:"button", role:"tab", "aria-selected": tab === k ? "true" : "false", onclick: () => { tab = k; renderHome(); }}, v)));
@@ -454,7 +463,7 @@ function renderHome(){
 async function loadRank(){
   const { data } = await sb.rpc("league_week");
   const i = (data || []).findIndex(r => r.user_id === me.id);
-  const box = document.querySelector("#myrank .v");
+  const box = document.querySelector("#myrank .hero-n");
   if (box) box.textContent = i >= 0 ? "#" + (i + 1) : "–";
 }
 
@@ -475,7 +484,7 @@ async function tabLeague(box){
   box.replaceChildren(el("div", {class:"panel"},
     el("div", {class:"ph"}, el("h2", {}, "This week's league"), el("span", {}, "Resets in " + d + " day" + (d === 1 ? "" : "s"))),
     error ? el("div", {class:"empty"}, "Couldn't load the league. Try again soon.") :
-    rows.length ? el("div", {class:"list lv-stagger"}, rows) : el("div", {class:"empty"}, "No XP yet this week. Finish a lesson in Learn to take the lead.")));
+    rows.length ? el("div", {class:"list lv-stagger"}, rows) : emptyState("No XP yet this week. Finish a lesson in Learn to take the lead.")));
 }
 
 function postText(a){
@@ -496,7 +505,7 @@ const POST_ICONS = {
 };
 function postIcon(a){
   if (a.kind === "badge") return el("div", {class:"post-ic", "aria-hidden":"true"}, (BADGES[(a.data || {}).b] || {}).i || "🏅");
-  return el("div", {class:"post-ic", "aria-hidden":"true", html: POST_ICONS[a.kind] || POST_ICONS.lesson});
+  return el("div", {class:"post-ic " + a.kind, "aria-hidden":"true", html: POST_ICONS[a.kind] || POST_ICONS.lesson});
 }
 // Several lessons from the same person on the same day show as one post
 function groupFeed(rows){
@@ -560,7 +569,7 @@ async function tabFeed(box){
     el("div", {class:"ph"}, el("h2", {}, "Feed"), el("span", {}, "You, friends and clubmates")),
     strip,
     error ? el("div", {class:"empty"}, "Couldn't load the feed. Try again soon.") : list,
-    lonely ? el("div", {class:"soon"}, el("h3", {}, "Your feed is quiet"),
+    lonely ? el("div", {class:"soon"}, posts.length ? null : el("div", {class:"empty"}, bull("wait")), el("h3", {}, "Your feed is quiet"),
       el("p", {}, "Follow friends or join a club to see their lessons, streaks and badges here, and cheer them on."),
       el("div", {class:"acts"},
         el("button", {class:"mini on", type:"button", onclick: () => { tab = "friends"; renderHome(); }}, "Find friends"),
@@ -595,7 +604,7 @@ async function tabClubs(box){
   box.replaceChildren(el("div", {class:"panel"},
     el("div", {class:"ph"}, el("h2", {}, "Your clubs"), el("span", {}, "This week's XP")),
     error ? el("div", {class:"empty"}, "Couldn't load clubs. Try again soon.") :
-    cards.length ? el("div", {}, cards) : el("div", {class:"empty"}, "Start a club for your finance society, study group or friends, then share the code."),
+    cards.length ? el("div", {}, cards) : emptyState("Start a club for your finance society, study group or friends, then share the code."),
     el("div", {class:"cl-form"}, el("h3", {}, "Join with a code"), el("p", {}, "Got a code from a friend or club leader?"), code, jn),
     el("div", {class:"cl-form"}, el("h3", {}, "Create a club"), el("p", {}, "You get a code to share. Members compete on a weekly club leaderboard."), name, mk)));
   if (JOIN_CODE && !clubs.some(c => c.code === JOIN_CODE)) code.focus();
@@ -638,7 +647,7 @@ async function tabSchools(box){
   box.replaceChildren(el("div", {class:"panel"},
     el("div", {class:"ph"}, el("h2", {}, "School rankings"), el("span", {}, "This week's XP")),
     error ? el("div", {class:"empty"}, "Couldn't load school rankings.") :
-    rows.length ? el("div", {class:"list lv-stagger"}, rows) : el("div", {class:"empty"}, "No school has XP yet this week. Put yours on the board.")));
+    rows.length ? el("div", {class:"list lv-stagger"}, rows) : emptyState("No school has XP yet this week. Put yours on the board.")));
 }
 
 async function tabFriends(box){
@@ -671,7 +680,7 @@ async function tabFriends(box){
   box.replaceChildren(el("div", {class:"panel"},
     el("div", {class:"ph"}, el("h2", {}, "Friends"), el("span", {}, "Streaks and this week's XP")),
     el("div", {class:"search"}, q), results,
-    rows.length ? el("div", {class:"list lv-stagger"}, rows) : el("div", {class:"empty"}, "Add friends by username to compare streaks and XP.")));
+    rows.length ? el("div", {class:"list lv-stagger"}, rows) : emptyState("Add friends by username to compare streaks and XP.")));
 }
 
 async function tabCall(box){
