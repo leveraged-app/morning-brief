@@ -28,7 +28,6 @@ Don't change lesson content or how progress is saved. Test at 390 px wide and su
 Make answering questions in Learn feel more satisfying, like Duolingo.
 - A bottom panel that slides up green ("Nice!") or red ("Not quite") with the explanation
 - Sound and a little haptic buzz on phones that support it (respect the sound setting)
-- Hearts: 5 per day, lose one per wrong answer, they refill over time, with a friendly screen when you run out
 - A lesson-complete screen with animated XP count, accuracy ring and time, then the streak screen
 Keep it accessible and fast. Test a full lesson end to end.
 
