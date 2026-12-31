@@ -208,7 +208,7 @@ a.fin-note{color:var(--ink);font-weight:600}
 .cel-week{display:flex;justify-content:center;gap:8px;margin:24px 0}
 .cel-week span{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line2)}
 .cel-week span.on{background:var(--accent);color:var(--bg);border-color:var(--accent);animation:lv-pop .3s cubic-bezier(.2,1.4,.4,1) backwards}
-.medal{position:relative;width:128px;margin:0 auto}
+.medal{position:relative;width:112px;margin:0 auto}
 .medal span{position:absolute;right:-8px;bottom:0;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--card);border:1px solid var(--accent)}
 .xpbump{animation:lv-pop .3s}
 
@@ -437,8 +437,8 @@ const ICON={
   sound:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   mute:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>'
 };
-// The bull has three poses: explain, wait, celebrate. Only on welcome, celebration and empty screens, never on the path.
-function bull(pose){ return el("img",{class:"bull",src:"assets/bull-"+pose+".svg",alt:"",width:204,height:232}); }
+// The bull has three poses: tablet (explaining), coffee (waiting), fist (celebrating). Only on welcome, celebration and empty screens, never on the path.
+function bull(pose){ return el("img",{class:"bull",src:"assets/bull-"+pose+".webp",alt:"",width:{tablet:272,coffee:224,fist:249}[pose],height:480}); }
 function heroNum(node,label){ return el("div",{},node,el("div",{class:"hero-l"},label)); }
 
 // ---------- confetti ----------
@@ -600,7 +600,7 @@ function trackPicker(){
   });
   app.replaceChildren(header(),
     el("div",{class:"picker"},
-      el("div",{class:"pk-m"},bull("explain")),
+      el("div",{class:"pk-m"},bull("tablet")),
       el("div",{class:"eyebrow"},"Learn finance in minutes a day"), el("h1",{class:"hl"},"What are you preparing for?"),
       el("p",{class:"pk-sub"},"Everyone starts with the core units. Your track adds lessons for your interviews. You can switch anytime."),
       el("div",{class:"tracks"},cards)),
@@ -645,7 +645,7 @@ function openChest(id){
   if(sbUser&&sbProfile) S.owedXP=(S.owedXP||0)+CHEST_XP;
   save();
   celebrate([{h:"Chest opened!", p:"A bonus for finishing "+CHEST_EVERY+" lessons.", btn:"Collect", sound:()=>sfx.done(),
-    body:el("div",{},bull("celebrate"),heroNum(el("div",{class:"hero-n"},"+"+CHEST_XP),"Bonus XP"))}],
+    body:el("div",{},bull("fist"),heroNum(el("div",{class:"hero-n"},"+"+CHEST_XP),"Bonus XP"))}],
     ()=>{ home(true); const n=app.querySelector(`[data-chest="${id}"] button`); if(n){ n.focus({preventScroll:true}); flyCoins(n,app.querySelector(".stat.bolt")); } });
 }
 
@@ -706,7 +706,7 @@ function home(keepScroll){
     if(showEarlier){ below.forEach(x=>renderUnit(x.u,ctx,true)); app.append(el("div",{class:"lvl-divider"},el("span",{},lv.name+" level"))); }
   }
   mine.forEach(x=>renderUnit(x.u,ctx,false));
-  if(!mine.length) app.append(el("div",{class:"empty-lvl empty"},bull("wait"),"No "+lv.name+" units for this track yet. Open earlier levels above, or try another track in settings."));
+  if(!mine.length) app.append(el("div",{class:"empty-lvl empty"},bull("coffee"),"No "+lv.name+" units for this track yet. Open earlier levels above, or try another track in settings."));
   if(above.length){
     const grp={}; above.forEach(x=>{ (grp[x.u.level]=grp[x.u.level]||[]).push(x.u); });
     Object.entries(grp).forEach(([k,us])=>{
@@ -928,13 +928,13 @@ function finish(){
         const n=liveStreak(), num=el("div",{class:"hero-n"},Math.max(0,n-1)+"d");
         items.push({h:n===1?"Streak started!":n+"-day streak!", sound:()=>sfx.combo(),
           p:sr.used?"A streak freeze saved your streak.":(sr.earned?"You earned a streak freeze for hitting "+n+" days. It covers a missed day.":(n===1?"Come back tomorrow to make it 2.":"You've learned "+n+" days in a row. Keep it going tomorrow.")),
-          body:el("div",{},bull("celebrate"),heroNum(num,"Day streak"),weekDots(n)),
+          body:el("div",{},bull("fist"),heroNum(num,"Day streak"),weekDots(n)),
           after:bg=>setTimeout(()=>{ if(!bg.isConnected) return; flameBurst(num);countUp(num,Math.max(0,n-1),n,600,"","d"); num.classList.add("xpbump");},250)});
       }
       if(goalHit) items.push({h:"Daily goal reached!", p:"You earned "+dailyXP()+" XP today. Same time tomorrow?", sound:()=>sfx.done(),
-        body:bull("celebrate"), after:()=>confetti()});
+        body:bull("fist"), after:()=>confetti()});
       fresh.forEach(b=>{ const B=BADGES[b]; if(B) items.push({h:"New badge: "+B.n, p:B.d+". It shows on your Network profile.", sound:()=>sfx.combo(),
-        body:el("div",{class:"medal","aria-hidden":"true"},bull("celebrate"),el("span",{},B.i)), after:()=>confetti()}); });
+        body:el("div",{class:"medal","aria-hidden":"true"},bull("fist"),el("span",{},B.i)), after:()=>confetti()}); });
       celebrate(items, ()=>home());
     }},"Continue"));
   sfx.done(); confetti();

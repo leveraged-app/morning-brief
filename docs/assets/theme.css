@@ -41,7 +41,7 @@ footer a{color:var(--muted)}
 /* ---- header ---- */
 .appbar{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin:0 0 24px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:-.02em}
-.mark{flex:none;display:block;width:32px;height:32px;background:url(logo.svg) center/contain no-repeat}
+.mark{flex:none;display:block;width:28px;height:28px;background:var(--accent);-webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat}
 .barr{display:flex;align-items:center;gap:8px}
 .pill{font-size:14px;color:var(--soft);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gear{width:44px;height:44px;margin-right:-8px;border-radius:12px;color:var(--soft);display:flex;align-items:center;justify-content:center;text-decoration:none}

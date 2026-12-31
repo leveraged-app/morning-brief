@@ -107,11 +107,12 @@ sign-in and celebration screens. Text that crosses it uses `--soft`, not `--mute
 **Mascot: the bull.** A small, occasional part of the app.
 - **Only on** celebrations (streak, daily goal, badge, chest), empty states, and the welcome and sign-in screens. Never on the
   Learn path, Today, Settings, or any Network screen that has content. One per screen, 144 px or smaller, standing still.
-- **Style:** hand-drawn editorial spot illustration (New Yorker / FT). Bold single-weight ink outlines and flat matte fills on
-  a gold disc. Strict four colours: `#0B0E14`, `#151B26`, `#D4AF37`, `#F8FAFC`. No gradients, shading or 3D.
-- **Files** in `docs/assets/`: `bull-explain.svg` (welcome, sign-in), `bull-wait.svg` (empty states, check your inbox,
-  offline), `bull-celebrate.svg` (celebrations). Use `bull("explain")` and so on. `logo.svg` is the simplified head for
-  the header (`.mark`); the favicon and app icon match it. Videos use the same character: see `VIDEOS.md`.
+- **Character:** the 3D render from `mascot-bull.png`: a black bull in a black suit, white shirt and gold tie, with gold horns
+  and a gold nose ring. Never redraw him as a flat or hand-drawn illustration.
+- **Files** in `docs/assets/` (transparent WebP cutouts): `bull-tablet.webp` = explaining (welcome, sign-in),
+  `bull-coffee.webp` = waiting (empty states, check your inbox, offline), `bull-fist.webp` = celebrating. Use `bull("tablet")`
+  and so on. `logo.svg` is the gold bull-head mark for the header (`.mark` colours it); the favicon and app icon match it.
+  Videos use the same character: see `VIDEOS.md`.
 
 **Also**
 - Mobile-first: test at 390 px wide **in both themes**.
@@ -148,7 +149,7 @@ sign-in and celebration screens. Text that crosses it uses `--soft`, not `--mute
 15. Group settings into clear sections with short headings.
 16. Human dates: "Today", "Yesterday", "2h ago", "Mon, Dec 14", never ISO dates.
 17. Every tappable element has a visible pressed state.
-18. The app icon and favicon are the drawn bull head on gold, readable at small sizes.
+18. The app icon and favicon are the gold bull-head mark on obsidian, readable at small sizes.
 19. **Visual hierarchy**: each screen has one clear main thing and one main action. Make it the biggest and
     boldest; everything else steps down in size, weight and contrast.
 20. **Type scale**, use only these sizes. Inter: 11 (capital labels), 12 (captions), 14 (secondary), 16 (body), 20 (card and
