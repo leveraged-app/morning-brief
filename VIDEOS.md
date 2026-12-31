@@ -1,19 +1,19 @@
 # Leveraged video playbook (soft launch on TikTok, Reels and Shorts)
 
-Goal: short, fun finance explainers with **Lev the bull** that teach one thing fast and send people to Leveraged.
+Goal: short, fun finance explainers with **the Leveraged bull** that teach one thing fast and send people to Leveraged.
 
 ## How these videos are built
 They aren't one AI prompt. Each video is 4 layers:
-1. **Character clip**: a 5–10 second AI-animated clip of Lev in a cozy scene (looped or 2–3 clips cut together)
+1. **Character clip**: a 5–10 second AI-animated clip of the bull in a scene (looped or 2–3 clips cut together)
 2. **Hook text** at the top ("10 finance terms you need before your first interview")
 3. **A numbered list** that fills in as the voice talks
 4. **Voiceover and big captions**
 Only layer 1 is AI video. The rest is done in **CapCut** (free).
 
 ## Step by step
-1. **Make Lev's reference image once** (ChatGPT or Gemini image tools). Save the best one as `lev-reference.png`
-   and reuse it every time, so Lev always looks the same.
-2. **Make a scene image** by uploading the reference and asking for Lev in a scene (prompts below).
+1. **Use the bull's reference image** (`mascot-bull.png`). Save it as `bull-reference.png` and upload it every time,
+   so he always looks the same.
+2. **Make a scene image** by uploading the reference and asking for the bull in a scene (prompts below).
 3. **Animate it** in an image-to-video tool:
    - **Kling**: cheap, good at keeping a character consistent (limited free tier, about 10 s per clip, paid from about $10/month)
    - **Google Veo** (in the Gemini app): also generates sound
@@ -23,41 +23,47 @@ Only layer 1 is AI video. The rest is done in **CapCut** (free).
 6. **Edit in CapCut** (recipe below), export at 1080 × 1920.
 7. **Post** (checklist below).
 
-## Lev "character bible" (keep every video consistent)
-- Friendly **mint-green bull** (#3DDC97), blocky cube-shaped head, big oval cartoon eyes, small cream horns, small smile
-- **Black hoodie**, over-ear headphones, sometimes a lanyard
-- Style: stylized 3D animated short, soft clay-like materials, cozy, a little goofy
-- Settings: late-night desk, trading floor, library, coffee shop, bank lobby, interview room
-- Colours: dark scenes with warm lamp light plus green accents (matches the app)
-- In the **app** Lev is flat 2D; in **videos** he's this 3D blocky version. Same colours and face.
+## The bull: character bible (keep every video consistent)
+- **Black bull in a tailored navy suit**, white shirt, **gold tie** and gold pocket square
+- Polished **gold horns** and a small gold nose ring, dark charcoal skin, warm amber eyes, strong brow
+- Build: broad shoulders, upright, confident. Calm mentor energy, dry humour, never goofy
+- Style: clean 3D render, soft studio light, near-black background, gold highlights
+- Props: gold-edged tablet, black coffee cup, gold watch
+- Settings: trading floor, boardroom, corner office at night, library, coffee shop, interview room
+- Colours: Obsidian #0B0E14, Midnight Navy #0A2540, Champagne Gold #D4AF37 (matches the app). No green.
+- Three signature poses, the same as in the app: **tablet** (explaining), **coffee and watch** (waiting), **fist pump**
+  (celebrating)
 
 ## Copy-paste prompts
 
-### Character image (do once)
-> 3D animated character, a friendly mint-green bull with a blocky cube-shaped head, big oval cartoon eyes,
-> small cream horns and a small smile, wearing a black hoodie and over-ear headphones, soft clay-like materials,
-> stylized like a cozy 3D animated short film. Full body, front view, plain light-grey background, character design sheet.
+### Character image
+You already have the reference (`mascot-bull.png`). Save it as `bull-reference.png` and upload it with every prompt. If you
+ever need to remake it:
+> 3D character, a black bull standing upright in a tailored navy suit, white shirt, gold tie and gold pocket square,
+> polished gold horns, small gold nose ring, amber eyes, confident calm expression, broad shoulders, clean
+> premium 3D render, soft studio light with gold highlights. Full body, front view, plain near-black background,
+> character design sheet.
 
-### Scene images (upload `lev-reference.png` with each)
+### Scene images (upload `bull-reference.png` with each)
 **Late-night study desk**
-> Same character sitting at a desk in a cozy dark apartment at 1 AM, laptop open showing a green stock chart,
+> Same character sitting at a desk in a dark city apartment at 1 AM, laptop open showing a gold stock chart,
 > warm desk lamp, coffee mug, stack of finance books, digital clock reading 1:12, soft shadows, shallow depth of
 > field, cinematic lighting, vertical 9:16.
 
 **Trading floor**
-> Same character at a trading desk surrounded by glowing screens with green and red charts, busy blurred office in
+> Same character at a trading desk surrounded by glowing screens with gold and white charts, busy blurred office in
 > the background, soft volumetric light, cinematic, vertical 9:16.
 
 **Interview room**
-> Same character in a navy blazer over the hoodie, sitting across a table from a blocky 3D interviewer in a bright
-> glass office, slightly nervous smile, soft shadows, cinematic, vertical 9:16.
+> Same character sitting across a table from a 3D interviewer in a grey suit in a bright
+> glass office, calm, attentive expression, soft shadows, cinematic, vertical 9:16.
 
 **Coffee chat**
-> Same character in a cozy coffee shop holding a latte, chatting with a blocky 3D banker in a suit, warm window
+> Same character in a cozy coffee shop holding a latte, chatting with a 3D banker in a suit, warm window
 > light, shallow depth of field, vertical 9:16.
 
 **Celebration**
-> Same character jumping with joy holding a phone showing a streak flame, confetti in the air, warm lighting,
+> Same character pumping his fist beside a glowing gold streak flame, a few gold flecks in the air, warm lighting,
 > vertical 9:16.
 
 ### Animation (in Kling or Veo, using a scene image)
@@ -65,7 +71,7 @@ Only layer 1 is AI video. The rest is done in **CapCut** (free).
 > slow gentle camera push-in. Calm, loopable, 5 seconds.
 
 Other motions to try: "scratches head while looking at the chart, then has a lightbulb moment", "points at the
-screen and gives a thumbs up", "sips coffee and leans back in the chair", "panics as the chart turns red, then calms down".
+screen and gives a thumbs up", "sips coffee and leans back in the chair", "raises an eyebrow as the chart drops, then calmly checks his watch".
 
 **Prompt words that make video look good:** soft shadows, shallow depth of field, cinematic lighting, volumetric
 light, warm rim light, slow camera push-in, loopable. **Avoid:** fast camera moves, lots of characters, readable
@@ -78,13 +84,13 @@ text inside the AI clip (add text in CapCut instead), real company logos.
 > or buy/sell advice, and double-check every fact.
 
 ## CapCut recipe
-1. New project, 9:16. Drop in the Lev clip(s) and loop or extend them to the length of the voiceover.
+1. New project, 9:16. Drop in the bull clip(s) and loop or extend them to the length of the voiceover.
 2. **Hook text** at the top: white, bold, black outline, on screen from the very first frame.
 3. **List**: add numbers 1–10 down the screen. Reveal each item as the voice says it (stagger the text start times).
 4. **Voiceover**: record in CapCut or import it. Speed it up 1.1–1.2× if it drags.
 5. **Captions**: Text, then Auto captions, in a big bold style in the middle-bottom area.
 6. **Music**: quiet lo-fi from CapCut's commercial library (business accounts must use licensed or commercial sounds).
-7. **End card** (2 s): "Learn finance in 3 minutes a day · Leveraged · link in bio" with the Lev logo.
+7. **End card** (2 s): "Learn finance in 3 minutes a day · Leveraged · link in bio" with the gold bull-head logo.
 8. Aim for **20–35 seconds**. Export at 1080 × 1920, 30 fps.
 
 ## Posting checklist
