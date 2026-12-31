@@ -9,9 +9,9 @@
 <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20261231e"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20261231e">
-<script src="assets/ui.js?v=20261231e"></script>
+<script src="assets/theme.js?v=20261231g"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20261231g">
+<script src="assets/ui.js?v=20261231g"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 .hero{margin:40px 0 0}
@@ -57,7 +57,7 @@
 .ph span{font-size:14px;color:var(--muted);flex:none}
 .ph.next{margin-top:48px}
 /* one card style */
-.list,.call,.cl-card,.cl-form,.codebox,.soon,.post{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.list,.call,.cl-card,.cl-form,.codebox,.soon,.post,.note{background:var(--card);border:1px solid var(--line);border-radius:16px}
 .list{padding:8px 16px}
 .row{position:relative;display:flex;align-items:center;gap:16px;padding:12px 0}
 .row.mine::before{content:"";position:absolute;z-index:0;inset:4px -8px;border-radius:12px;background:var(--tint)}
@@ -71,6 +71,38 @@
 .who .s{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xp{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .xp small{font-size:12px;font-weight:400;color:var(--muted)}
+/* league tier, zones and last week's result */
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 24px;padding:0;list-style:none}
+.ladder li{padding-top:8px;border-top:4px solid var(--card2);font-size:12px;font-weight:600;color:var(--muted)}
+.ladder li.past{border-color:var(--line2)}
+.ladder li.on{border-color:var(--accent);color:var(--accent)}
+.left{font-variant-numeric:tabular-nums}
+.zone{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:12px;font-weight:600;color:var(--muted)}
+.zone::after{content:"";flex:1;height:1px;background:var(--line2)}
+.zone span{width:24px;text-align:center}
+.moved{margin:0 0 32px}
+.moved h2{margin:4px 0;font-family:var(--serif);font-size:32px;font-weight:400;line-height:1.15;letter-spacing:-.01em}
+.moved p{margin:0;font-size:14px;color:var(--soft)}
+/* friend streak, invites and nudges */
+.note{display:flex;align-items:center;gap:16px;margin-bottom:8px;padding:16px;font-size:14px;color:var(--soft)}
+.note>div:not(.post-ic,.av){flex:1;min-width:0}
+.note b{display:block;font-size:16px;font-weight:600;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+.note.wrapped{flex-wrap:wrap}.note.wrapped .acts{flex:1 0 100%;display:flex;gap:8px}
+.notes{margin-bottom:16px}
+.duo{padding:24px;margin-bottom:32px}
+.duo .hero-l{overflow-wrap:anywhere}
+.duo .row:first-of-type{margin-top:8px}
+.duo h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.duo p{margin:0;font-size:14px;color:var(--soft)}
+.duo .btn-s{margin-top:16px}.duo .row .btn-s{margin-top:0}
+.duo .link{margin:8px 0 -8px}
+.duo .fold .row:first-child{margin-top:8px}
+.st-day{font-size:14px;color:var(--muted)}
+.bell{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin-right:-8px;border-radius:50%;border:1px solid var(--line2);background:none;cursor:pointer;transition:transform .1s}
+.bell:active{transform:scale(.92);background:var(--card2)}
+.bell:disabled{border-color:transparent;color:var(--muted);cursor:default;transform:none;background:none}
+.bell svg{width:20px;height:20px}
+.xp.two{text-align:right}.xp.two .fl{display:flex;justify-content:flex-end}
 .podium-note{font-size:14px;color:var(--muted);margin:16px 0 0}
 .empty{color:var(--muted);padding:16px 0}
 .btn-s.on{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
@@ -100,9 +132,6 @@
 .plus:active{background:var(--card2)}
 .plus[aria-expanded="true"]{transform:rotate(45deg)}
 .ph.mid{align-items:center}
-.fold{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s .28s}
-.fold.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
-.fold>div{overflow:hidden;min-height:0}
 .cl-form{padding:24px;margin-bottom:16px}
 .cl-form .or{margin:24px 0 0}
 .soon h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
@@ -137,6 +166,32 @@
 .rx.on{border-color:var(--accent);background:var(--tint)}.rx.on b{color:var(--accent)}
 .more{margin-top:16px}
 /* profile sheet */
+.cover{height:104px;margin:-40px -24px 0}
+.sheet.cov .grab{position:relative;z-index:1}.sheet.cov .grab::before{background:var(--ink);opacity:.5}
+.c-slate{background:var(--cover-slate)}.c-navy{background:var(--cover-navy)}.c-steel{background:var(--cover-steel)}.c-plum{background:var(--cover-plum)}.c-bronze{background:var(--cover-bronze)}.c-graphite{background:var(--cover-graphite)}
+.pf-top.cov{display:block}
+.pf-av{display:flex;justify-content:space-between;align-items:flex-end;margin:-24px 0 8px}
+.pf-av .av{width:64px;height:64px;border:4px solid var(--card)}
+.pf-av .btn-s{margin-bottom:-8px}
+.sws{display:flex;justify-content:space-between;gap:4px;margin:0 0 24px}
+.sw{width:44px;height:44px;padding:4px;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer;transition:transform .1s}
+.sw:active{transform:scale(.92)}.sw i{display:block;width:100%;height:100%;border-radius:50%}
+.sw[aria-checked="true"]{border-color:var(--accent)}
+.pins{display:flex;flex-wrap:wrap;gap:8px}
+.pin{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;background:none;font-size:14px;font-weight:600;cursor:pointer;transition:transform .1s}
+.pin:active{transform:scale(.96)}
+.pin[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.look{padding-top:24px}
+.look .hint{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.show3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:24px}
+.show3 .bdg{padding:16px 8px;border-radius:12px;background:var(--card2)}
+.show3 .bi{background:none}
+.pf-acts{display:flex;gap:8px;margin-top:24px}
+.pf-acts .btn{flex:1;min-height:48px;padding:0 16px}
+.recent{margin:0 0 32px}
+.recent .row{padding:8px 0;font-size:14px;color:var(--soft)}
+.recent .row b{font-weight:600;color:var(--ink)}
+.recent .empty{padding:0;font-size:14px}
 .sheet-bg{position:fixed;inset:0;z-index:50;background:var(--scrim);animation:fadein2 .2s;display:flex;align-items:flex-end;justify-content:center}
 .sheet-bg{transition:opacity .2s}.sheet-bg.bye{opacity:0;pointer-events:none}.sheet-bg.bye .sheet{transform:translateY(100%)}
 .sheet{transition:transform .2s ease-in;width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:16px 16px 0 0;padding:8px 24px calc(24px + env(safe-area-inset-bottom));animation:sheetup .3s cubic-bezier(.2,.9,.2,1)}
@@ -271,6 +326,105 @@ function followBtn(p, on, cls, changed){
   look(); return b;
 }
 
+// ---------- league tiers, friend streaks, nudges and profile looks ----------
+// These need sql/03_network.sql. The first call finds out whether it has been run; if not, the page makes no more of
+// these calls and shows what it always has.
+let gate = null, missing = false;
+function ask(fn, args){
+  const go = async () => { if (missing) return null; const { data, error } = await sb.rpc(fn, args); if (error && error.code === "PGRST202") missing = true; return error ? null : data; };
+  if (gate) return gate.then(go);
+  const first = go(); gate = first.then(() => {}, () => {}); return first;
+}
+// Answers are kept for a few seconds, because several parts of the page need the same one
+const kept = {};
+function keep(fn){ const k = kept[fn]; if (k && Date.now() - k.at < 15000) return k.p; const p = ask(fn); kept[fn] = {at: Date.now(), p}; return p; }
+const leagueRoom = () => keep("league_room"), friendsToday = () => keep("friends_today");
+const TIERS = ["", "Bronze", "Silver", "Gold", "Diamond"];
+const COVERS = {slate:"Slate", navy:"Navy", steel:"Steel", plum:"Plum", bronze:"Bronze", graphite:"Graphite"};
+const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10zM10 20a2.2 2.2 0 0 0 4 0"/></svg>',
+  FLAME = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>';
+const firstName = p => p.display_name.split(" ")[0];
+// Messages our own database functions wrote for people (P0001) are shown as they are
+const said = (error, fallback) => error.code === "P0001" && error.message ? error.message.slice(0, 120) : fallback;
+
+// Remind a friend. wide: a labelled button, otherwise just the bell
+function nudgeBtn(p, wide){
+  const ic = el("span", {style:"position:relative;display:flex", html: p.nudged ? TICK : BELL}), tx = wide ? el("span", {}, p.nudged ? "Nudged" : "Nudge") : null;
+  const b = el("button", {class: wide ? "btn-s" : "bell", type:"button", disabled: !!p.nudged}, ic, tx);
+  const show = done => { p.nudged = done; b.disabled = done; LevUI.swap(ic, done ? TICK : BELL); if (tx) tx.textContent = done ? "Nudged" : "Nudge"; label(); };
+  const label = () => b.setAttribute("aria-label", p.nudged ? p.display_name + " nudged today" : "Nudge " + p.display_name + " to do today's lesson");
+  b.addEventListener("click", async () => {
+    show(true); toast("You nudged " + firstName(p)); kept.friends_today = null;
+    const { error } = await sb.rpc("nudge", {p_user: p.user_id}); if (error) { show(false); toast(said(error, "Couldn't send your nudge. Try again.")); }
+  });
+  label(); return b;
+}
+async function streakAct(fn, p, okText){
+  const { error } = await sb.rpc(fn, {p_user: p.user_id}); kept.friends_today = null;
+  toast(error ? said(error, "That didn't work. Try again.") : okText); if (tab === "feed" || tab === "friends") load();
+}
+function invites(t){
+  return t.streak ? [] : t.invites.map(p => { const acts = el("div", {class:"acts"},
+      el("button", {class:"btn-s on", type:"button", onclick: () => { acts.inert = true; streakAct("start_friend_streak", p, "Friend streak started"); }}, "Start"),
+      el("button", {class:"btn-s", type:"button", onclick: () => { acts.inert = true; streakAct("end_friend_streak", p, "Invite turned down"); }}, "Not now"));
+    return el("div", {class:"note wrapped"}, el("div", {class:"av sm", "aria-hidden":"true"}, initials(p.display_name)),
+      el("div", {}, el("b", {}, p.display_name), "Wants to start a friend streak with you."), acts); });
+}
+// Ending waits out the 5 seconds to undo before it's sent
+let ending = null;
+function endStreak(p){
+  ending = p.user_id; load();
+  toast("Friend streak ended", () => { ending = null; load(); }, async () => { const { error } = await sb.rpc("end_friend_streak", {p_user: p.user_id}); ending = null; kept.friends_today = null; if (error) { toast("Couldn't end it. Try again."); load(); } });
+}
+function duoCard(t){
+  const p = t.streak && t.streak.user_id !== ending ? t.streak : null;
+  if (p) {
+    const f = t.friends.find(x => x.user_id === p.user_id) || p, tick = done => done ? "Done today" : "Not yet today";
+    return el("div", {class:"call duo"}, rolled(p.days, "d"), el("div", {class:"hero-l"}, "Friend streak with " + p.display_name),
+      el("div", {class:"row"}, el("div", {class:"av sm", "aria-hidden":"true"}, initials(profile.display_name)), el("div", {class:"who"}, el("div", {class:"n"}, "You"), el("div", {class:"s"}, tick(t.me_done))),
+        t.me_done ? null : el("a", {class:"btn-s on", href:"learn.html"}, "Do a lesson")),
+      el("div", {class:"row"}, el("div", {class:"av sm", "aria-hidden":"true"}, initials(p.display_name)), el("div", {class:"who"}, el("div", {class:"n"}, firstName(p)), el("div", {class:"s"}, tick(f.done))),
+        f.done ? null : nudgeBtn(f, true)),
+      el("button", {class:"link", type:"button", onclick: () => endStreak(p)}, "End streak"));
+  }
+  if (t.asked) return el("div", {class:"call duo"}, el("h3", {}, "Friend streak"), el("p", {}, "Waiting for " + t.asked.display_name + " to say yes."),
+    el("button", {class:"btn-s", type:"button", onclick: e => { e.currentTarget.disabled = true; streakAct("end_friend_streak", t.asked, "Invite taken back"); }}, "Take back"));
+  if (!t.friends.length || t.invites.length) return null;
+  const fold = el("div", {class:"fold", id:"duofold"}, el("div", {}, t.friends.map(f => el("div", {class:"row"}, el("div", {class:"av sm", "aria-hidden":"true"}, initials(f.display_name)),
+    el("div", {class:"who"}, el("div", {class:"n"}, f.display_name), el("div", {class:"s"}, "@" + f.username)),
+    el("button", {class:"btn-s", type:"button", "aria-label":"Ask " + f.display_name, onclick: e => { e.currentTarget.disabled = true; streakAct("start_friend_streak", f, "Invite sent to " + firstName(f)); }}, "Ask")))));
+  const b = el("button", {class:"btn-s", type:"button", "aria-expanded":"false", "aria-controls":"duofold", onclick: () => { const on = fold.classList.toggle("open"); b.setAttribute("aria-expanded", on ? "true" : "false"); }}, "Choose friend");
+  return el("div", {class:"call duo"}, el("h3", {}, "Friend streak"), el("p", {}, "Team up with one friend. It grows on every day you both do a lesson."), b, fold);
+}
+
+// Recent activity comes from the feed, so it only ever shows what you're already allowed to see there
+async function recentPosts(uid){
+  let before = null, found = [];
+  for (let i = 0; i < 3 && found.length < 6; i++) {
+    const { data } = await sb.rpc("friends_feed", {p_before: before, p_limit: 40}); if (!data || !data.length) break;
+    found = found.concat(data.filter(r => r.user_id === uid)); before = data[data.length - 1].id; if (data.length < 40) break;
+  }
+  return groupFeed(found).slice(0, 4);
+}
+function recentRow(a){
+  const t = postText(a).slice(1); t[0] = t[0].trim().replace(/^./, c => c.toUpperCase()) + " ";
+  return el("div", {class:"row"}, postIcon(a), el("div", {class:"who"}, t, el("div", {class:"post-time"}, ago(a.created_at))));
+}
+// Cover colour and featured badges. Changes show at once and save one after another
+function lookEditor(look, earned, redraw){
+  let want = null, busy = false;
+  const save = async () => { want = {p_cover: look.cover, p_pins: look.pins.slice()}; if (busy) return; busy = true;
+    while (want) { const w = want; want = null; const { error } = await sb.rpc("save_look", w); if (error) { toast(said(error, "Couldn't save your profile. Try again.")); break; } } busy = false; };
+  const sws = Object.entries(COVERS).map(([k, n]) => el("button", {class:"sw", type:"button", role:"radio", "aria-label":n, title:n, "aria-checked": look.cover === k ? "true" : "false", onclick: () => {
+    look.cover = k; sws.forEach(b => b.setAttribute("aria-checked", b.title === n ? "true" : "false")); redraw(); save(); }}, el("i", {class:"c-" + k})));
+  const pins = earned.map(k => el("button", {class:"pin", type:"button", "aria-pressed": look.pins.includes(k) ? "true" : "false", onclick: e => {
+    if (look.pins.includes(k)) look.pins = look.pins.filter(x => x !== k); else if (look.pins.length === 3) { toast("You can feature 3 badges. Tap one to remove it."); return; } else look.pins = look.pins.concat(k);
+    e.currentTarget.setAttribute("aria-pressed", look.pins.includes(k) ? "true" : "false"); redraw(); save(); }}, el("span", {"aria-hidden":"true"}, BADGES[k].i), BADGES[k].n));
+  return el("div", {class:"look"}, el("div", {class:"sec-h"}, "Cover colour"), el("div", {class:"sws", role:"radiogroup", "aria-label":"Cover colour"}, sws),
+    el("div", {class:"sec-h"}, "Featured badges"), earned.length ? el("div", {class:"pins"}, pins) : null,
+    el("p", {class:"hint"}, earned.length ? "Pick up to 3 to show at the top of your profile." : "Finish your first lesson to earn a badge."));
+}
+
 async function openProfile(uid){
   if (!uid) return;
   document.querySelectorAll(".sheet-bg").forEach(x => x.remove());
@@ -281,7 +435,7 @@ async function openProfile(uid){
   const esc = (e) => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", esc);
   document.body.append(bg); sheet.focus({preventScroll:true}); LevUI.swipe(grab, sheet, close);
-  const { data: c, error } = await sb.rpc("profile_card", {p_user: uid});
+  const [{ data: c, error }, look, today] = await Promise.all([sb.rpc("profile_card", {p_user: uid}), ask("profile_look", {p_user: uid}), friendsToday()]);
   if (error || !c) { sheet.replaceChildren(grab, el("div", {class:"empty"}, "Couldn't load this profile.")); return; }
   const mine = new Set(c.badges || []);
   const badgeKeys = c.is_me ? Object.keys(BADGES) : Object.keys(BADGES).filter(k => mine.has(k));
@@ -292,16 +446,30 @@ async function openProfile(uid){
   const vals = [["streak", "Day streak"], ["best_streak", "Best streak"], ["xp_total", "Total XP"], ["lessons", "Lessons"], ["xp_week", "XP this week"], [c.is_me ? "freezes" : "nbadges", c.is_me ? "Streak freezes" : "Badges"]];
   c.nbadges = (c.badges || []).length;
   const statEls = vals.map(([k, l]) => { return stat(rolled(c[k], /streak$/.test(k) ? "d" : ""), l); });
-  const fbtn = c.is_me ? null : followBtn(c, !!c.is_following, "btn", () => { if (tab === "friends" && !document.querySelector("#tabbody input:focus")) load(); });
-  sheet.replaceChildren(grab,
-    el("div", {class:"pf-top"}, el("div", {class:"av"}, initials(c.display_name)),
-      el("div", {}, el("div", {class:"pf-nm"}, c.display_name + (c.is_me ? " (you)" : "")), el("div", {class:"pf-sub"}, "@" + c.username + (c.school ? " · " + c.school : "")))),
-    el("div", {class:"pf-tags"}, [TRACKS[c.track], LEVELS[c.level], "Joined " + new Date(c.joined).toLocaleDateString("en-CA", {month:"short", year:"numeric"})].filter(Boolean).map(t => el("span", {}, t))),
+  const fbtn = c.is_me ? null : followBtn(c, !!c.is_following, "btn", () => { kept.friends_today = null; if (tab === "friends" && !document.querySelector("#tabbody input:focus")) load(); });
+  const av = el("div", {class:"av"}, initials(c.display_name)), who = el("div", {}, el("div", {class:"pf-nm"}, c.display_name + (c.is_me ? " (you)" : "")), el("div", {class:"pf-sub"}, "@" + c.username + (c.school ? " · " + c.school : "")));
+  let top = [el("div", {class:"pf-top"}, av, who)], fold = null; const shown = el("div", {});
+  if (look) {
+    look.pins = look.pins.filter(k => mine.has(k) && BADGES[k]); if (!COVERS[look.cover]) look.cover = "slate";
+    const cover = el("div", {"aria-hidden":"true"}), draw = () => { cover.className = "cover c-" + look.cover;
+      shown.replaceChildren(...(look.pins.length ? [el("div", {class:"show3", "aria-label":"Featured badges", role:"group"}, look.pins.map(k => el("div", {class:"bdg", title: BADGES[k].d}, el("div", {class:"bi", "aria-hidden":"true"}, BADGES[k].i), BADGES[k].n)))] : [])); };
+    draw(); sheet.classList.add("cov");
+    if (c.is_me) fold = el("div", {class:"fold", id:"pflook"}, el("div", {}, lookEditor(look, Object.keys(BADGES).filter(k => mine.has(k)), draw)));
+    const edit = fold && el("button", {class:"btn-s", type:"button", "aria-expanded":"false", "aria-controls":"pflook", onclick: () => { const on = fold.classList.toggle("open"); edit.setAttribute("aria-expanded", on ? "true" : "false"); edit.textContent = on ? "Done" : "Customize"; }}, "Customize");
+    top = [cover, el("div", {class:"pf-top cov"}, el("div", {class:"pf-av"}, av, edit), who)];
+  }
+  const friend = !c.is_me && today && today.friends.find(f => f.user_id === uid), recent = el("div", {class:"recent"}, el("div", {class:"skel", style:"height:56px"}));
+  sheet.replaceChildren(grab, ...top, fold || "",
+    el("div", {class:"pf-tags"}, [look && TIERS[look.tier] ? TIERS[look.tier] + " league" : null, TRACKS[c.track], LEVELS[c.level], "Joined " + new Date(c.joined).toLocaleDateString("en-CA", {month:"short", year:"numeric"})].filter(Boolean).map(t => el("span", {}, t))),
+    fbtn ? el("div", {class:"pf-acts"}, fbtn, friend && !friend.done ? nudgeBtn(friend, true) : null) : "",
+    shown,
     el("div", {class:"pf-stats"}, statEls),
     el("div", {class:"pf-follow"}, el("span", {}, el("b", {}, String(c.followers)), c.followers === 1 ? " follower" : " followers"), el("span", {}, el("b", {}, String(c.following)), " following")),
+    el("div", {class:"sec-h"}, "Recent activity"), recent,
     el("div", {class:"sec-h"}, "Badges · " + mine.size + (c.is_me ? " of " + Object.keys(BADGES).length : "")),
-    badgeKeys.length ? grid : el("div", {class:"empty"}, "No badges yet."),
-    fbtn);
+    badgeKeys.length ? grid : el("div", {class:"empty"}, "No badges yet."));
+  const posts = await recentPosts(uid).catch(() => []);
+  recent.replaceChildren(...(posts.length ? posts.map(recentRow) : [el("div", {class:"empty"}, c.is_me ? "Finish a lesson and it shows up here." : c.is_following ? "Nothing new lately." : "Follow " + firstName(c) + " to see their lessons and badges here.")]));
 }
 
 // ---------- boot ----------
@@ -320,6 +488,7 @@ async function boot(){
 }
 
 async function route(){
+  Object.keys(kept).forEach(k => delete kept[k]);
   if (!app.querySelector(".skel")) app.replaceChildren(el("div", {class:"hero"}, skeleton(5)));
   if (!me) return renderSignIn();
   const { data, error } = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle();
@@ -495,10 +664,10 @@ function load(){
 }
 
 async function loadRank(){
-  const { data } = await sb.rpc("league_week");
-  const i = (data || []).findIndex(r => r.user_id === me.id);
-  const box = document.querySelector("#myrank .hero-n");
-  if (box && i >= 0) box.textContent = "#" + (i + 1);
+  const room = await leagueRoom(), box = document.querySelector("#myrank .hero-n"); let place = 0;
+  if (room) place = (room.rows.find(r => r.user_id === me.id) || {}).place || 0;
+  else { const { data } = await sb.rpc("league_week"); place = (data || []).findIndex(r => r.user_id === me.id) + 1; }
+  if (box && place) box.textContent = "#" + place;
 }
 
 function rowEl(rank, name, sub, right, mine, uid){
@@ -511,25 +680,67 @@ function rowEl(rank, name, sub, right, mine, uid){
 
 // The standings you saw last (this device only), so rows can slide from there to where they are now
 const LEAGUE_KEY = "lev-league-seen";
-async function tabLeague(box){
-  const { data, error } = await sb.rpc("league_week");
-  const d = daysLeftInWeek(), week = new Date(torontoNow().date + "T12:00:00Z"); week.setUTCDate(week.getUTCDate() + d - 7);
-  const key = me.id + week.toISOString().slice(0, 10), rows = data || [];
+// zones: rows to slip in between places, as {after: place, row}
+function standings(rows, week, sub, zones){
+  const key = me.id + week;
   let seen = {}; try { const x = JSON.parse(localStorage.getItem(LEAGUE_KEY)); if (x && x.key === key) seen = x.xp || {}; } catch (e) {}
   try { localStorage.setItem(LEAGUE_KEY, JSON.stringify({key, xp: Object.fromEntries(rows.map(r => [r.user_id, Number(r.xp)]))})); } catch (e) {}
   const before = r => r.user_id in seen ? seen[r.user_id] : Number(r.xp);
   const items = rows.map((r, i) => { const x = el("span", {}, num(before(r)));
-    return {r, i, x, row: rowEl(i + 1, r.display_name, r.school, el("div", {class:"xp"}, x, el("small", {}, " XP")), r.user_id === me.id, r.user_id)}; });
+    return {r, i, x, row: rowEl(r.place || i + 1, r.display_name, sub(r), el("div", {class:"xp"}, x, el("small", {}, " XP")), r.user_id === me.id, r.user_id)}; });
   const start = items.slice().sort((a, b) => before(b.r) - before(a.r) || a.i - b.i), moved = start.some((x, i) => x !== items[i]);
-  const list = el("div", {class:"list" + (moved ? "" : " lv-stagger")}, start.map(x => x.row));
+  const full = items.flatMap((x, i) => [x.row].concat((zones || []).filter(z => z.after === i + 1).map(z => z.row)));
+  const list = el("div", {class:"list" + (moved ? "" : " lv-stagger")}, moved ? start.map(x => x.row) : full);
+  setTimeout(() => { if (!list.isConnected) return;
+    if (moved) LevUI.reorder(list, () => list.append(...full));
+    items.forEach(({r, x}) => { if (before(r) !== Number(r.xp)) roll(x, Number(r.xp), {from: before(r)}); });
+  }, reduceMotion ? 0 : 400);
+  return list;
+}
+const PODIUM = "Top 3 when the week ends earn the Podium badge.", NO_XP = "No XP yet this week. Finish a lesson in Learn to take the lead.";
+// A clock that counts down to the end of the week
+function countdown(ends){
+  const n = el("span", {class:"left"}); let t = null;
+  const tick = () => { if (t && !n.isConnected) return clearInterval(t);
+    const m = Math.floor((new Date(ends) - Date.now()) / 6e4), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24;
+    if (m <= 0) { clearInterval(t); n.textContent = "New week starting"; kept.league_room = null; return; }
+    n.textContent = d ? d + "d " + h + "h left" : h ? h + "h " + m % 60 + "m left" : m + "m left"; };
+  tick(); t = setInterval(tick, 15000); return n;
+}
+// How last week ended, shown once. It counts as seen only when it's really on the page (tabLeague saves that)
+const RESULT_KEY = "lev-league-result";
+function lastWeek(last){
+  if (!last) return null;
+  try { if (localStorage.getItem(RESULT_KEY) === me.id + last.week) return null; } catch (e) { return null; }
+  const up = last.to > last.from, same = last.to === last.from; if (same && !last.place) return null;
+  return el("div", {class:"moved"}, el("div", {class:"eyebrow"}, "Last week"), el("h2", {}, up ? "Promoted to " + TIERS[last.to] : same ? "You stay in " + TIERS[last.to] : "Moved down to " + TIERS[last.to]),
+    el("p", {}, last.place ? "You finished #" + last.place + " in your group." : "You didn't earn XP last week, so you dropped a tier. One good week gets it back."));
+}
+async function tabLeague(box){
+  const room = await leagueRoom();
+  if (!room) return simpleLeague(box);
+  const {tier, rows, up, down, players: n} = room, zone = (after, mark, text) => ({after, row: el("div", {class:"zone"}, el("span", {"aria-hidden":"true"}, mark), text)});
+  const many = (k, v) => k === 1 ? v + " moves" : v + " " + k + " move", zones = [];
+  if (up && (room.shared || tier < 4)) zones.push(zone(up, "▲", up === 1 ? "First place moves up" : many(up, "Top") + " up"));
+  if (down && (room.shared || tier > 1)) zones.push(zone(n - down, "▼", (down === 1 ? "Last place moves" : many(down, "Last")) + " down"));
+  const inIt = rows.some(r => r.user_id === me.id), result = lastWeek(room.last);
+  box.replaceChildren(el("div", {class:"panel"}, result,
+    el("div", {class:"ph"}, el("h2", {}, TIERS[tier] + " league"), countdown(room.ends)),
+    el("ol", {class:"ladder", "aria-label":"League tiers"}, TIERS.slice(1).map((t, i) => el("li", {class: i + 1 === tier ? "on" : i + 1 < tier ? "past" : "", "aria-current": i + 1 === tier ? "true" : null}, t))),
+    rows.length ? standings(rows, room.week, r => (room.shared ? TIERS[r.tier] + (r.school ? " · " : "") : "") + (r.school || ""), zones) : emptyState(NO_XP),
+    rows.length && !inIt ? el("p", {class:"podium-note"}, "Finish a lesson to take your place this week.") : null,
+    rows.length ? el("p", {class:"podium-note"}, room.shared ? "All tiers play in one group until more people join. " + PODIUM : "A week with no XP drops you one tier.") : null));
+  if (result && box.isConnected) try { localStorage.setItem(RESULT_KEY, me.id + room.last.week); } catch (e) {}
+}
+// The league before sql/03: one list for everyone, no tiers
+async function simpleLeague(box){
+  const { data, error } = await sb.rpc("league_week");
+  const d = daysLeftInWeek(), week = new Date(torontoNow().date + "T12:00:00Z"); week.setUTCDate(week.getUTCDate() + d - 7);
+  const rows = data || [];
   box.replaceChildren(el("div", {class:"panel"},
     el("div", {class:"ph"}, el("h2", {}, "This week's league"), el("span", {}, d === 1 ? "Resets tomorrow" : "Resets in " + d + " days")),
     error ? el("div", {class:"empty"}, "Couldn't load the league. Try again soon.") :
-    rows.length ? [list, rows.length > 3 ? el("p", {class:"podium-note"}, "Top 3 when the week ends earn the Podium badge.") : null] : emptyState("No XP yet this week. Finish a lesson in Learn to take the lead.")));
-  setTimeout(() => { if (!list.isConnected) return;
-    if (moved) LevUI.reorder(list, () => list.append(...items.map(x => x.row)));
-    items.forEach(({r, x}) => { if (before(r) !== Number(r.xp)) roll(x, Number(r.xp), {from: before(r)}); });
-  }, reduceMotion ? 0 : 400);
+    rows.length ? [standings(rows, week.toISOString().slice(0, 10), r => r.school), rows.length > 3 ? el("p", {class:"podium-note"}, PODIUM) : null] : emptyState(NO_XP)));
 }
 
 function postText(a){
@@ -539,6 +750,7 @@ function postText(a){
   if (a.kind === "badge") { const b = BADGES[d.b] || {n: d.b}; return [n, " earned the ", el("b", {}, b.n), " badge."]; }
   if (a.kind === "club") return [n, d.new ? " started the club " : " joined the club ", el("b", {}, d.c || "a club"), "."];
   if (a.kind === "lessons") return [n, " finished ", el("b", {}, a.count + " lessons"), ", including ", el("b", {}, (LESSONS[a.data.l] || {}).t || "a lesson"), "."];
+  if (d.l === "daily-check") return [n, " finished the ", el("b", {}, "Daily check"), "."];
   const L = LESSONS[d.l] || {};
   return [n, " finished ", el("b", {}, L.t || "a lesson"), L.u ? " in " + L.u : "", "."];
 }
@@ -557,7 +769,7 @@ function groupFeed(rows){
   const out = [];
   for (const r of rows) {
     const prev = out[out.length - 1];
-    if (prev && r.kind === "lesson" && (prev.kind === "lesson" || prev.kind === "lessons") && prev.user_id === r.user_id
+    if (prev && r.kind === "lesson" && ![r, prev].some(x => (x.data || {}).l === "daily-check") && (prev.kind === "lesson" || prev.kind === "lessons") && prev.user_id === r.user_id
         && new Date(prev.created_at).toDateString() === new Date(r.created_at).toDateString()) {
       prev.kind = "lessons"; prev.count = (prev.count || 1) + 1; prev.ids = (prev.ids || [prev.id]).concat(r.id); continue;
     }
@@ -597,7 +809,11 @@ function postEl(a){
     reactBar(a));
 }
 async function tabFeed(box){
-  const [{ data, error }, { data: cheers }] = await Promise.all([sb.rpc("friends_feed", {p_before: null, p_limit: 40}), sb.rpc("my_cheers", {p_limit: 12})]);
+  const [{ data, error }, { data: cheers }, today] = await Promise.all([sb.rpc("friends_feed", {p_before: null, p_limit: 40}), sb.rpc("my_cheers", {p_limit: 12}), friendsToday()]);
+  const from = today && !today.me_done ? today.nudges : [];
+  const notes = (today ? invites(today) : []).concat(from.length ? el("div", {class:"note"}, el("div", {class:"post-ic", "aria-hidden":"true", html: BELL}),
+    el("div", {}, el("b", {}, firstName(from[0]) + (from.length === 1 ? "" : from.length === 2 ? " and " + firstName(from[1]) : " and " + (from.length - 1) + " others") + " nudged you"), "You haven't done a lesson today."),
+    el("a", {class:"btn-s on", href:"learn.html"}, "Start")) : []);
   const seenKey = "lev-cheers-seen";
   let seen = 0; try { seen = Number(localStorage.getItem(seenKey) || 0); } catch (e) {}
   const fresh = (cheers || []).filter(c => new Date(c.created_at).getTime() > seen);
@@ -615,7 +831,7 @@ async function tabFeed(box){
   const lonely = posts.every(p => p.user_id === me.id);
   box.replaceChildren(el("div", {class:"panel"},
     el("div", {class:"ph"}, el("h2", {}, "Feed"), el("span", {}, "You, friends and clubmates")),
-    strip,
+    strip, notes.length ? el("div", {class:"notes"}, notes) : null,
     error ? el("div", {class:"empty"}, "Couldn't load the feed. Try again soon.") : list,
     lonely ? el("div", {class:"soon"}, el("h3", {}, "Your feed is quiet"),
       el("p", {}, "Follow friends or join a club to see their lessons, streaks and badges here, and cheer them on."),
@@ -705,7 +921,7 @@ async function tabSchools(box){
 }
 
 async function tabFriends(box){
-  const [{ data: fr }, { data: fol }] = await Promise.all([sb.rpc("friends_list"), sb.from("follows").select("followee").eq("follower", me.id)]);
+  let [{ data: fr }, { data: fol }, today] = await Promise.all([sb.rpc("friends_list"), sb.from("follows").select("followee").eq("follower", me.id), friendsToday()]);
   const following = new Set((fol || []).map(x => x.followee));
   const q = el("input", {class:"input", type:"search", placeholder:"Find a friend by username", autocapitalize:"none", "aria-label":"Find a friend by username"});
   const results = el("div", {});
@@ -722,15 +938,16 @@ async function tabFriends(box){
   let t = null;
   q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(doSearch, 250); });
   const friends = el("div", {});
-  async function drawFriends(){ const r = await sb.rpc("friends_list"); if (!r.error) showFriends(r.data || []); }
-  const showFriends = fr => { const rows = fr.map(r => el("div", {class:"row tap", role:"button", tabindex:"0", onclick: () => openProfile(r.user_id)},
-    el("div", {class:"av sm"}, initials(r.display_name)),
-    el("div", {class:"who"}, el("div", {class:"n"}, r.display_name), el("div", {class:"s"}, "@" + r.username)),
-    el("span", {class:"fl", title:"Day streak"}, el("span", {"aria-hidden":"true", html:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>'}), String(r.streak)),
-    el("div", {class:"xp"}, num(r.xp_week), el("small", {}, " XP"))));
-    friends.replaceChildren(rows.length ? el("div", {class:"list"}, rows) : emptyState("Follow friends by username to compare streaks and XP.")); };
+  async function drawFriends(){ kept.friends_today = null; const [r, t] = await Promise.all([sb.rpc("friends_list"), friendsToday()]); today = t; if (!r.error) showFriends(r.data || []); }
+  const showFriends = fr => { const mutual = today ? today.friends : [], rows = fr.map(r => { const f = mutual.find(x => x.user_id === r.user_id), open = () => openProfile(r.user_id);
+    return el("div", {class:"row"}, el("div", {class:"av sm", "aria-hidden":"true", style:"cursor:pointer", onclick: open}, initials(r.display_name)),
+      el("div", {class:"who", role:"button", tabindex:"0", style:"cursor:pointer", onclick: open}, el("div", {class:"n"}, r.display_name), el("div", {class:"s"}, "@" + r.username)),
+      el("div", {class:"xp two"}, num(r.xp_week), el("small", {}, " XP"), el("span", {class:"fl", title:"Day streak"}, el("span", {html: FLAME}), String(r.streak), el("span", {class:"sr"}, " day streak"))),
+      f ? (f.done ? el("div", {class:"bell", style:"border-color:transparent;cursor:default;color:var(--muted)", role:"img", "aria-label":"Done today", title:"Done today", html: TICK}) : nudgeBtn(f)) : mutual.length ? el("div", {class:"bell", style:"visibility:hidden"}) : null); });
+    friends.replaceChildren(...(rows.length ? [el("div", {class:"list"}, rows), today && !mutual.length ? el("p", {class:"podium-note"}, "When a friend follows you back, you can nudge each other and start a friend streak.") : ""] : [emptyState("Follow friends by username to compare streaks and XP.")])); };
   showFriends(fr || []);
-  box.replaceChildren(el("div", {class:"panel"},
+  const ask2 = today ? invites(today) : [];
+  box.replaceChildren(el("div", {class:"panel"}, ask2.length ? el("div", {class:"notes"}, ask2) : null, today ? duoCard(today) : null,
     el("div", {class:"ph"}, el("h2", {}, "Friends"), el("span", {}, "This week's XP")),
     el("div", {class:"search"}, q), results, friends));
 }

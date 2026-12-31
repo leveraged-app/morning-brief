@@ -73,8 +73,8 @@ Do these before inviting anyone beyond friends.
 ## Phase 4: More content and engagement (Claude Code, weeks 2–3)
 - [ ] **#3 New question types** (match pairs, put in order, type the number)
 - [ ] **#13 Drag-and-drop "put in order" questions** (skip if #3 already covered it well)
-- [ ] **#4 Network that feels alive** (league tiers, friend streaks, nudges, better profiles)
-- [ ] **#5 Better Today page** (sparkline tickers, expanding stories, 3-question daily check)
+- [x] **#4 Network that feels alive** (league tiers, friend streaks, nudges, better profiles)
+- [x] **#5 Better Today page** (sparkline tickers, expanding stories, 3-question daily check)
 - [ ] Skim new lessons yourself for anything that reads wrong to a finance student
 
 ## Phase 5: Soft launch (Claude Code + you, weeks 3–4)

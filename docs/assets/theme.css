@@ -20,6 +20,8 @@
   --bad:#EF4444; --on-bad:#0B0E14; --bad-bg:#1F1219;
   --glass:rgba(11,14,20,.88); --scrim:rgba(4,6,10,.72);
   --beam-core:rgba(255,236,180,.1); --beam:rgba(212,175,55,.16); --beam-wide:rgba(212,175,55,.08);
+  /* profile covers: quiet, and never the gold, green or red that mean something */
+  --cover-slate:#2A3547; --cover-navy:#1F3560; --cover-steel:#23505F; --cover-plum:#493458; --cover-bronze:#57432F; --cover-graphite:#3A3F47;
 }
 :root[data-theme="light"]{
   color-scheme:light;
@@ -31,6 +33,7 @@
   --bad:#B91C1C; --on-bad:#FFFFFF; --bad-bg:#FDEEEE;
   --glass:rgba(255,255,255,.9); --scrim:rgba(10,37,64,.45);
   --beam-core:rgba(212,175,55,.1); --beam:rgba(212,175,55,.18); --beam-wide:rgba(212,175,55,.1);
+  --cover-slate:#C9D4E1; --cover-navy:#AEC0E0; --cover-steel:#AFD0D9; --cover-plum:#D0C0DD; --cover-bronze:#DDCBB6; --cover-graphite:#CBCFD5;
 }
 
 /* ---- base ---- */
@@ -95,6 +98,11 @@ footer a{color:var(--muted)}
 .tabrow button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:color .2s,transform .1s}
 .tabrow button:active{transform:scale(.96);color:var(--ink)}
 .tabrow button[aria-selected="true"],.tabrow button[aria-pressed="true"]{color:var(--accent)}
+
+/* ---- a part that opens in place: .fold wraps one child, and .open shows it ---- */
+.fold{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s .28s}
+.fold.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+.fold>*{overflow:hidden;min-height:0}
 
 /* ---- message at the bottom, sometimes with Undo ---- */
 .toast{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom) + var(--kb,0px));z-index:75;display:flex;align-items:center;gap:16px;width:fit-content;max-width:calc(100vw - 32px);min-height:48px;margin:0 auto;padding:0 16px;border:1px solid var(--line2);border-radius:16px;background:var(--card2);font-size:14px;font-weight:600;animation:lv-in .24s cubic-bezier(.2,.8,.2,1)}

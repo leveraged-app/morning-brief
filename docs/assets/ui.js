@@ -20,15 +20,30 @@
     return day(isoDay(t));
   }
 
-  // ---------- numbers that count up. o: {from, pre, suf}. Only ever writes a finished, formatted number ----------
+  // ---------- XP, daily goal and streak saved on this device (S = "leveraged-learn-v1"). Learn and Today share these rules ----------
+  function gap(a,b){ return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5); }
+  function liveStreak(S){ if(!S.last||!S.streak) return 0; return gap(S.last,isoDay(new Date()))<=1+(S.freezes||0)?S.streak:0; }
+  function addXP(S,n){ var t=isoDay(new Date()); S.xp=(S.xp||0)+n; if(!S.daily||S.daily.date!==t) S.daily={date:t,xp:0}; S.daily.xp+=n; }
+  // Same rules as the database: a freeze covers each missed day; every 7-day milestone earns one (max 2)
+  function bumpStreak(S){
+    var t=isoDay(new Date()); if(S.last===t) return {newDay:false};
+    var old=liveStreak(S)?S.streak:0, g=S.last?gap(S.last,t):null, used=0, earned=false;
+    if(g!==null&&g>=1&&g-1<=(S.freezes||0)&&S.streak>0){ used=g-1; S.freezes=(S.freezes||0)-used; S.streak=S.streak+1; } else S.streak=1;
+    if(S.streak%7===0&&(S.freezes||0)<2){ S.freezes=(S.freezes||0)+1; earned=true; }
+    S.best=Math.max(S.best||0,S.streak); S.last=t; return {newDay:true,used:used,earned:earned,old:old};
+  }
+  // XP never goes down. The account's streak and freezes win unless this device has a newer day the account hasn't seen yet
+  function applyProfile(S,p){ S.xp=Math.max(S.xp||0,p.xp_total||0); if(p.last_active&&(!S.last||p.last_active>=S.last)){ S.streak=p.streak; S.last=p.last_active; if(p.freezes!=null) S.freezes=p.freezes; } if(p.best_streak!=null) S.best=Math.max(S.best||0,p.best_streak); }
+
+  // ---------- numbers that count up. o: {from, pre, suf, dp: decimals}. Only ever writes a finished, formatted number ----------
   function roll(node,to,o){
-    o=o||{}; to=Number(to)||0; var from=Number(o.from)||0, id=node._roll=(node._roll||0)+1, t0=null, MS=560;
-    function put(v){ node.textContent=(o.pre||"")+num(v)+(o.suf||""); }
+    o=o||{}; to=Number(to)||0; var from=Number(o.from)||0, id=node._roll=(node._roll||0)+1, t0=null, MS=560, dp=o.dp||0, unit=Math.pow(10,dp);
+    function put(v){ node.textContent=(o.pre||"")+(dp?v.toLocaleString("en-CA",{minimumFractionDigits:dp,maximumFractionDigits:dp}):num(v))+(o.suf||""); }
     if(still||from===to){ put(to); return; }
     put(from);
     requestAnimationFrame(function step(t){
       if(node._roll!==id) return; if(t0===null) t0=t;
-      var k=Math.min(1,(t-t0)/MS); put(Math.round(from+(to-from)*(1-Math.pow(1-k,3)))); if(k<1) requestAnimationFrame(step);
+      var k=Math.min(1,(t-t0)/MS); put(k===1?to:Math.round((from+(to-from)*(1-Math.pow(1-k,3)))*unit)/unit); if(k<1) requestAnimationFrame(step);
     });
   }
 
@@ -111,5 +126,5 @@
   var vv=window.visualViewport;
   if(vv){ var fit=function(){ var k=vv.scale>1.05?0:Math.round(innerHeight-vv.height-vv.offsetTop); document.documentElement.style.setProperty("--kb",(k>80?k:0)+"px"); }; vv.addEventListener("resize",fit); vv.addEventListener("scroll",fit); }
 
-  window.LevUI={still:still,num:num,day:day,ago:ago,isoDay:isoDay,roll:roll,pill:pill,morph:morph,swap:swap,reorder:reorder,toast:toast,swipe:swipe};
+  window.LevUI={liveStreak:liveStreak,addXP:addXP,bumpStreak:bumpStreak,applyProfile:applyProfile,still:still,num:num,day:day,ago:ago,isoDay:isoDay,roll:roll,pill:pill,morph:morph,swap:swap,reorder:reorder,toast:toast,swipe:swipe};
 })();
