@@ -858,7 +858,7 @@ def send_email(subject, text, html_body=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
-ASSETS_VERSION = "20261231f"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20261231g"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -1079,7 +1079,7 @@ SITE_JS = r"""
       var title, sub, ok=false;
       if(xp>=goal){ ok=true; title='Daily goal done'; sub=(streak?streak+'-day streak safe. ':'')+'Nice work.'; }
       else if(streak && st.last!==t){ title='Keep your '+streak+'-day streak'; sub='One lesson today keeps it alive.'; }
-      else if(streak){ title=streak+'-day streak'; sub=(goal-xp)+' XP to today\u2019s goal.'; ok=true; }
+      else if(streak){ title=streak+'-day streak'; sub=(goal-xp)+' XP to today\u2019s goal.'; }
       else { title='Start a streak today'; sub='A 3-minute lesson on today\u2019s markets.'; }
       n.hidden=false; n.classList.toggle('ok',ok);
       n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>')+'</span><span><div class="nt"></div><div class="ns"></div></span><span class="ng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
@@ -1787,7 +1787,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2026-12-31g"
+BRIEF_VERSION = "2026-12-31h"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."

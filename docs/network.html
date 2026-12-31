@@ -9,9 +9,9 @@
 <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20261231f"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20261231f">
-<script src="assets/ui.js?v=20261231f"></script>
+<script src="assets/theme.js?v=20261231g"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20261231g">
+<script src="assets/ui.js?v=20261231g"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 .hero{margin:40px 0 0}
@@ -707,10 +707,11 @@ function countdown(ends){
     n.textContent = d ? d + "d " + h + "h left" : h ? h + "h " + m % 60 + "m left" : m + "m left"; };
   tick(); t = setInterval(tick, 15000); return n;
 }
-// How last week ended, shown once
+// How last week ended, shown once. It counts as seen only when it's really on the page (tabLeague saves that)
+const RESULT_KEY = "lev-league-result";
 function lastWeek(last){
-  if (!last) return null; const key = "lev-league-result", id = me.id + last.week;
-  try { if (localStorage.getItem(key) === id) return null; localStorage.setItem(key, id); } catch (e) { return null; }
+  if (!last) return null;
+  try { if (localStorage.getItem(RESULT_KEY) === me.id + last.week) return null; } catch (e) { return null; }
   const up = last.to > last.from, same = last.to === last.from; if (same && !last.place) return null;
   return el("div", {class:"moved"}, el("div", {class:"eyebrow"}, "Last week"), el("h2", {}, up ? "Promoted to " + TIERS[last.to] : same ? "You stay in " + TIERS[last.to] : "Moved down to " + TIERS[last.to]),
     el("p", {}, last.place ? "You finished #" + last.place + " in your group." : "You didn't earn XP last week, so you dropped a tier. One good week gets it back."));
@@ -722,13 +723,14 @@ async function tabLeague(box){
   const many = (k, v) => k === 1 ? v + " moves" : v + " " + k + " move", zones = [];
   if (up && (room.shared || tier < 4)) zones.push(zone(up, "▲", up === 1 ? "First place moves up" : many(up, "Top") + " up"));
   if (down && (room.shared || tier > 1)) zones.push(zone(n - down, "▼", (down === 1 ? "Last place moves" : many(down, "Last")) + " down"));
-  const inIt = rows.some(r => r.user_id === me.id);
-  box.replaceChildren(el("div", {class:"panel"}, lastWeek(room.last),
+  const inIt = rows.some(r => r.user_id === me.id), result = lastWeek(room.last);
+  box.replaceChildren(el("div", {class:"panel"}, result,
     el("div", {class:"ph"}, el("h2", {}, TIERS[tier] + " league"), countdown(room.ends)),
     el("ol", {class:"ladder", "aria-label":"League tiers"}, TIERS.slice(1).map((t, i) => el("li", {class: i + 1 === tier ? "on" : i + 1 < tier ? "past" : "", "aria-current": i + 1 === tier ? "true" : null}, t))),
     rows.length ? standings(rows, room.week, r => (room.shared ? TIERS[r.tier] + (r.school ? " · " : "") : "") + (r.school || ""), zones) : emptyState(NO_XP),
     rows.length && !inIt ? el("p", {class:"podium-note"}, "Finish a lesson to take your place this week.") : null,
     rows.length ? el("p", {class:"podium-note"}, room.shared ? "All tiers play in one group until more people join. " + PODIUM : "A week with no XP drops you one tier.") : null));
+  if (result && box.isConnected) try { localStorage.setItem(RESULT_KEY, me.id + room.last.week); } catch (e) {}
 }
 // The league before sql/03: one list for everyone, no tiers
 async function simpleLeague(box){

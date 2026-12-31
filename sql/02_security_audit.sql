@@ -39,8 +39,10 @@ with tables as (
   union all
   select 'FIX', 'Privileged function without a fixed search path', sig, '' from functions where definer and not fixed_path
   union all
-  select 'REVIEW', 'Privileged function never checks who is calling', sig, '' from functions
-  where definer and not is_trigger and src !~* 'auth\.uid|lev_me\(\)' and has_function_privilege('authenticated', oid, 'execute')
+  -- Calling lev_me() proves someone is signed in, not that the function limits what they can reach, so those stay listed
+  select 'REVIEW', 'Privileged function never uses auth.uid() itself', sig,
+         case when src ~* 'lev_me\(\)' then 'Calls lev_me(): check its result limits what is read or written' else '' end from functions
+  where definer and not is_trigger and src !~* 'auth\.uid' and has_function_privilege('authenticated', oid, 'execute')
   union all
   select 'REVIEW', 'Column may hold contact details', table_name || '.' || column_name, 'Check who can read it'
   from information_schema.columns where table_schema = 'public' and column_name ~* 'mail|phone'

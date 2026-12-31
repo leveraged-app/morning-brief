@@ -32,8 +32,8 @@
     if(S.streak%7===0&&(S.freezes||0)<2){ S.freezes=(S.freezes||0)+1; earned=true; }
     S.best=Math.max(S.best||0,S.streak); S.last=t; return {newDay:true,used:used,earned:earned,old:old};
   }
-  // The account's numbers win, except XP, which never goes down
-  function applyProfile(S,p){ S.xp=Math.max(S.xp||0,p.xp_total||0); if(p.last_active){ S.streak=p.streak; S.last=p.last_active; } if(p.freezes!=null) S.freezes=p.freezes; if(p.best_streak!=null) S.best=Math.max(S.best||0,p.best_streak); }
+  // XP never goes down. The account's streak and freezes win unless this device has a newer day the account hasn't seen yet
+  function applyProfile(S,p){ S.xp=Math.max(S.xp||0,p.xp_total||0); if(p.last_active&&(!S.last||p.last_active>=S.last)){ S.streak=p.streak; S.last=p.last_active; if(p.freezes!=null) S.freezes=p.freezes; } if(p.best_streak!=null) S.best=Math.max(S.best||0,p.best_streak); }
 
   // ---------- numbers that count up. o: {from, pre, suf, dp: decimals}. Only ever writes a finished, formatted number ----------
   function roll(node,to,o){
