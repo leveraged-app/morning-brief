@@ -5,14 +5,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Leveraged: Wednesday, December 23, 2026</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<script src="../assets/theme.js"></script>
-<link rel="stylesheet" href="../assets/theme.css">
-<script src="../assets/ui.js"></script>
+<script src="../assets/theme.js?v=20261231g"></script>
+<link rel="stylesheet" href="../assets/theme.css?v=20261231g">
+<script src="../assets/ui.js?v=20261231g"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in docs/assets/theme.css */
 html{scroll-behavior:smooth}
@@ -30,11 +29,11 @@ html{scroll-behavior:smooth}
 .sech h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0}
 .sech span{font-size:14px;color:var(--muted)}
 /* one card style */
-.sum,.tile,.story-full,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.rows{background:var(--card);border:1px solid var(--line);border-radius:16px}
-.story-full,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card{padding:24px}
+.sum,.tile,.watch,.story,.chk,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.rows{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.chk,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card{padding:24px}
 .deals,.world,.gloss,.rdesk,.rd-cases{display:flex;flex-direction:column;gap:8px}
 /* small capital labels */
-.sum-l,.story-full .tag,.longread .tag,.deal .dtype,.rd-h,.wrow .wr,.lbl,.tile .close{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sum-l,.story .tag,.longread .tag,.deal .dtype,.rd-h,.wrow .wr,.lbl,.tile .close{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 /* section tiles */
 .sums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sum{display:flex;flex-direction:column;gap:8px;text-align:left;padding:16px;min-height:168px;cursor:pointer;transition:transform .1s,border-color .15s;animation:lv-in .4s cubic-bezier(.2,.8,.2,1) backwards}
@@ -47,17 +46,27 @@ html{scroll-behavior:smooth}
 .sum.wide .sum-t:not(.sm){font-size:20px;letter-spacing:-.02em}
 .sum-t.sm{font-size:14px;font-weight:400;letter-spacing:0;color:var(--soft)}
 .sum-m{margin-top:auto;font-size:12px;color:var(--muted)}
-.sum .tag,.dtype,.count,.when{font-size:12px;color:var(--muted)}
-.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0}
-.mini{display:flex;flex-direction:column}
-.mini b{font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mini .chg{font-size:20px;letter-spacing:-.02em}
+.sum .tag,.dtype,.when{font-size:12px;color:var(--muted)}
 .chg{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chg.up{color:var(--ok)}.chg.down{color:var(--bad)}.chg.na{color:var(--muted)}
 .rd-tile{display:flex;align-items:center;gap:8px}
 .tick{flex:none;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);color:var(--soft)}
 .srcbtn{background:none;border:0;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;min-height:48px;padding:0;text-decoration:underline;text-underline-offset:3px}
-/* markets */
+/* markets: a short list on the page, every number in the sheet. The line is the last few briefs, the dot is today */
+.watch{display:block;width:100%;padding:8px 16px;text-align:left;cursor:pointer;transition:transform .1s,border-color .15s}
+.watch:active{transform:scale(.98);border-color:var(--line2)}
+.wl{display:flex;align-items:center;gap:16px;min-height:56px}
+.wl-n{flex:1;min-width:0;display:flex;flex-direction:column}
+.wl-n b,.wl-n span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-n b{font-weight:600;letter-spacing:-.01em}
+.wl-n span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wl .chg{min-width:80px;font-size:16px;text-align:right}
+.spark{flex:none;display:block;width:80px;height:24px;overflow:visible;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.spark path{stroke-dasharray:1;animation:draw .5s cubic-bezier(.2,.8,.2,1) backwards}
+.spark circle{stroke:none;fill:var(--muted);animation:lv-pop .2s .4s backwards;transform-box:fill-box;transform-origin:center}
+.spark.up circle{fill:var(--ok)}.spark.down circle{fill:var(--bad)}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.tile .spark{margin-top:16px}
 .tabs{margin-bottom:16px}
 .panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .panel.show{animation:lv-side .28s cubic-bezier(.2,.8,.2,1)}
@@ -67,11 +76,24 @@ html{scroll-behavior:smooth}
 .tile .close{flex:none}
 .tile .v{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:8px 0 0;font-variant-numeric:tabular-nums}
 /* stories, deals and events */
-.story-full{margin:0 0 8px}
-.story-full .top,.deal .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 8px}
-.story-full h3,.parties{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:0 0 8px}
+.story+.story{margin-top:8px}
+.story h3{margin:0;font-size:inherit}
+.st-h{display:flex;align-items:center;gap:16px;width:100%;padding:16px 24px;border:0;background:none;text-align:left;cursor:pointer;transition:opacity .1s}
+.st-h:active{opacity:.7}
+.st-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.st-t{font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.st-h .go{flex:none;transform:rotate(90deg);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.st-h[aria-expanded="true"] .go{transform:rotate(-90deg)}
+.st-b{padding:0 24px}
+.st-b .lbl:first-child{margin-top:8px}
+.st-b>:last-child{margin-bottom:24px}
+.say{margin-top:24px;padding:16px;border-radius:12px;background:var(--card2)}
+.say .lbl{margin:0 0 8px;color:var(--soft)}
+.say p{color:var(--ink)}
+.deal .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 8px}
+.parties{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:0 0 8px}
 .lbl{margin:24px 0 8px}
-.story-full p,.deal p,.rd-box p,.wrow p,.gterm p{margin:0;color:var(--soft)}
+.story p,.deal p,.rd-box p,.wrow p,.gterm p{margin:0;color:var(--soft)}
 .dval{font-family:var(--serif);font-size:24px;line-height:1.15;color:var(--accent)}
 .arrow{color:var(--muted);font-weight:400;margin:0 8px}
 .readfull{margin-top:24px;display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line2);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
@@ -100,6 +122,26 @@ html{scroll-behavior:smooth}
 .line blockquote{margin:0 0 24px;font-size:20px;line-height:1.4;letter-spacing:-.02em}
 .line .acts{display:flex;gap:8px}
 .line .btn{flex:1;min-height:48px;padding:0 16px;font-size:14px}
+/* daily check: three questions on today's brief */
+.chk p{margin:0;color:var(--soft)}
+.chk .btn{margin-top:24px}
+.chk-n{font-size:12px;color:var(--muted)}
+.chk-bar{display:flex;gap:4px;margin:0 0 16px}
+.chk-bar i{flex:1;height:4px;border-radius:999px;background:var(--line2)}.chk-bar i.on{background:var(--ink)}
+.chk .chk-q{margin:8px 0 24px;font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.02em;text-wrap:pretty;outline:none}
+.opt{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:12px 16px;border:1px solid var(--line2);border-radius:12px;background:none;font-size:14px;text-align:left;cursor:pointer;transition:transform .1s,border-color .15s,opacity .2s}
+.opt+.opt{margin-top:8px}
+.opt:not(:disabled):active{transform:scale(.98);background:var(--card2)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt span{flex:1;min-width:0;overflow-wrap:anywhere}
+.opt svg{flex:none;width:20px;height:20px}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}.opt.right svg{color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}.opt.wrong svg{color:var(--bad)}
+.opt.dim{opacity:.6}
+.chk-e{margin-top:24px}
+.chk-e b{display:block;margin:0 0 4px;font-weight:600}.chk-e b.r{color:var(--ok)}.chk-e b.w{color:var(--bad)}
+.chk-step{animation:lv-side .28s cubic-bezier(.2,.8,.2,1)}
+.chk h3{margin:16px 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
 /* full-screen section sheets: each one grows out of the tile that opened it (LevUI.morph) */
 .sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
 .sheet-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 8px}
@@ -137,13 +179,16 @@ body.locked{overflow:hidden}
 <body><div class="wrap">
 <div class="appbar"><div class="brand"><span class="mark" aria-hidden="true"></span>Leveraged</div>
 <div class="barr"><span class="pill" data-day="2026-12-23">Wed, Dec 23</span><a class="gear" href="../settings.html" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></div>
-<section class="hero"><div class="eyebrow">Morning brief</div><h1 class="hl">Wednesday's markets</h1></section><section class="sec" aria-label="Markets"><div class="sech"><h2>Markets</h2><span>Morning vs. last close</span></div><div class="tabs tabrow" role="tablist" aria-label="Market groups"><button class="tab" type="button" role="tab" id="tmk0" aria-controls="mk0" aria-selected="true">Stocks</button><button class="tab" type="button" role="tab" id="tmk1" aria-controls="mk1" aria-selected="false">Rates</button><button class="tab" type="button" role="tab" id="tmk2" aria-controls="mk2" aria-selected="false">Commodities</button><button class="tab" type="button" role="tab" id="tmk3" aria-controls="mk3" aria-selected="false">FX & crypto</button></div><div class="panel show" id="mk0" role="tabpanel" aria-labelledby="tmk0"><div class="tile"><div class="n"><span>S&amp;P 500</span></div><div class="v">7,364.86</div><div class="n"><span class="chg up">▲ 0.64%</span></div></div><div class="tile"><div class="n"><span>Nasdaq</span></div><div class="v">24,980.92</div><div class="n"><span class="chg up">▲ 0.95%</span></div></div><div class="tile"><div class="n"><span>VIX</span></div><div class="v">15.84</div><div class="n"><span class="chg down">▼ 8.70%</span></div></div></div><div class="panel" id="mk1" role="tabpanel" aria-labelledby="tmk1" hidden><div class="tile"><div class="n"><span>US 10Y yield</span></div><div class="v">5.02%</div><div class="n"><span class="chg up">▲ 4 bps</span><span class="close">Close</span></div></div><div class="tile"><div class="n"><span>Canada 10Y yield</span></div><div class="v">3.73%</div><div class="n"><span class="chg down">▼ 1 bps</span><span class="close">Close</span></div></div></div><div class="panel" id="mk2" role="tabpanel" aria-labelledby="tmk2" hidden><div class="tile"><div class="n"><span>WTI oil ($/bbl)</span></div><div class="v">86.64</div><div class="n"><span class="chg up">▲ 2.57%</span><span class="close">Close</span></div></div><div class="tile"><div class="n"><span>Gold ($/oz)</span></div><div class="v">3,629.40</div><div class="n"><span class="chg up">▲ 0.61%</span></div></div><div class="tile"><div class="n"><span>Natural gas ($/MMBtu)</span></div><div class="v">2.70</div><div class="n"><span class="chg down">▼ 9.70%</span><span class="close">Close</span></div></div></div><div class="panel" id="mk3" role="tabpanel" aria-labelledby="tmk3" hidden><div class="tile"><div class="n"><span>USD/CAD</span></div><div class="v">1.4364</div><div class="n"><span class="chg up">▲ 0.11%</span></div></div><div class="tile"><div class="n"><span>US dollar index</span></div><div class="v">125.88</div><div class="n"><span class="chg up">▲ 0.08%</span><span class="close">Close</span></div></div><div class="tile"><div class="n"><span>Bitcoin</span></div><div class="v">47,172.40</div><div class="n"><span class="chg down">▼ 1.67%</span></div></div></div></section><p class="note">Only the market numbers are available for this day.</p>
+<section class="hero"><div class="eyebrow">Morning brief</div><h1 class="hl">Wednesday's markets</h1></section><section class="sec" aria-label="Markets"><div class="sech"><h2>Markets</h2><span>Morning vs. last close</span></div><div class="tabs tabrow" role="tablist" aria-label="Market groups"><button class="tab" type="button" role="tab" id="tmk0" aria-controls="mk0" aria-selected="true">Stocks</button><button class="tab" type="button" role="tab" id="tmk1" aria-controls="mk1" aria-selected="false">Rates</button><button class="tab" type="button" role="tab" id="tmk2" aria-controls="mk2" aria-selected="false">Commodities</button><button class="tab" type="button" role="tab" id="tmk3" aria-controls="mk3" aria-selected="false">FX & crypto</button></div><div class="panel show" id="mk0" role="tabpanel" aria-labelledby="tmk0"><div class="tile"><div class="n"><span>S&amp;P 500</span></div><div class="v">7,364.86</div><div class="n"><span class="chg up" data-pre="▲ " data-n="0.64" data-suf="%" data-dp="2">▲ 0.64%</span></div><svg class="spark up" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 21.0L8.9 13.3L15.8 8.4L22.7 7.0L29.6 3.2L36.5 3.1L43.5 3.0L50.4 6.8L57.3 11.2L64.2 8.1L71.1 7.5L78.0 5.0"/><circle cx="78.0" cy="5.0" r="2.5"/></svg></div><div class="tile"><div class="n"><span>Nasdaq</span></div><div class="v">24,980.92</div><div class="n"><span class="chg up" data-pre="▲ " data-n="0.95" data-suf="%" data-dp="2">▲ 0.95%</span></div><svg class="spark up" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 21.0L8.9 14.6L15.8 10.8L22.7 8.5L29.6 4.9L36.5 5.6L43.5 4.3L50.4 8.9L57.3 12.5L64.2 4.5L71.1 5.3L78.0 3.0"/><circle cx="78.0" cy="3.0" r="2.5"/></svg></div><div class="tile"><div class="n"><span>VIX</span></div><div class="v">15.84</div><div class="n"><span class="chg down" data-pre="▼ " data-n="8.70" data-suf="%" data-dp="2">▼ 8.70%</span></div><svg class="spark down" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 3.0L8.9 9.8L15.8 12.3L22.7 13.6L29.6 17.0L36.5 18.1L43.5 18.2L50.4 16.5L57.3 13.1L64.2 19.2L71.1 19.4L78.0 21.0"/><circle cx="78.0" cy="21.0" r="2.5"/></svg></div></div><div class="panel" id="mk1" role="tabpanel" aria-labelledby="tmk1" hidden><div class="tile"><div class="n"><span>US 10Y yield</span></div><div class="v">5.02%</div><div class="n"><span class="chg up" data-pre="▲ " data-n="4" data-suf=" bps" data-dp="0">▲ 4 bps</span><span class="close">Close</span></div><svg class="spark up" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 15.5L8.9 16.3L15.8 16.3L22.7 21.0L29.6 14.0L36.5 14.7L43.5 4.6L50.4 3.8L57.3 3.0L64.2 17.1L71.1 10.8L78.0 7.7"/><circle cx="78.0" cy="7.7" r="2.5"/></svg></div><div class="tile"><div class="n"><span>Canada 10Y yield</span></div><div class="v">3.73%</div><div class="n"><span class="chg down" data-pre="▼ " data-n="1" data-suf=" bps" data-dp="0">▼ 1 bps</span><span class="close">Close</span></div><svg class="spark down" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 14.8L8.9 16.2L15.8 16.8L22.7 13.4L29.6 12.7L36.5 6.5L43.5 3.0L50.4 3.0L57.3 7.8L64.2 21.0L71.1 9.9L78.0 10.6"/><circle cx="78.0" cy="10.6" r="2.5"/></svg></div></div><div class="panel" id="mk2" role="tabpanel" aria-labelledby="tmk2" hidden><div class="tile"><div class="n"><span>WTI oil ($/bbl)</span></div><div class="v">86.64</div><div class="n"><span class="chg up" data-pre="▲ " data-n="2.57" data-suf="%" data-dp="2">▲ 2.57%</span><span class="close">Close</span></div><svg class="spark up" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 3.0L8.9 14.1L15.8 14.1L22.7 14.1L29.6 14.1L36.5 14.1L43.5 7.3L50.4 7.3L57.3 7.3L64.2 21.0L71.1 21.0L78.0 7.4"/><circle cx="78.0" cy="7.4" r="2.5"/></svg></div><div class="tile"><div class="n"><span>Gold ($/oz)</span></div><div class="v">3,629.40</div><div class="n"><span class="chg up" data-pre="▲ " data-n="0.61" data-suf="%" data-dp="2">▲ 0.61%</span></div><svg class="spark up" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 21.0L8.9 13.0L15.8 9.8L22.7 9.9L29.6 11.2L36.5 9.3L43.5 3.9L50.4 3.7L57.3 3.0L64.2 9.2L71.1 12.3L78.0 11.4"/><circle cx="78.0" cy="11.4" r="2.5"/></svg></div><div class="tile"><div class="n"><span>Natural gas ($/MMBtu)</span></div><div class="v">2.70</div><div class="n"><span class="chg down" data-pre="▼ " data-n="9.70" data-suf="%" data-dp="2">▼ 9.70%</span><span class="close">Close</span></div><svg class="spark down" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 9.0L8.9 3.0L15.8 3.0L22.7 3.0L29.6 3.0L36.5 3.0L43.5 7.8L50.4 7.8L57.3 7.8L64.2 3.3L71.1 3.3L78.0 21.0"/><circle cx="78.0" cy="21.0" r="2.5"/></svg></div></div><div class="panel" id="mk3" role="tabpanel" aria-labelledby="tmk3" hidden><div class="tile"><div class="n"><span>USD/CAD</span></div><div class="v">1.4364</div><div class="n"><span class="chg up" data-pre="▲ " data-n="0.11" data-suf="%" data-dp="2">▲ 0.11%</span></div><svg class="spark up" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 20.0L8.9 17.9L15.8 18.6L22.7 14.0L29.6 17.4L36.5 18.8L43.5 16.9L50.4 21.0L57.3 17.1L64.2 3.0L71.1 8.7L78.0 7.5"/><circle cx="78.0" cy="7.5" r="2.5"/></svg></div><div class="tile"><div class="n"><span>US dollar index</span></div><div class="v">125.88</div><div class="n"><span class="chg up" data-pre="▲ " data-n="0.08" data-suf="%" data-dp="2">▲ 0.08%</span><span class="close">Close</span></div><svg class="spark up" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 21.0L8.9 21.0L15.8 21.0L22.7 21.0L29.6 17.9L36.5 17.9L43.5 17.9L50.4 17.9L57.3 17.9L64.2 8.7L71.1 3.0L78.0 3.0"/><circle cx="78.0" cy="3.0" r="2.5"/></svg></div><div class="tile"><div class="n"><span>Bitcoin</span></div><div class="v">47,172.40</div><div class="n"><span class="chg down" data-pre="▼ " data-n="1.67" data-suf="%" data-dp="2">▼ 1.67%</span></div><svg class="spark down" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 5.9L8.9 3.4L15.8 3.8L22.7 5.4L29.6 3.0L36.5 4.2L43.5 10.9L50.4 15.0L57.3 18.9L64.2 21.0L71.1 19.8L78.0 19.2"/><circle cx="78.0" cy="19.2" r="2.5"/></svg></div></div></section><p class="note">Only the market numbers are available for this day.</p><section class="sec dcheck" data-brief="2026-12-23"  data-practice aria-label="Daily check" hidden><div class="sech"><h2>Daily check</h2><span></span></div><div class="chk"></div><script type="application/json">[{"q": "How had the S&P 500 moved in today's brief?", "options": ["Down 0.64%", "Down 2.14%", "Up 0.64%", "Up 2.14%"], "answer": 2, "exp": "It was at 7,364.86, compared with 7,318.07 at the previous close."}, {"q": "The US 10-year yield went from 4.98% to 5.02%. How many basis points is that?", "options": ["400 bps", "4 bps", "40 bps", "0.4 bps"], "answer": 1, "exp": "One basis point is 0.01 of a percentage point, so a move of 0.04 points is 4 bps."}, {"q": "Which of these had the biggest move in today's brief, up or down?", "options": ["Nasdaq", "WTI oil", "Bitcoin", "S&P 500"], "answer": 1, "exp": "WTI oil was up 2.57%. Next was Bitcoin, down 1.67%."}]</script></section>
 <footer>Written with AI, so it can contain errors. For education only, not investment advice.<br>Market data: Financial Modeling Prep, FRED (Federal Reserve Bank of St. Louis) and the Bank of Canada. Some numbers come from ETFs that track an index and may be delayed.<br><a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="mailto:leveragedbrief@gmail.com">Contact</a></footer>
 </div>
 <nav class="tabbar" aria-label="Main"><div class="in"><a href="../index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Today</a><a href="../learn.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg>Learn</a><a href="../network.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg>Network</a><a href="../archive.html" class="on" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg>Archive</a></div></nav>
 <script>
 (function(){
   var UI=window.LevUI;
+  // stories open in place
+  document.querySelectorAll('.st-h').forEach(function(b){ b.addEventListener('click', function(){ var on=b.getAttribute('aria-expanded')!=='true';
+    b.setAttribute('aria-expanded', on?'true':'false'); document.getElementById(b.getAttribute('aria-controls')).classList.toggle('open', on); }); });
   // market tabs: the pill slides, and the numbers come in from that side
   document.querySelectorAll('.tabs').forEach(function(row){ var tabs=[].slice.call(row.querySelectorAll('.tab')), put=UI.pill(row,'[aria-selected="true"]');
     tabs.forEach(function(t,i){ t.addEventListener('click', function(){
@@ -169,7 +214,7 @@ body.locked{overflow:hidden}
   // dates in words: Today, Yesterday
   document.querySelectorAll('[data-day]').forEach(function(x){ x.textContent=UI.day(x.getAttribute('data-day')); });
   // Learn nudge: streak and daily goal, from this device's Learn progress
-  (function(){ var n=document.getElementById('nudge'); if(!n) return;
+  function drawNudge(){ var n=document.getElementById('nudge'); if(!n) return;
     try{ var st=JSON.parse(localStorage.getItem('leveraged-learn-v1')||'{}'); if(!st.track) return;
       var d=new Date(), t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       var gap=st.last?Math.round((new Date(t+'T12:00:00')-new Date(st.last+'T12:00:00'))/864e5):99;
@@ -177,12 +222,13 @@ body.locked{overflow:hidden}
       var title, sub, ok=false;
       if(xp>=goal){ ok=true; title='Daily goal done'; sub=(streak?streak+'-day streak safe. ':'')+'Nice work.'; }
       else if(streak && st.last!==t){ title='Keep your '+streak+'-day streak'; sub='One lesson today keeps it alive.'; }
-      else if(streak){ title=streak+'-day streak'; sub=(goal-xp)+' XP to today\u2019s goal.'; ok=true; }
+      else if(streak){ title=streak+'-day streak'; sub=(goal-xp)+' XP to today\u2019s goal.'; }
       else { title='Start a streak today'; sub='A 3-minute lesson on today\u2019s markets.'; }
       n.hidden=false; n.classList.toggle('ok',ok);
       n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>')+'</span><span><div class="nt"></div><div class="ns"></div></span><span class="ng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
       n.querySelector('.nt').textContent=title; n.querySelector('.ns').textContent=sub;
-    }catch(e){} })();
+    }catch(e){} }
+  drawNudge();
   // interview line: one per track, defaults to the track picked in Learn
   var puts=[].map.call(document.querySelectorAll('.lsegs'),function(b){ return UI.pill(b,'[aria-pressed="true"]'); });
   var segs=document.querySelectorAll('.lseg'), qs=document.querySelectorAll('.lq');
@@ -229,6 +275,83 @@ body.locked{overflow:hidden}
   }
   document.querySelectorAll('.lvlbtn').forEach(function(b){ b.addEventListener('click', function(){ setLevel(b.getAttribute('data-lvl'), true); }); });
   setLevel(getState().level || 'analyst', false);
+  // the changes on the market list count up once
+  document.querySelectorAll('.lvlv:not([hidden]) .watch .chg[data-n],.watch.solo .chg[data-n]').forEach(function(c){
+    UI.roll(c, +c.getAttribute('data-n'), {pre:c.getAttribute('data-pre'), suf:c.getAttribute('data-suf'), dp:+c.getAttribute('data-dp')}); });
+
+  // Daily check: three questions on the brief. On Today it gives XP once per brief; older briefs are practice, with no XP
+  var SB_URL="https://dhgkaxebqwqoqdjmrkqi.supabase.co", SB_KEY="sb_publishable_vXGHGR5nhC8sl6qeEr0rKw_339O-zOh";
+  function make(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
+  function button(cls, text, fn){ var b=make('button', cls, text); b.type='button'; b.addEventListener('click', fn); return b; }
+  function icon(d){ var t=document.createElement('template'); t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'; return t.content.firstChild; }
+  function saveState(st){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+  // The account: loaded only for signed-in people, after the last question. The XP is already saved on this device
+  function account(){
+    var signedIn=false; try{ signedIn=!!localStorage.getItem('sb-'+SB_URL.split('/')[2].split('.')[0]+'-auth-token'); }catch(e){}
+    if(!signedIn) return Promise.resolve(null);
+    return new Promise(function(ok){ if(window.supabase) return ok(); var s=make('script'); s.src='vendor/supabase-js-2.121.0.js'; s.onload=s.onerror=function(){ ok(); }; document.head.append(s); }).then(function(){
+      if(!window.supabase) return {error:true};
+      var sb=window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+      return sb.auth.getSession().then(function(r){ var u=r.data&&r.data.session&&r.data.session.user; if(!u) return null;
+        return sb.from('profiles').select('id').eq('id', u.id).maybeSingle().then(function(p){ return p.error?{error:true}:p.data?{sb:sb}:null; }); });
+    }).catch(function(){ return {error:true}; });
+  }
+  function pay(day, right, xp){
+    return account().then(function(a){ if(!a) return; if(a.error) return {error:true};
+      return a.sb.rpc('finish_daily_check', {p_day:day, p_right:right}).then(function(r){
+        if(!r.error) return r.data;
+        if(r.error.code==='LV001') return {closed:true};   // the database only pays for a recent brief
+        if(r.error.code!=='PGRST202') return {error:true};   // sql/03 hasn't been run yet: use the function Learn uses
+        return a.sb.rpc('award_xp', {p_amount:xp, p_source:'daily-check'}).then(function(q){ return q.error?{error:true}:{profile:q.data}; }); });
+    }).catch(function(){ return {error:true}; }).then(function(r){ if(!r) return;
+      var st=getState();
+      if(r.already||r.closed){ st.xp=Math.max(0,(st.xp||0)-xp); if(st.daily) st.daily.xp=Math.max(0,st.daily.xp-xp); if(r.closed&&st.check) st.check.xp=0; }
+      else if(r.error) st.owedXP=(st.owedXP||0)+xp;   // goes to the account with the next lesson
+      else if(r.profile) UI.applyProfile(st, r.profile);
+      saveState(st); drawNudge(); return r; });
+  }
+  var checks=[];
+  document.querySelectorAll('.dcheck').forEach(function(sec){
+    var qs; try{ qs=JSON.parse(sec.querySelector('script').textContent); }catch(e){ return; }
+    var iso=sec.getAttribute("data-brief"), box=sec.querySelector('.chk'), side=sec.querySelector('.sech span'), i=0, right=0;
+    // the database counts days in Toronto time, and stops paying after 4
+    var practice=sec.hasAttribute('data-practice') || (Date.parse(new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'}))-Date.parse(iso))/864e5>4;
+    function put(){ var d=make('div','chk-step'); [].forEach.call(arguments, function(x){ if(x) d.append(x); }); box.replaceChildren(d); return d; }
+    function intro(){ side.textContent=practice?'Practice':'3 questions'; put(make('p','',practice?'Practise with 3 questions from this brief. Practice doesn\u2019t earn XP.':'See what stuck from today\u2019s brief. Earn up to 20 XP.'), button('btn','Start',function(){ i=right=0; ask(); })); }
+    function finished(c){ side.textContent='Done'; put(make('p','',c.right+' of 3 right and '+c.xp+' XP earned. The next check comes with the next brief.')); }
+    function ask(){
+      var q=qs[i], bar=make('div','chk-bar'), h=make('h3','chk-q',q.q), list=make('div'), out=make('div','chk-e'); bar.setAttribute('aria-hidden','true');
+      qs.forEach(function(_,k){ bar.append(make('i', k<=i?'on':'')); }); h.tabIndex=-1; out.setAttribute('role','status');
+      side.textContent='Question '+(i+1)+' of 3';
+      q.options.forEach(function(o,k){ list.append(button('opt','',function(){
+        var good=k===q.answer; if(good) right++;
+        [].forEach.call(list.children, function(b,n){ b.disabled=true;
+          if(n===q.answer){ b.classList.add('right'); b.append(icon('M5 12.5l4.5 4.5L19 7.5')); }
+          else if(n===k){ b.classList.add('wrong'); b.append(icon('M6 6l12 12M18 6L6 18')); }
+          else b.classList.add('dim'); });
+        out.append(make('b', good?'r':'w', good?'Right':'Not quite'), make('p','',q.exp));
+        var next=button('btn', i<2?'Next':'See result', function(){ if(++i<3) ask(); else finish(); }); step.append(next); next.focus({preventScroll:true});
+        next.scrollIntoView({block:'nearest', behavior:UI.still?'auto':'smooth'});
+      })); list.lastChild.append(make('span','',o)); });
+      var step=put(bar, h, list, out); h.focus({preventScroll:true});
+      var top=sec.getBoundingClientRect().top; if(top<0||top>innerHeight*.6) sec.scrollIntoView({block:'start', behavior:UI.still?'auto':'smooth'});
+    }
+    function finish(){
+      if(practice){ side.textContent='Practice'; var p=put(make('h3','',right===3?'All 3 right':right+' of 3 right'), make('p','','This was practice, so no XP.'), button('btn ghost','Try again',function(){ i=right=0; ask(); })); p.tabIndex=-1; p.style.outline='none'; p.focus({preventScroll:true}); return; }
+      var st=getState(), xp=5+5*right; if(st.check&&st.check.day>=iso) return finished(st.check);   // finished in another tab
+      UI.addXP(st, xp); var s=UI.bumpStreak(st); st.check={day:iso, right:right, xp:xp}; saveState(st); drawNudge();
+      var n=make('div','hero-n'), days=UI.liveStreak(st), note=make('p','',s.newDay?(days===1?'Your streak starts today.':'Your streak is now '+days+' days.'):'Added to today\u2019s goal.'), go=make('a','btn ghost','Next lesson'); go.href='learn.html';
+      side.textContent='Done'; put(n, make('div','hero-l','XP earned'), make('h3','',right===3?'All 3 right':right+' of 3 right'), note, go).tabIndex=-1;
+      UI.roll(n, xp, {pre:'+'}); box.firstChild.style.outline='none'; box.firstChild.focus({preventScroll:true});
+      pay(iso, right, xp).then(function(r){ if(!r) return; if(r.already) note.textContent='You already did this check on another device, so its XP is counted once.';
+        else if(r.closed){ n.textContent='0'; note.textContent='This check has closed, so it counted as practice with no XP.'; }
+        else if(r.error) note.textContent='Saved on this device. The XP joins your account with your next lesson.';
+        else { var d=UI.liveStreak(getState()); if(s.newDay&&d>1) note.textContent='Your streak is now '+d+' days.'; } });
+    }
+    function draw(){ var c=getState().check; if(!practice&&c&&c.day>=iso) finished(c); else intro(); }
+    draw(); sec.hidden=false; checks.push(draw);
+  });
+  window.addEventListener('pageshow', function(e){ if(e.persisted){ drawNudge(); checks.forEach(function(f){ f(); }); } });
   if(location.hash){ var t=document.getElementById(location.hash.slice(1)); if(t && t.closest('.lvlv')) setLevel(t.closest('.lvlv').getAttribute('data-level'), false); show(byId(location.hash.slice(1))); }
 })();
 </script>
