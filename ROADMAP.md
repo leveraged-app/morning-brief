@@ -93,14 +93,47 @@ Do these before inviting anyone beyond friends.
 - [ ] Watch Sentry (crashes) and analytics (where people drop off) weekly; use #18 for anything broken
 
 ## Phase 6: Before charging money (later)
+
+### Revenue plan
+**Model: freemium.** The free app stays useful on its own; Pro is for people actively recruiting. Prices are in Canadian dollars.
+
+| Free | Pro (paid) |
+|---|---|
+| Daily brief | Partner-level brief |
+| Starter lessons | Full IB, equity research, consulting and accounting tracks |
+| Streaks | Interview drills and mock questions |
+| Leagues | Unlimited practice |
+| Friends | Detailed stats |
+
+**Launch pricing**
+
+| Plan | Price | Notes |
+|---|---|---|
+| Monthly | C$6.99/month | The anchor the yearly plan is compared with |
+| Yearly | C$49/year | **Best value**: about C$4.08/month, 41% less than 12 months of monthly (C$83.88) |
+| Recruiting-season pass | C$24 for 4 months | One-time payment, no auto-renew (C$6/month) |
+
+**Founding members:** early subscribers keep their launch price for life.
+
+**Later:** once the content is deeper (full tracks, interview drills, mock interviews), raise prices to C$9.99/month and
+C$69–79/year for new subscribers only.
+
+**What to watch**
+- 5% or more of free users upgrade: we're probably underpriced.
+- Almost nobody upgrades: fix the Pro content, not the price.
+
+**Must be done before charging:** market data commercial licence, BDO side-project policy check, and Stripe + Vercel Pro.
+
+### Checklist
 - [ ] **Market data licence**: get a display licence for live prices (FMP) and the S&P/Dow closes, or switch to
       sources that allow it
+- [ ] **BDO side-project policy check**: confirm a paid side project is allowed before taking any money
 - [ ] **Upgrade Supabase to Pro** (about $25/month) for proper backups and no pausing
 - [ ] **One-hour startup lawyer check** (Laurier LaunchPad or a law school clinic): Terms, Privacy, subscriptions;
       consider incorporating; trademark search for "Leveraged" on CIPO
 - [ ] **Stripe account** (free; about 2.9% + 30¢ per card payment) and **Vercel Pro** (about $20/month, since the
       free plan is for non-commercial use)
-- [ ] **#15 Paywall** (fill in your free vs Premium split and prices first)
+- [ ] **#15 Paywall** (builds the revenue plan above; needs the Pro content to exist first)
 
 ## Real monthly costs (rough)
 | Stage | What you pay |

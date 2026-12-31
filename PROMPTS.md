@@ -162,18 +162,31 @@ CLAUDE.md. Use plan mode first and list the changes per page.
 Show me before/after screenshots at 390 px wide.
 
 ### 15. Paywall (only when you're ready to charge)
-Add Leveraged Premium with a paywall. Use plan mode first: explain the payment setup (e.g. Stripe), what it costs
-me, and anything I must set up by hand. Follow the "Paywall rules" in CLAUDE.md.
-- Free: [daily brief, Intern lessons, Network]. Premium: [Analyst and Partner lessons, all tracks, unlimited practice,
-  streak repair]. (Edit this split before running.)
-- Future idea: a daily hearts limit for free users, with unlimited hearts as a paid feature. The app has no hearts today
-- Prices: [$X/month] and [$Y/year]. Show the yearly plan as the default with its real per-month price and "save Z%"
+Add Leveraged Pro with a paywall, exactly as in the "Revenue plan" section of ROADMAP.md (Phase 6). Use plan mode first:
+explain the payment setup (Stripe), what it costs me, and anything I must set up by hand. Follow the "Paywall rules" in
+CLAUDE.md.
+- **Before you build**, ask me to confirm these are done: market data commercial licence, BDO side-project policy check,
+  Stripe account and Vercel Pro. Don't turn on live payments until all of them are
+- **Also ask me in the plan**: which lessons count as "starter", how much practice is free, and when the founding-member
+  offer ends. If any Pro content below doesn't exist yet, tell me; never sell something that isn't in the app
+- **Free**: daily brief, starter lessons, streaks, leagues, friends
+- **Pro**: full IB, equity research, consulting and accounting tracks, the Partner-level brief, interview drills and mock
+  questions, unlimited practice, detailed stats
+- **Prices (CAD)**: C$6.99/month; C$49/year; C$24 recruiting-season pass for 4 months (one-time payment, no auto-renew)
+- Show the yearly plan as the default and "Best value", next to monthly, with its real per-month price (about C$4.08) and
+  "Save 41%" (against C$83.88 for 12 months of monthly)
+- **Founding members**: early subscribers keep their launch price for life. Set up prices so a later rise (C$9.99/month and
+  C$69–79/year) only applies to new subscribers. Don't show the later prices in the app
+- Future idea, don't build it now: a daily hearts limit for free users, with unlimited hearts as a paid feature. The app has
+  no hearts today
 - Outcome-focused headline ("Walk into interviews ready"), then a short list of features as benefits
 - Social proof using real numbers only (students, schools, lessons completed), pulled live from the database
-- An objection-handling FAQ: cancel anytime, is it for beginners, student pricing, what happens to my streak
-- Free trial with an in-app and email reminder 2 days before it ends, and a one-tap cancel in Settings
-- Big "Start free trial" button in thumb reach at the bottom (Fitts's law), with a clearly visible close button
-- Update the Terms with subscription, auto-renewal and refund terms, and the Privacy page with the payment provider
+- An objection-handling FAQ: cancel anytime, is it for beginners, what happens to my streak, does the season pass renew (no)
+- One-tap cancel in Settings. No free trial unless I ask for one
+- Big "Get Pro" button in thumb reach at the bottom (Fitts's law), with a clearly visible close button
+- Track the share of free users who upgrade, with no personal data
+- Update the Terms with subscription, auto-renewal, season pass, founding-price and refund terms, and the Privacy page with
+  the payment provider
 Test the full flow in payment test mode and show me screenshots.
 
 ### 16. Launch readiness (do before inviting strangers)

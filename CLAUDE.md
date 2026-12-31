@@ -219,6 +219,7 @@ crossfades.
 - **Backups**: daily, encrypted, stored privately (never committed to the public repo).
 
 ## Paywall rules (for when Premium launches)
+- **What's free, what's Pro and the prices**: follow the "Revenue plan" in `ROADMAP.md` (Phase 6). Premium is called **Pro**.
 - **Outcome-oriented messaging**: lead with what users get ("Walk into interviews ready"), not feature names.
   No unsupported claims ("get hired", "guaranteed").
 - **List of features** as short benefits, 4–6 lines, with the same icon set as the rest of the app.
