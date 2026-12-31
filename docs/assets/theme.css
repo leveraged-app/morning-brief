@@ -29,12 +29,15 @@
 
 /* ---- base ---- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-bottom:calc(96px + var(--kb,0px))}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--ink)}
+a:active{opacity:.7}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{position:relative;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom))}
+.wrap{position:relative;overflow-x:clip;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom))}
 footer{color:var(--muted);font-size:12px;line-height:1.6;margin:48px 0 0}
 footer a{color:var(--muted)}
 
@@ -43,7 +46,7 @@ footer a{color:var(--muted)}
 .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:-.02em}
 .mark{flex:none;display:block;width:28px;height:28px;background:var(--accent);-webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat}
 .barr{display:flex;align-items:center;gap:8px}
-.pill{font-size:14px;color:var(--soft);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:14px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gear{width:44px;height:44px;margin-right:-8px;border-radius:12px;color:var(--soft);display:flex;align-items:center;justify-content:center;text-decoration:none}
 .gear:active{color:var(--ink);background:var(--card2)}
 
@@ -66,10 +69,38 @@ footer a{color:var(--muted)}
 
 /* ---- buttons ---- */
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 24px;border:1px solid transparent;border-radius:999px;background:var(--btn);color:var(--on-btn);font-size:16px;font-weight:600;letter-spacing:-.01em;cursor:pointer;text-decoration:none;transition:transform .1s,opacity .1s}
+.btn svg{width:20px;height:20px}
 .btn:active{transform:scale(.97);opacity:.88}
 .btn:disabled{background:var(--card2);color:var(--muted);cursor:default;transform:none;opacity:1}
 .btn.ghost{background:none;border-color:var(--field);color:var(--ink)}
 .btn:focus-visible{outline-offset:3px}
+
+/* a small outline button for second-best actions */
+.btn-s{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .1s,background .1s}
+.btn-s:active{transform:scale(.96);background:var(--card2);opacity:1}
+.btn-s svg{width:16px;height:16px}
+
+/* ---- tabs inside a page: plain labels, one pill that slides under the chosen one (LevUI.pill) ---- */
+.has-ind{position:relative}
+.has-ind>*{position:relative}
+.has-ind>.ind{position:absolute;left:0;top:0;border:1px solid var(--accent);border-radius:999px;background:var(--tint);pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+.tabrow{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.tabrow::-webkit-scrollbar{display:none}
+.tabrow button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:color .2s,transform .1s}
+.tabrow button:active{transform:scale(.96);color:var(--ink)}
+.tabrow button[aria-selected="true"],.tabrow button[aria-pressed="true"]{color:var(--accent)}
+
+/* ---- message at the bottom, sometimes with Undo ---- */
+.toast{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom) + var(--kb,0px));z-index:75;display:flex;align-items:center;gap:16px;width:fit-content;max-width:calc(100vw - 32px);min-height:48px;margin:0 auto;padding:0 16px;border:1px solid var(--line2);border-radius:16px;background:var(--card2);font-size:14px;font-weight:600;animation:lv-in .24s cubic-bezier(.2,.8,.2,1)}
+.toast-m{padding:8px 0;overflow-wrap:anywhere}
+.toast button{min-height:48px;margin-right:-16px;padding:0 16px;border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.toast button:active{opacity:.7}
+
+/* ---- rolling numbers (LevUI.roll) ---- */
+.od{position:relative;display:inline-block;clip-path:inset(0)}
+.od-f{visibility:hidden}
+.od-s{position:absolute;left:0;right:0;top:0;text-align:center;will-change:transform}
+.od-s>span{display:block}
 
 /* ---- mascot: welcome, sign-in, celebrations and empty states only. One per screen ---- */
 .bull{display:block;width:auto;height:144px;margin:0 auto}
@@ -78,18 +109,24 @@ footer a{color:var(--muted)}
 /* ---- tab bar ---- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom));view-transition-name:lv-tabbar}
 .tabbar .in{max-width:640px;margin:0 auto;display:flex;justify-content:space-around}
-.tabbar a{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;min-height:48px;justify-content:center;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600;transition:color .2s}
+.tabbar a{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;min-height:48px;justify-content:center;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600;transition:color .2s}
 .tabbar a.on{color:var(--accent)}
+.tabbar a:active{opacity:1}
+.tabbar a.on::before{content:"";position:absolute;z-index:-1;left:50%;top:-3px;width:56px;height:32px;margin-left:-28px;border-radius:999px;background:var(--tint);view-transition-name:lv-tabpill}
 .tabbar a svg{transition:transform .2s}
 .tabbar a:active svg{transform:scale(.88)}
 
 /* ---- motion ---- */
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:lv-vt-out .16s ease both}
-::view-transition-new(root){animation:lv-vt-in .3s cubic-bezier(.2,.8,.2,1) both}
+::view-transition-old(root){animation:lv-vt-out .12s ease both}
+::view-transition-new(root){animation:lv-vt-in .24s cubic-bezier(.2,.8,.2,1) both}
+html:active-view-transition-type(lv-fwd){--vx:32px}
+html:active-view-transition-type(lv-back){--vx:-32px}
+::view-transition-group(lv-tabpill){animation-duration:.24s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-group(lv-tabbar),::view-transition-old(lv-tabbar),::view-transition-new(lv-tabbar){animation:none}
-@keyframes lv-vt-out{to{opacity:0}}
-@keyframes lv-vt-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes lv-vt-out{to{opacity:0;transform:translateX(calc(var(--vx,0px)*-1))}}
+@keyframes lv-vt-in{from{opacity:0;transform:translateX(var(--vx,0px))}}
+@keyframes lv-side{from{opacity:0;transform:translateX(var(--from,24px))}}
 @keyframes lv-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes lv-pop{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:scale(1)}}
 @keyframes lv-pulse{50%{opacity:.5}}
@@ -100,5 +137,5 @@ footer a{color:var(--muted)}
 .skel{border-radius:16px;background:var(--card2);animation:lv-pulse 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }

@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/theme.css">
+<script src="assets/ui.js"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 body{overflow-x:hidden}
@@ -45,6 +46,9 @@ body{overflow-x:hidden}
 .stat.flame:not(.off) svg{color:var(--accent)}
 .icon-btn{width:44px;height:44px;border-radius:12px;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted)}
 .icon-btn:active{color:var(--ink);background:var(--card2)}
+/* sound button: the waves turn into a cross */
+.snd g{transition:transform .2s,opacity .2s;transform-origin:18px 12px}
+.snd[aria-pressed="true"] .off,.snd[aria-pressed="false"] .waves{opacity:0;transform:scale(.4)}
 .fin-xp{margin-left:auto;margin-right:8px}
 
 /* world header */
@@ -66,8 +70,8 @@ body{overflow-x:hidden}
 /* what's left shows as fine ticks, what's earned fills in gold */
 .dc-bar{margin-top:16px;height:24px;border-radius:4px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--line2) 0 2px,transparent 2px 6px)}
 .dc-bar>div{height:100%;width:0;border-radius:4px;background:var(--accent);transition:width .48s cubic-bezier(.2,.8,.2,1)}
-.dc-row{margin-top:16px;font-size:14px;color:var(--muted)}
-.dc-n button{background:none;border:0;color:var(--ink);font-weight:600;cursor:pointer;font-size:14px;min-height:44px;margin-bottom:-12px;padding:0 0 0 16px}
+.dc-row{display:flex;gap:24px;margin-top:16px;font-size:14px;color:var(--muted)}
+.dc-n button{flex:none;background:none;border:0;color:var(--ink);font-weight:600;cursor:pointer;font-size:14px;min-height:44px;margin-bottom:-12px;padding:0 0 0 16px}
 .dc-n button:active{opacity:.6}
 .frz{display:inline-flex;align-items:center;gap:4px}.frz svg{width:16px;height:16px}
 
@@ -97,11 +101,11 @@ body{overflow-x:hidden}
 .stop{position:relative;width:176px;margin:0 auto;min-height:152px;display:flex;flex-direction:column;align-items:center;transform:translateX(var(--x))}
 .stop.now{min-height:168px}
 .node{position:relative;flex:none;width:72px;height:72px;border-radius:50%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line2);color:var(--soft);transition:transform .1s,background .1s}
-.node>svg{width:24px;height:24px}
+.node svg{width:24px;height:24px}
 .node:active{transform:scale(.94);background:var(--card2)}
 .node.open{color:var(--ink)}
 .node.todo{border-color:var(--line);color:var(--muted)}
-.node.todo>svg{width:20px;height:20px}
+.node.todo svg{width:20px;height:20px}
 .node.cur{background:var(--btn);border-color:var(--btn);color:var(--on-btn);box-shadow:0 0 0 7px var(--bg),0 0 0 8px var(--accent)}
 .node.cur:active{background:var(--btn)}
 .node.ready{border-color:var(--accent);color:var(--accent)}
@@ -116,19 +120,17 @@ body{overflow-x:hidden}
 .spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:54;background:var(--gold);animation:spark .5s ease-out forwards}
 @keyframes spark{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
 .float-xp{position:fixed;font-weight:600;font-size:20px;letter-spacing:-.02em;color:var(--accent);pointer-events:none;z-index:30;animation:floatup .9s ease-out forwards}
-.toast,.burst{position:fixed;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--ink);max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:toast 1.6s ease forwards}
-.toast{top:80px;z-index:75}
-.burst{top:88px;z-index:55;color:var(--accent);animation-duration:1s}
+.burst{position:fixed;left:50%;top:88px;z-index:55;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--accent);white-space:nowrap;pointer-events:none;animation:toast 1s ease forwards}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:62}
 
 /* sheets and dialogs */
 .modal-bg{position:fixed;inset:0;z-index:60;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s ease}
-.modal{width:100%;max-width:640px;background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:16px 16px 0 0;padding:32px 24px calc(24px + env(safe-area-inset-bottom));animation:slideup .28s cubic-bezier(.2,.8,.2,1)}
+.modal{width:100%;max-width:640px;background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:16px 16px 0 0;padding:32px 24px calc(24px + env(safe-area-inset-bottom));transition:transform .2s ease-in;animation:slideup .28s cubic-bezier(.2,.8,.2,1)}
+.modal-bg{transition:opacity .2s}.modal-bg.bye{opacity:0}
 .modal h2{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin:0 0 8px}
 .modal p{color:var(--muted);margin:0 0 24px}
-.modal .stack{display:flex;flex-direction:column;gap:8px}
 .modal.guide{display:flex;flex-direction:column;max-height:84vh}
-.guide-h{border-bottom:1px solid var(--line);margin:0 0 24px}
+.guide-h{margin:-32px -24px 24px;padding:32px 24px 0;cursor:grab}
 .guide-h h2{margin:0 0 16px}
 .guide-list{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 0 16px;padding:0;list-style:none}
 .guide-list li{margin:0 0 24px}
@@ -144,18 +146,23 @@ body{overflow-x:hidden}
 .prog{flex:1;height:8px;border-radius:999px;background:var(--line2);overflow:hidden}
 .prog>div{height:100%;background:var(--soft);border-radius:999px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
 .combo{font-weight:600;color:var(--accent);display:flex;align-items:center;gap:4px;min-width:40px;justify-content:flex-end;font-variant-numeric:tabular-nums}
-.combo svg{width:20px;height:20px}
+.combo svg,.hrt svg{width:20px;height:20px}
 .combo.hot{animation:lv-pop .3s}
+.combo:empty{display:none}
+.hrt{display:flex;align-items:center;gap:4px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
+.hrt.lost{color:var(--bad);animation:lost .4s}
+@keyframes lost{30%{transform:scale(1.24)}60%{transform:scale(.92)}}
+.ques{animation:lv-side .28s cubic-bezier(.2,.8,.2,1)}
 .q{font-size:24px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:8px 0 32px;text-wrap:pretty}
 .q.long{font-size:20px;letter-spacing:-.02em}
 .opts{display:flex;flex-direction:column;gap:8px}
-.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;min-height:64px;padding:16px;border-radius:16px;border:1px solid var(--line2);background:var(--card);cursor:pointer;transition:transform .1s,background .15s,border-color .15s;animation:lv-in .3s cubic-bezier(.2,.8,.2,1) backwards}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;min-height:64px;padding:16px;border-radius:16px;border:1px solid var(--line2);background:var(--card);cursor:pointer;transition:transform .1s,background .15s,border-color .15s;animation:lv-side .28s cubic-bezier(.2,.8,.2,1) backwards}
 .opt:active:not(:disabled){transform:scale(.98)}
 .opt .k{width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--muted);flex-shrink:0}
 .opt .k svg{width:16px;height:16px}
 .opt.sel{border-color:var(--ink);background:var(--card2)}
 .opt.sel .k{border-color:var(--ink);color:var(--ink)}
-.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);animation:nudge .3s}
 .opt.right .k{border-color:var(--ok);background:var(--ok);color:var(--on-ok)}
 .opt.wrong{border-color:var(--bad);background:var(--bad-bg);animation:shake .3s}
 .opt.wrong .k{border-color:var(--bad);background:var(--bad);color:var(--on-bad)}
@@ -168,25 +175,34 @@ textarea:focus{outline:none;border-color:var(--ink)}
 label.lbl{display:block;font-size:14px;color:var(--muted);margin:0 0 8px}
 .model{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:16px;margin:16px 0 0;color:var(--soft);animation:lv-in .3s backwards}
 .model b{display:block;margin:0 0 8px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:16px 16px calc(24px + env(safe-area-inset-bottom));z-index:10}
+/* the answer panel: slides up behind the button, which never moves */
+.foot{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:10;padding:0 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);transition:background .2s,border-color .2s}
 .foot .in{max-width:608px;margin:0 auto}
-.foot.ok{background:var(--ok-bg);border-color:var(--ok);animation:slideup .25s cubic-bezier(.2,.8,.2,1)}
-.foot.bad{background:var(--bad-bg);border-color:var(--bad);animation:slideup .25s cubic-bezier(.2,.8,.2,1)}
+.foot.ok{background:var(--ok-bg);border-color:var(--ok)}
+.foot.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fb{display:grid;grid-template-rows:0fr;padding-top:16px;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1)}
+.fb>div{overflow:hidden;min-height:0}
+.foot.ok .fb,.foot.bad .fb{grid-template-rows:1fr}
+.foot.ok .badge,.foot.bad .badge{animation:lv-pop .3s cubic-bezier(.2,1.4,.4,1)}
 .verdict{display:flex;align-items:center;gap:8px;font-weight:600;font-size:20px;letter-spacing:-.02em;margin:0 0 8px}
 .verdict .badge{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .verdict .badge svg{width:16px;height:16px}
 .foot.ok .verdict{color:var(--ok)}.foot.ok .badge{background:var(--ok);color:var(--on-ok)}
 .foot.bad .verdict{color:var(--bad)}.foot.bad .badge{background:var(--bad);color:var(--on-bad)}
-.exp{font-size:14px;margin:0 0 16px;color:var(--soft);max-height:38vh;overflow-y:auto}
+.exp{font-size:14px;margin:0;padding:0 0 16px;color:var(--soft);max-height:38vh;overflow-y:auto}
 .row{display:flex;gap:8px}.row .btn{flex:1}
 
-/* lesson intro */
-.intro{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;cursor:pointer;animation:fadein .2s ease}
-.intro .it{font-family:var(--serif);font-size:40px;line-height:1.15;letter-spacing:-.01em;margin:8px 0;max-width:420px;text-wrap:balance}
-.intro .is{font-size:14px;color:var(--muted);margin:0 0 32px}
-.intro .ibar{width:200px;height:4px;border-radius:999px;background:var(--line2);overflow:hidden}
-.intro .ibar>div{height:100%;width:0;background:var(--soft);border-radius:999px;animation:fill 1.5s cubic-bezier(.4,0,.2,1) forwards}
-.intro .itip{margin-top:24px;font-size:14px;color:var(--muted);max-width:300px}
+/* lesson intro: the Start button grows into this. Tap anywhere to skip */
+.intro{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:24px;cursor:pointer}
+.intro>div{width:100%;max-width:592px;margin:0 auto}
+.intro .hl{margin:8px auto}
+.intro .is,.intro .itip{font-size:14px;color:var(--muted)}
+.intro .itip{margin-top:32px}
+
+/* out of hearts */
+.hearts{display:flex;gap:8px;margin:0 0 24px;color:var(--line2)}
+.hearts svg{width:32px;height:32px}.hearts .on{color:var(--soft)}
+.stack{display:flex;flex-direction:column;gap:8px}
 
 /* finish and celebrations */
 .done-card{text-align:center;padding:48px 0 0}
@@ -197,8 +213,12 @@ label.lbl{display:block;font-size:14px;color:var(--muted);margin:0 0 8px}
 .stars svg.on{animation:lv-pop .3s cubic-bezier(.2,1.4,.4,1) forwards}
 .stars svg.off{color:var(--line2);animation:lv-pop .3s forwards}
 .fin-hero{margin:0 0 32px}
-.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 32px;padding:16px 0;border-radius:16px;border:1px solid var(--line);background:var(--card)}
-.chip .hero-n{font-size:40px}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 32px;padding:24px 0;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.chip .hero-n{font-size:32px}
+.dial{position:relative;display:flex;align-items:center;justify-content:center;width:96px;height:96px;margin:0 auto 8px}
+.dial>svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke:var(--line2);stroke-width:6}
+.dial .arc{stroke:var(--soft);stroke-linecap:round;transition:stroke-dashoffset .48s cubic-bezier(.2,.8,.2,1) .1s}
 .fin-note{display:block;margin:0 0 24px;font-size:14px;color:var(--muted)}
 a.fin-note{color:var(--ink);font-weight:600}
 .celebrate{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;animation:fadein .2s;overflow:hidden}
@@ -210,9 +230,8 @@ a.fin-note{color:var(--ink);font-weight:600}
 .cel-week span.on{background:var(--accent);color:var(--bg);border-color:var(--accent);animation:lv-pop .3s cubic-bezier(.2,1.4,.4,1) backwards}
 .medal{position:relative;width:112px;margin:0 auto}
 .medal span{position:absolute;right:-8px;bottom:0;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--card);border:1px solid var(--accent)}
-.xpbump{animation:lv-pop .3s}
 
-@keyframes fill{to{width:100%}}
+@keyframes nudge{40%{transform:scale(1.02)}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @keyframes slideup{from{transform:translateY(100%)}to{transform:none}}
@@ -330,11 +349,12 @@ const KEY = "leveraged-learn-v1";
 const GOALS=[{xp:30,name:"Casual",desc:"A quick lesson most days"},{xp:60,name:"Regular",desc:"About one full lesson a day"},
   {xp:120,name:"Serious",desc:"About two lessons a day"},{xp:200,name:"Intense",desc:"Three or more lessons a day"}];
 function goalXP(){ return S.goal||60; }
-const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const {still:reduceMotion, num, roll, toast, morph}=LevUI;
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-let S = Object.assign({xp:0,streak:0,last:null,done:{},daily:{date:null,xp:0},sound:true,track:null,level:null,freezes:0,best:0}, load());
+const fresh=()=>Object.assign({xp:0,streak:0,last:null,done:{},daily:{date:null,xp:0},sound:true,track:null,level:null,freezes:0,best:0}, load());
+let S = fresh();
 const app = document.getElementById("app");
 
 // ---------- Network account (optional): sync XP, streak and finished lessons ----------
@@ -351,14 +371,23 @@ async function sbSync(){
     if(!p) return;
     if(p.xp_total===0 && (S.xp||0)>0){ const r=await sb.rpc("award_xp",{p_amount:Math.min(S.xp,20000),p_source:"import"}); applyProfile(r.data||p); } else applyProfile(p);
     const { data: prog } = await sb.from("user_progress").select("done").eq("user_id", sbUser.id).maybeSingle();
-    settleChests((prog&&prog.done)||{});
+    settleChests((prog&&prog.done)||{}, S.done||{});
     S.done=Object.assign({}, (prog&&prog.done)||{}, S.done||{}); save();
     await sb.from("user_progress").upsert({user_id:sbUser.id, done:S.done, updated_at:new Date().toISOString()});
     if(!S.track && p.track){ S.track=p.track; save(); }
     if(p.level && !S.level){ S.level=p.level; save(); }
     else if(S.level && p.level!==S.level){ sb.from("profiles").update({level:S.level}).eq("id",sbUser.id).then(()=>{},()=>{}); }
+    await syncChests();
     if(!inLesson && document.querySelector(".unit-banner, .track-card")) home(true);
   }catch(e){ /* offline: Learn keeps working on this device */ }
+}
+// The account keeps the list of opened chests with the sign-in (user_metadata), so each chest pays out once, whatever the device
+async function syncChests(){
+  const { data, error } = await sb.auth.getUser(); if(error||!data||!data.user) return;
+  const list=(data.user.user_metadata||{}).chests, there=Array.isArray(list)?list.filter(x=>typeof x==="string"):[];
+  S.chests=Object.assign({},S.chests); there.forEach(id=>{ S.chests[id]=true; }); save();
+  const mine=Object.keys(S.chests).filter(id=>S.chests[id]===true);
+  if(mine.length>there.length) await sb.auth.updateUser({data:{chests:mine}});
 }
 async function sbAward(xp, lessonId){
   if(!sb || !sbUser || !sbProfile) return false;
@@ -403,10 +432,23 @@ function bumpStreak(){
   S.best=Math.max(S.best||0,S.streak); S.last=t; return {newDay:true,used,earned,old};
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function num(n){ return Number(n).toLocaleString("en-CA"); }
-// pre and suf: text around the number, like +250 or 14d
-function countUp(node,from,to,ms,pre="",suf=""){ if(reduceMotion){node.textContent=pre+num(to)+suf;return} const t0=performance.now();
-  (function f(t){const p=Math.min(1,(t-t0)/ms);const e=1-Math.pow(1-p,3);node.textContent=pre+num(Math.round(from+(to-from)*e))+suf;if(p<1)requestAnimationFrame(f)})(t0);}
+
+// ---------- hearts: 5 a day. A wrong answer costs one, one comes back every 3 hours, and practice earns one ----------
+// S.hearts: n = left, t = when the next one started refilling (ms), d = the day they were last topped up
+const HEARTS=5, HEART_MS=3*36e5;
+function hearts(){
+  const h=S.hearts, d=todayStr(); if(!h||h.d!==d){ S.hearts={n:HEARTS,t:0,d}; return HEARTS; }
+  const got=Math.max(0,Math.floor((Date.now()-h.t)/HEART_MS));
+  if(h.n<HEARTS&&got){ h.n=Math.min(HEARTS,h.n+got); h.t+=got*HEART_MS; }
+  return h.n;
+}
+function addHeart(k){ const n=hearts(); if(k<0&&n===HEARTS) S.hearts.t=Date.now(); S.hearts.n=Math.min(HEARTS,Math.max(0,n+k)); save(); }
+function nextHeart(){
+  const night=new Date(); night.setHours(24,0,0,0); const m=Math.max(1,Math.ceil((Math.min(S.hearts.t+HEART_MS,+night)-Date.now())/6e4));
+  return m<60?m+" min":Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":"");
+}
+// Practice (lessons already finished) is always free, and so is the very first lesson
+function usesHearts(l){ return !S.done[l.id] && Object.keys(S.done).length>0; }
 
 // ---------- sound (tiny synth, no files) ----------
 let AC=null;
@@ -417,6 +459,8 @@ function tone(freqs,dur,type,gain){ if(!S.sound) return; try{
     g.gain.setValueAtTime(0,t+i*dur);g.gain.linearRampToValueAtTime(gain||.12,t+i*dur+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*dur+dur*1.6);
     o.connect(g);g.connect(AC.destination);o.start(t+i*dur);o.stop(t+i*dur+dur*1.8);});
 }catch(e){} }
+// A small buzz on phones that have one. It follows the sound setting
+function buzz(p){ if(S.sound&&navigator.vibrate) try{ navigator.vibrate(p); }catch(e){} }
 const sfx={
   tap:()=>tone([520],.05,"triangle",.05),
   right:()=>tone([660,880],.09,"triangle",.13),
@@ -432,10 +476,10 @@ const ICON={
   star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.500C7 16.500 3 13.200 3 8.900A4.900 4.900 0 0 1 12 6.200a4.900 4.900 0 0 1 9 2.700c0 4.300-4 7.600-9 11.600z"/></svg>',
   lock:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>',
   x:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-  sound:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
-  mute:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>'
+  sound:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></g><g class="off"><path d="m22 9-6 6M16 9l6 6"/></g></svg>'
 };
 // The bull has three poses: tablet (explaining), coffee (waiting), fist (celebrating). Only on welcome, celebration and empty screens, never on the path.
 function bull(pose){ return el("img",{class:"bull",src:"assets/bull-"+pose+".webp",alt:"",width:{tablet:272,coffee:224,fist:249}[pose],height:480}); }
@@ -456,10 +500,9 @@ function confetti(){
 }
 function floatXP(n,anchor){
   const r=anchor.getBoundingClientRect();
-  const f=el("div",{class:"float-xp",style:`left:${r.left+r.width/2}px;top:${r.top-10}px`},"+"+n+" XP");
+  const f=el("div",{class:"float-xp",style:`left:${r.right-40}px;top:${r.top-8}px`},"+"+n+" XP");
   document.body.append(f); setTimeout(()=>f.remove(),1100);
 }
-function toast(text){const t=el("div",{class:"toast",role:"status"},text);document.body.append(t);setTimeout(()=>t.remove(),1500)}
 
 // ---------- badges (same list as the Network) ----------
 const BADGES={
@@ -504,7 +547,7 @@ function sparks(node){
 function burst(text){ if(reduceMotion){toast(text);return} const b=el("div",{class:"burst","aria-hidden":"true"},text); document.body.append(b); setTimeout(()=>b.remove(),1050); }
 
 // ---------- shared header ----------
-function xpStat(from){ const n=el("span",{},num(from)), box=el("div",{class:"stat bolt",title:"Total XP"},svg(ICON.bolt),n,el("span",{style:"position:absolute;left:-9999px"},"XP")); return {n,box}; }
+function xpStat(from){ const n=el("span",{},num(from)), box=el("div",{class:"stat bolt",title:"Total XP"},svg(ICON.bolt),n,el("span",{class:"sr"},"XP")); return {n,box}; }
 function gearLink(){ return el("a",{class:"gear",href:"settings.html","aria-label":"Settings",html:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'}); }
 function header(extra){
   return el("div",{class:"appbar"},el("div",{class:"brand"},el("span",{class:"mark","aria-hidden":"true"}),"Leveraged"),extra||null,
@@ -520,12 +563,13 @@ function tabbar(){
 }
 // delay: wait this long (ms) before rolling the XP number, so flying coins can land first
 function topBar(delay){
-  const st=liveStreak(), from=shownXP==null?S.xp:shownXP, xp=xpStat(from); shownXP=S.xp;
-  if(from!==S.xp) setTimeout(()=>countUp(xp.n,from,S.xp,400),reduceMotion?0:delay||0);
-  const snd=el("button",{class:"icon-btn",type:"button","aria-label":S.sound?"Turn sound off":"Turn sound on","aria-pressed":S.sound?"true":"false",
-    onclick:()=>{S.sound=!S.sound;save();snd.innerHTML=S.sound?ICON.sound:ICON.mute;snd.setAttribute("aria-label",S.sound?"Turn sound off":"Turn sound on");snd.setAttribute("aria-pressed",S.sound?"true":"false");sfx.tap()},html:S.sound?ICON.sound:ICON.mute});
+  const st=liveStreak(), from=shownXP==null?S.xp:shownXP, xp=xpStat(from), days=el("span",{},String(shownStreak==null?st:shownStreak)), was=shownStreak; shownXP=S.xp; shownStreak=st;
+  if(from!==S.xp) setTimeout(()=>roll(xp.n,S.xp,{from}),reduceMotion?0:delay||0);
+  if(was!=null&&was!==st) roll(days,st,{from:was});
+  const snd=el("button",{class:"icon-btn snd",type:"button","aria-label":"Sound","aria-pressed":S.sound?"true":"false",
+    onclick:()=>{S.sound=!S.sound;save();snd.setAttribute("aria-pressed",S.sound?"true":"false");sfx.tap();buzz(12);},html:ICON.sound});
   return el("div",{class:"topbar"}, el("span",{class:"mark","aria-hidden":"true"}),
-    el("div",{class:"stat flame"+(st?"":" off"),title:"Day streak"},svg(ICON.flame),el("span",{},String(st)),el("span",{style:"position:absolute;left:-9999px"},"day streak")),
+    el("div",{class:"stat flame"+(st?"":" off"),title:"Day streak"},svg(ICON.flame),days,el("span",{class:"sr"},"day streak")),
     xp.box, el("div",{class:"tb-r"},snd,gearLink()));
 }
 
@@ -564,7 +608,7 @@ function levelPicker(){
       el("span",{class:"tc-icon",html:LVL_ICON[k]}),
       el("span",{class:"tc-body"},el("span",{class:"tc-name"},t.name),el("span",{class:"tc-desc"},t.desc),
         el("span",{class:"tc-meta"},n+" lessons at this level")),
-      el("span",{class:"tc-go","aria-hidden":"true",html:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'}));
+      el("span",{class:"tc-go","aria-hidden":"true",html:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'}));
   });
   app.replaceChildren(header(),
     el("div",{class:"picker"},
@@ -576,7 +620,7 @@ function levelPicker(){
 }
 function goalPicker(back){
   app.classList.remove('lesson-pad');
-  const opts=GOALS.map((g,i)=>el("button",{class:"goalopt"+(goalXP()===g.xp&&S.goal?" on":""),type:"button",style:`animation-delay:${i*70}ms`,
+  const opts=GOALS.map((g,i)=>el("button",{class:"goalopt"+(goalXP()===g.xp&&S.goal?" on":""),type:"button",style:`animation-delay:${i*40}ms`,
     onclick:()=>{sfx.tap();S.goal=g.xp;save();toast("Daily goal: "+g.xp+" XP");home();}},
     el("span",{class:"gx"},g.xp+" XP"),el("span",{},el("div",{class:"gn"},g.name),el("div",{class:"gd"},g.desc))));
   app.replaceChildren(header(),
@@ -596,7 +640,7 @@ function trackPicker(){
       el("span",{class:"tc-icon",html:t.icon}),
       el("span",{class:"tc-body"},el("span",{class:"tc-name"},t.name),el("span",{class:"tc-desc"},t.desc),
         el("span",{class:"tc-meta"},"Core units + "+n+" track lessons")),
-      el("span",{class:"tc-go","aria-hidden":"true",html:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'}));
+      el("span",{class:"tc-go","aria-hidden":"true",html:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'}));
   });
   app.replaceChildren(header(),
     el("div",{class:"picker"},
@@ -632,34 +676,49 @@ function chestsFor(track){
     for(let i=CHEST_EVERY;i<=ids.length;i+=CHEST_EVERY) out[ids[i-1]]=ids.slice(i-CHEST_EVERY,i); });
   return out;
 }
-// Progress arriving from another device: count chests finished there as opened, so they can't pay out twice
-function settleChests(remote){
+// Lessons arriving from the account (remote) that this device didn't have (had): their finished chests count as opened
+// elsewhere ("away"), so they can't pay out twice. Only chests opened here are true
+function settleChests(remote,had){
   Object.keys(TRACKS).forEach(t=>Object.entries(chestsFor(t)).forEach(([id,need])=>{
-    if(need.every(x=>remote[x]) && !need.every(x=>S.done[x])) S.chests=Object.assign({},S.chests,{[id]:true}); }));
+    if(!(S.chests&&S.chests[id]) && need.every(x=>remote[x]) && !need.every(x=>had[x])) S.chests=Object.assign({},S.chests,{[id]:"away"}); }));
 }
+// The Network page signs people in and copies their lessons here. It leaves a note (S.joined) so chests are settled first
+function settleJoined(){ if(!S.joined) return; settleChests(S.joined.got||{},S.joined.had||{}); delete S.joined; save(); }
 const CHEST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11V9a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2"/><rect x="3" y="11" width="18" height="8" rx="2"/><path d="M12 10v4"/></svg>';
-function openChest(id){
-  if(S.chests&&S.chests[id]) return;
+let opening=false;
+async function openChest(id){
+  if(opening||(S.chests&&S.chests[id])) return;
+  // Signed in: check with the account first (2.5 seconds at most), in case another device opened it
+  opening=true; await Promise.race([synced.then(()=>sbUser&&syncChests()).catch(()=>{}), new Promise(r=>setTimeout(r,2500))]); opening=false;
+  if(S.chests&&S.chests[id]){ toast("You already opened this one"); home(true); return; }
+  if(inLesson||document.querySelector(".celebrate")) return;
   S.chests=Object.assign({},S.chests,{[id]:true}); addXP(CHEST_XP);
   // Signed in: the account gets this bonus together with the next finished lesson (see sbAward)
   if(sbUser&&sbProfile) S.owedXP=(S.owedXP||0)+CHEST_XP;
-  save();
+  save(); if(sbUser) syncChests().catch(()=>{});
+  buzz([12,40,12]);
   celebrate([{h:"Chest opened!", p:"A bonus for finishing "+CHEST_EVERY+" lessons.", btn:"Collect", sound:()=>sfx.done(),
     body:el("div",{},bull("fist"),heroNum(el("div",{class:"hero-n"},"+"+CHEST_XP),"Bonus XP"))}],
     ()=>{ home(true); const n=app.querySelector(`[data-chest="${id}"] button`); if(n){ n.focus({preventScroll:true}); flyCoins(n,app.querySelector(".stat.bolt")); } });
 }
 
 // ---------- guidebook ----------
-const BOOK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/></svg>';
+const BOOK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/></svg>';
 function openGuide(u,from){
-  const close=()=>{ bg.remove(); document.removeEventListener("keydown",key); if(from.isConnected) from.focus({preventScroll:true}); };
+  const close=()=>{ document.removeEventListener("keydown",key); closeSheet(bg); if(from.isConnected) from.focus({preventScroll:true}); };
   const list=el("ul",{class:"guide-list",tabindex:"0","aria-label":"Key ideas"},u.lessons.filter(l=>GUIDE[l.id]).map(l=>el("li",{},el("h3",{},l.title),el("p",{},GUIDE[l.id]))));
   const ok=el("button",{class:"btn",type:"button",onclick:()=>{sfx.tap();close();}},"Got it");
   const key=e=>{ if(e.key==="Escape") close(); else if(e.key==="Tab"){ e.preventDefault(); (document.activeElement===ok?list:ok).focus(); } };
+  const head=el("div",{class:"guide-h"},el("div",{class:"eyebrow"},"Guidebook"),el("h2",{id:"gt"},u.title));
   const bg=el("div",{class:"modal-bg",onclick:e=>{ if(e.target===bg) close(); }},
     el("div",{class:"modal guide",role:"dialog","aria-modal":"true","aria-labelledby":"gt"},
-      el("div",{class:"guide-h"},el("div",{class:"eyebrow"},"Guidebook"),el("h2",{id:"gt"},u.title)), list, ok));
-  document.addEventListener("keydown",key); document.body.append(bg); ok.focus();
+      head, list, ok));
+  document.addEventListener("keydown",key); document.body.append(bg); ok.focus(); LevUI.swipe(head,bg.firstChild,close);
+}
+// Slides a sheet away. Taps go straight through while it leaves
+function closeSheet(bg){
+  const m=bg.firstChild; bg.style.pointerEvents="none"; bg.classList.add("bye"); m.removeAttribute("role"); m.style.transform="translateY(100%)";
+  setTimeout(()=>bg.remove(),reduceMotion?0:200);
 }
 
 // ---------- reward particles: a few, small, gone in half a second ----------
@@ -683,9 +742,9 @@ function flameBurst(node){
 // ---------- home: the path ----------
 const OFFS=[0,32,48,32,0,-32,-48,-32];
 // autoScrollUntil: the page may still scroll itself until then. Any touch, key or wheel cancels it.
-let showEarlier=false, autoScrollUntil=0, shownXP=null;
+let showEarlier=false, autoScrollUntil=0, shownXP=null, shownStreak=null, justDone=null;
 ["touchstart","wheel","keydown","pointerdown"].forEach(e=>addEventListener(e,()=>{autoScrollUntil=0;},{passive:true}));
-const CHEV_R='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const CHEV_R='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 // keepScroll: redraw in place instead of moving to the current lesson
 function home(keepScroll){
   if(!S.track){ trackPicker(); return; }
@@ -702,7 +761,7 @@ function home(keepScroll){
     const n=below.reduce((a,x)=>a+x.u.lessons.length,0), d=below.reduce((a,x)=>a+x.u.lessons.filter(l=>S.done[l.id]).length,0);
     app.append(el("button",{class:"review-toggle",type:"button","aria-expanded":showEarlier?"true":"false",onclick:()=>{sfx.tap();showEarlier=!showEarlier;home(true)}},
       el("span",{class:"rt-b"},el("span",{class:"rt-t"},"Review earlier levels"),el("span",{class:"rt-s"},names+" · "+d+" / "+n+" lessons done")),
-      el("span",{class:"rt-c"+(showEarlier?" open":""),html:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'})));
+      el("span",{class:"rt-c"+(showEarlier?" open":""),html:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'})));
     if(showEarlier){ below.forEach(x=>renderUnit(x.u,ctx,true)); app.append(el("div",{class:"lvl-divider"},el("span",{},lv.name+" level"))); }
   }
   mine.forEach(x=>renderUnit(x.u,ctx,false));
@@ -732,7 +791,7 @@ function home(keepScroll){
   autoScrollUntil=Date.now()+3000;
   setTimeout(glide,120);
 }
-const SNOW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>';
+const SNOW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>';
 function dayCard(){
   const st=liveStreak(), G=goalXP(), d=dailyXP(), pct=Math.min(100,Math.round(d/G*100)), risk=streakAtRisk(), doneToday=S.last===todayStr();
   let t, sub;
@@ -746,7 +805,8 @@ function dayCard(){
       el("div",{class:"dc-t"},t), el("div",{class:"dc-s"},sub),
       el("div",{class:"dc-n"},heroNum(el("div",{class:"hero-n"},num(d)),"of "+G+" XP today"),el("button",{type:"button",onclick:()=>{sfx.tap();goalPicker();}},"Change goal")),
       el("div",{class:"dc-bar",role:"progressbar","aria-label":"Daily goal","aria-valuemin":"0","aria-valuemax":String(G),"aria-valuenow":String(Math.min(d,G))},bar),
-      S.freezes?el("div",{class:"dc-row"},el("span",{class:"frz"},svg(SNOW),S.freezes+" streak freeze"+(S.freezes>1?"s":""))):null);
+      el("div",{class:"dc-row"},el("span",{class:"frz"},svg(ICON.heart),hearts()+(hearts()===1?" heart":" hearts")),
+        S.freezes?el("span",{class:"frz"},svg(SNOW),S.freezes+" streak freeze"+(S.freezes>1?"s":"")):null));
 }
 function renderUnit(u,ctx,review){
   const n=u.lessons.length, done=u.lessons.filter(l=>S.done[l.id]).length;
@@ -770,9 +830,10 @@ function renderUnit(u,ctx,review){
     const btn=el("button",{class:"node "+cls,type:"button","aria-label":l.title+", "+label,
       "aria-disabled":state==="locked"?"true":false,"aria-current":now?"step":false,
       onclick:(ev)=>{
-        if(state==="locked"){ sfx.wrong(); const x=ev.currentTarget; x.classList.remove("nope"); void x.offsetWidth; x.classList.add("nope");
+        if(state==="locked"){ sfx.wrong(); buzz(20); const x=ev.currentTarget; x.classList.remove("nope"); void x.offsetWidth; x.classList.add("nope");
           toast("Finish “"+u.lessons[i-1].title+"” first"); return; }
-        sfx.tap(); lessonIntro(u,l); },html:icon});
+        sfx.tap(); buzz(12); lessonIntro(u,l,ev.currentTarget); },html:l.id===justDone?ICON.play:icon});
+    if(l.id===justDone){ justDone=null; setTimeout(()=>LevUI.swap(btn,icon),reduceMotion?0:400); }
     const s=stop(now,{"data-lesson":l.id},btn,el("div",{class:"node-label"},l.title),
       now?el("div",{class:"node-cap","aria-hidden":"true"},ctx.started?"Up next":"Start here"):null);
     if(isDone) ctx.started=true;
@@ -794,23 +855,44 @@ function renderUnit(u,ctx,review){
 let L=null;
 const TIPS=["Questions you miss come back at the end.","First-try answers earn 10 XP.","Finish this lesson to unlock the next one.","Stuck? Tap \u201cNeed a hint?\u201d","Say the 'out loud' answers out loud. It helps."];
 let inLesson=false;
-function lessonIntro(u,l){
-  const n=l.questions.length, mins=Math.max(2,Math.round(n*0.6));
-  const ov=el("div",{class:"intro",role:"status","aria-live":"polite"},
+function lessonIntro(u,l,from){
+  if(document.querySelector(".intro")) return;
+  if(usesHearts(l)&&!hearts()){ noHearts(); return; }
+  const n=l.questions.length, mins=Math.max(2,Math.round(n*0.6)), resume=paused&&paused.l===l;
+  const ov=el("div",{class:"intro",role:"status","aria-live":"polite"},el("div",{},
     el("div",{class:"eyebrow"},(u.label||("Unit "+u.unit))),
-    el("div",{class:"it"},l.title),
-    el("div",{class:"is"},n+" questions · about "+mins+" min"),
-    el("div",{class:"ibar","aria-hidden":"true"},el("div",{})),
-    el("div",{class:"itip"},TIPS[Math.floor(Math.random()*TIPS.length)]));
+    el("div",{class:"hl"},l.title),
+    el("div",{class:"is"},resume?"Picking up where you left off":S.done[l.id]?n+" questions · practice, no hearts used":n+" questions · about "+mins+" min"),
+    el("div",{class:"itip"},TIPS[Math.floor(Math.random()*TIPS.length)])));
   let gone=false;
-  const go=()=>{ if(gone) return; gone=true; ov.remove(); startLesson(u,l); };
+  const go=()=>{ if(gone) return; gone=true; startLesson(u,l); if(reduceMotion){ ov.remove(); return; }
+    ov.style.pointerEvents="none"; ov.animate({opacity:[1,0]},{duration:140,fill:"both"}).onfinish=()=>ov.remove(); };
   ov.addEventListener("click",go);
-  document.body.append(ov);
-  setTimeout(go, reduceMotion?400:1600);
+  document.body.append(ov); morph(ov,from,true);
+  setTimeout(go, 1100);
+}
+
+// ---------- out of hearts ----------
+let paused=null;   // a lesson waiting for a heart: {…L, at: when it stopped}
+function noHearts(){
+  const all=unitsFor(S.track).flatMap(u=>u.lessons.filter(l=>S.done[l.id]).map(l=>({u,l}))), pick=all[Math.floor(Math.random()*all.length)];
+  const sub=el("p",{class:"pk-sub"}), row=el("div",{class:"hearts","aria-hidden":"true"}), acts=el("div",{class:"stack"});
+  const back=()=>{ sfx.tap(); home(); };
+  const draw=()=>{
+    const n=hearts();
+    row.replaceChildren(...Array.from({length:HEARTS},(_,i)=>el("span",{class:i<n?"on":"",html:ICON.heart})));
+    sub.textContent=n?"You have a heart again. Ready when you are.":"The next one is back in "+nextHeart()+"."+(pick?" Or practise a lesson you've finished to earn one now.":"")+(paused?" Your place in “"+paused.l.title+"” is saved.":"");
+    acts.replaceChildren(...(n?[el("button",{class:"btn",type:"button",onclick:back},"Keep learning")]:
+      [pick&&el("button",{class:"btn",type:"button",onclick:e=>{sfx.tap();lessonIntro(pick.u,pick.l,e.currentTarget);}},"Practise"),el("button",{class:"btn ghost",type:"button",onclick:back},"Back to path")]).filter(Boolean));
+  };
+  app.classList.remove("lesson-pad"); inLesson=false; L=null; draw();
+  app.replaceChildren(header(),el("div",{class:"picker"},el("div",{class:"pk-m"},bull("coffee")),el("h1",{class:"hl"},"Out of hearts for now"),sub,row,acts),tabbar());
+  window.scrollTo(0,0);
+  const t=setInterval(()=>{ if(!sub.isConnected){ clearInterval(t); return; } const n=hearts(); if(n||!S.hearts.n) draw(); if(n) clearInterval(t); },20000);
 }
 function confirmQuit(){
   if(document.querySelector(".modal-bg")) return;
-  const close=()=>bg.remove();
+  const close=()=>closeSheet(bg);
   const bg=el("div",{class:"modal-bg",onclick:(e)=>{ if(e.target===bg) close(); }},
     el("div",{class:"modal",role:"alertdialog","aria-modal":"true","aria-labelledby":"qt","aria-describedby":"qd"},
       el("h2",{id:"qt"},"Leave this lesson?"),
@@ -819,12 +901,13 @@ function confirmQuit(){
         el("button",{class:"btn",type:"button",onclick:()=>{sfx.tap();close();}},"Keep learning"),
         el("button",{class:"btn leave",type:"button",onclick:()=>{close();inLesson=false;L=null;home();}},"Leave lesson"))));
   document.body.append(bg);
-  bg.querySelector(".btn").focus();
+  bg.querySelector(".btn").focus(); LevUI.swipe(bg.querySelector("h2"),bg.firstChild,close);
 }
 window.addEventListener("popstate",()=>{ if(inLesson){ history.pushState({lesson:1},""); confirmQuit(); } });
 function startLesson(u,l){
   if(!inLesson){ inLesson=true; history.pushState({lesson:1},""); }
-  L={u,l,queue:l.questions.map(q=>({q,tries:0})),total:l.questions.length,doneCount:0,firstTry:0,xp:0,combo:0,best:0,picked:null,checked:false,t0:Date.now()};
+  if(paused&&paused.l===l){ L=paused; L.t0+=Date.now()-L.at; paused=null; }
+  else L={u,l,queue:l.questions.map(q=>({q,tries:0})),total:l.questions.length,doneCount:0,firstTry:0,xp:0,combo:0,best:0,picked:null,checked:false,t0:Date.now(),risk:usesHearts(l)};
   renderQ();
 }
 function renderQ(){
@@ -832,19 +915,20 @@ function renderQ(){
   L.picked=null; L.checked=false;
   if(q.options && !item.order) item.order=shuffle(q.options.map((t,i)=>i));
   const combo=el("div",{class:"combo"+(L.combo>=3?" hot":""),"aria-live":"polite"}, L.combo>=2?[svg(ICON.flame),String(L.combo)]:"");
+  const bar=el("div",{style:`width:${Math.max(4,Math.round(L.doneCount/L.total*100))}%`});
+  const hrt=L.risk?el("div",{class:"hrt",role:"img","aria-label":hearts()+" hearts left"},svg(ICON.heart),el("span",{},String(hearts()))):null;
   app.replaceChildren(el("div",{class:"top"},
     el("button",{class:"x",type:"button","aria-label":"Quit lesson",onclick:()=>confirmQuit(),html:ICON.x}),
     el("div",{class:"prog",role:"progressbar","aria-label":"Lesson progress","aria-valuemin":"0","aria-valuemax":String(L.total),"aria-valuenow":String(L.doneCount)},
-      el("div",{style:`width:${Math.max(4,Math.round(L.doneCount/L.total*100))}%`})),
-    combo));
-  app.append(el("div",{class:"eyebrow"},(item.tries?"Try again · ":"")+q.step),
-    el("h1",{class:"q"+(q.q.length>140?" long":"")},q.q));
-  const foot=el("div",{class:"foot"}); const fin=el("div",{class:"in"}); foot.append(fin);
+      bar), combo, hrt));
+  app.append(el("div",{class:"ques"},el("div",{class:"eyebrow"},(item.tries?"Try again · ":"")+q.step),
+    el("h1",{class:"q"+(q.q.length>140?" long":"")},q.q)));
+  const say=el("div",{}), foot=el("div",{class:"foot"}), fin=el("div",{class:"in"},el("div",{class:"fb","aria-live":"polite"},say)); foot.append(fin);
 
   if(q.options){
     const list=el("div",{class:"opts",role:"radiogroup","aria-label":"Answer choices"});
     item.order.forEach((oi,pos)=>{
-      const b=el("button",{class:"opt",type:"button",role:"radio","aria-checked":"false",style:`animation-delay:${pos*60}ms`,onclick:()=>{
+      const b=el("button",{class:"opt",type:"button",role:"radio","aria-checked":"false",style:`animation-delay:${(pos+1)*30}ms`,onclick:()=>{
         if(L.checked) return; L.picked=oi; sfx.tap();
         list.querySelectorAll(".opt").forEach(x=>{x.classList.remove("sel");x.setAttribute("aria-checked","false")});
         b.classList.add("sel"); b.setAttribute("aria-checked","true"); check.disabled=false;
@@ -861,16 +945,17 @@ function renderQ(){
         L.checked=true; const right=L.picked===q.answer;
         list.querySelectorAll(".opt").forEach(x=>{x.disabled=true; const i=+x.dataset.i;
           const mark=i===q.answer?"right":i===L.picked?"wrong":""; if(mark){ x.classList.add(mark); x.querySelector(".k").innerHTML=mark==="right"?ICON.check:ICON.x; }});
-        foot.className="foot "+(right?"ok":"bad");
         let gained=0;
         if(right){ gained=item.tries===0?10:5; L.xp+=gained; if(item.tries===0)L.firstTry++; L.combo++; L.best=Math.max(L.best,L.combo);
-          sfx.right(); floatXP(gained,list.querySelector(".opt.right")); sparks(list.querySelector(".opt.right"));
-          if(L.combo===3||L.combo===5||L.combo===8||L.combo===12){ setTimeout(()=>{sfx.combo();burst(L.combo+" in a row!")},250); }
-        } else { L.combo=0; sfx.wrong(); if(navigator.vibrate) navigator.vibrate(60); }
+          sfx.right(); buzz(12); bar.style.width=Math.round((L.doneCount+1)/L.total*100)+"%"; floatXP(gained,list.querySelector(".opt.right")); sparks(list.querySelector(".opt.right"));
+          if(L.combo===3||L.combo===5||L.combo===8||L.combo===12){ const run=L.combo; setTimeout(()=>{sfx.combo();burst(run+" in a row!")},250); }
+        } else { L.combo=0; sfx.wrong(); buzz([30,50,30]);
+          if(L.risk){ const n=hearts(); addHeart(-1); roll(hrt.lastChild,hearts(),{from:n}); hrt.classList.add("lost"); hrt.setAttribute("aria-label",hearts()+" hearts left"); } }
         const praise=["Nice!","Great job!","Exactly!","You got it!","Nailed it!"];
-        fin.prepend(el("div",{class:"verdict"},el("span",{class:"badge",html:right?ICON.check:ICON.x}),
+        say.replaceChildren(el("div",{class:"verdict"},el("span",{class:"badge",html:right?ICON.check:ICON.x}),
             right?(item.tries===0?praise[Math.floor(Math.random()*praise.length)]:"Got it this time!"):"Not quite"),
           el("p",{class:"exp"},q.exp));
+        foot.className="foot "+(right?"ok":"bad");
         check.textContent="Continue";
         setTimeout(()=>{const r=list.querySelector('.opt.right'); if(r){const fb=foot.getBoundingClientRect().top, rb=r.getBoundingClientRect().bottom; if(rb>fb-12) window.scrollBy({top:rb-fb+24,behavior:reduceMotion?'auto':'smooth'});}},320);
         L.lastRight=right;
@@ -884,9 +969,9 @@ function renderQ(){
     const reveal=el("button",{class:"btn",type:"button",onclick:()=>{
       sfx.tap();
       app.append(el("div",{class:"model"},el("b",{},"Model answer"),q.exp.replace(/^Model answer( structure)?[^:]*:\s*/i,"")));
-      fin.replaceChildren(el("div",{class:"row"},
-        el("button",{class:"btn ghost",type:"button",onclick:(e)=>{L.xp+=5;floatXP(5,e.currentTarget);sfx.right();setTimeout(()=>next(true),350)}},"Needs work"),
-        el("button",{class:"btn",type:"button",onclick:(e)=>{L.xp+=10;L.firstTry++;L.combo++;floatXP(10,e.currentTarget);sfx.right();setTimeout(()=>next(true),350)}},"Nailed it")));
+      reveal.replaceWith(el("div",{class:"row"},
+        el("button",{class:"btn ghost",type:"button",onclick:(e)=>{if(L.moving)return;L.xp+=5;floatXP(5,e.currentTarget);sfx.right();buzz(12);if(!L.moving){L.moving=true;setTimeout(()=>next(true),240)}}},"Needs work"),
+        el("button",{class:"btn",type:"button",onclick:(e)=>{if(L.moving)return;L.xp+=10;L.firstTry++;L.combo++;floatXP(10,e.currentTarget);sfx.right();buzz(12);if(!L.moving){L.moving=true;setTimeout(()=>next(true),240)}}},"Nailed it")));
       setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:reduceMotion?"auto":"smooth"}),50);
     }},"Show model answer");
     fin.append(reveal);
@@ -895,56 +980,62 @@ function renderQ(){
   window.scrollTo(0,0);
 }
 function next(right){
-  const item=L.queue.shift();
+  if(!L) return;
+  const item=L.queue.shift(); L.moving=false;
   if(right) L.doneCount++; else { item.tries++; L.queue.push(item); }
+  if(L.risk&&L.queue.length&&!hearts()){ paused=Object.assign(L,{at:Date.now()}); noHearts(); return; }
   if(L.queue.length) renderQ(); else finish();
 }
 function finish(){
   app.classList.remove('lesson-pad'); inLesson=false;
-  const bonus=20; L.xp+=bonus;
+  const bonus=20, practice=!!S.done[L.l.id], gotHeart=practice&&hearts()<HEARTS; L.xp+=bonus; if(gotHeart) addHeart(1); if(!practice) justDone=L.l.id;
   const before=dailyXP(), xpFrom=S.xp; addXP(L.xp); shownXP=S.xp; S.done[L.l.id]=true; const sr=bumpStreak(), newDay=sr.newDay; save();
-  const fresh=localBadges().filter(b=>!(S.badgesSeen||[]).includes(b)); S.badgesSeen=(S.badgesSeen||[]).concat(fresh); save();
+  const won=localBadges().filter(b=>!(S.badgesSeen||[]).includes(b)); S.badgesSeen=(S.badgesSeen||[]).concat(won); save();
   const goalHit=before<goalXP() && dailyXP()>=goalXP();
   sbAward(L.xp, L.l.id);
   const acc=Math.round(L.firstTry/L.total*100);
   const stars=acc>=90?3:acc>=60?2:1;
   const secs=Math.round((Date.now()-L.t0)/1000), time=Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0");
   const starRow=el("div",{class:"stars","aria-label":stars+" of 3 stars"});
-  for(let i=0;i<3;i++){const s=svg(ICON.star);s.classList.add(i<stars?"on":"off");s.style.animationDelay=(300+i*220)+"ms";starRow.append(s);}
-  const xpV=el("div",{class:"hero-n"},"+0"), accV=el("div",{class:"hero-n"},"0%"), timeV=el("div",{class:"hero-n"},time);
+  for(let i=0;i<3;i++){const s=svg(ICON.star);s.classList.add(i<stars?"on":"off");s.style.animationDelay=(200+i*100)+"ms";starRow.append(s);}
+  const C=2*Math.PI*44, xpV=el("div",{class:"hero-n"},"+0"), accV=el("div",{class:"hero-n"},"0%"), timeV=el("div",{class:"hero-n"},time);
+  const ring=svg(`<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44"/><circle class="arc" cx="48" cy="48" r="44" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>`);
   const gainedXP=L.xp, xp=xpStat(xpFrom); xp.box.classList.add("fin-xp");
   app.replaceChildren(header(xp.box), el("div",{class:"done-card"},
     el("h1",{class:"hl"},stars===3?"Perfect lesson!":"Lesson complete!"),
     starRow,
     el("div",{class:"fin-hero"},heroNum(xpV,"XP earned")),
     el("div",{class:"chips"},
-      el("div",{class:"chip"},heroNum(accV,"Accuracy")), el("div",{class:"chip"},heroNum(timeV,"Time"))),
-
+      el("div",{class:"chip"},heroNum(el("div",{class:"dial"},ring,accV),"First-try accuracy")), el("div",{class:"chip"},heroNum(el("div",{class:"dial"},timeV),"Time"))),
+    gotHeart ? el("p",{class:"fin-note"},"You earned a heart back. You have "+hearts()+".") : null,
     sbUser&&sbProfile ? el("p",{class:"fin-note"},"Added to this week's league.")
                       : el("a",{href:"network.html",class:"fin-note"},"Join the Network to count this XP in weekly leagues")),
     el("button",{class:"btn",type:"button",onclick:()=>{
       const items=[];
       if(newDay){
-        const n=liveStreak(), num=el("div",{class:"hero-n"},Math.max(0,n-1)+"d");
+        const n=liveStreak(), days=el("div",{class:"hero-n"},Math.max(0,n-1)+"d");
         items.push({h:n===1?"Streak started!":n+"-day streak!", sound:()=>sfx.combo(),
           p:sr.used?"A streak freeze saved your streak.":(sr.earned?"You earned a streak freeze for hitting "+n+" days. It covers a missed day.":(n===1?"Come back tomorrow to make it 2.":"You've learned "+n+" days in a row. Keep it going tomorrow.")),
-          body:el("div",{},bull("fist"),heroNum(num,"Day streak"),weekDots(n)),
-          after:bg=>setTimeout(()=>{ if(!bg.isConnected) return; flameBurst(num);countUp(num,Math.max(0,n-1),n,600,"","d"); num.classList.add("xpbump");},250)});
+          body:el("div",{},bull("fist"),heroNum(days,"Day streak"),weekDots(n)),
+          after:bg=>setTimeout(()=>{ if(!bg.isConnected) return; flameBurst(days); roll(days,n,{from:Math.max(0,n-1),suf:"d"}); buzz(12);},250)});
       }
       if(goalHit) items.push({h:"Daily goal reached!", p:"You earned "+dailyXP()+" XP today. Same time tomorrow?", sound:()=>sfx.done(),
         body:bull("fist"), after:()=>confetti()});
-      fresh.forEach(b=>{ const B=BADGES[b]; if(B) items.push({h:"New badge: "+B.n, p:B.d+". It shows on your Network profile.", sound:()=>sfx.combo(),
+      won.forEach(b=>{ const B=BADGES[b]; if(B) items.push({h:"New badge: "+B.n, p:B.d+". It shows on your Network profile.", sound:()=>sfx.combo(),
         body:el("div",{class:"medal","aria-hidden":"true"},bull("fist"),el("span",{},B.i)), after:()=>confetti()}); });
       celebrate(items, ()=>home());
     }},"Continue"));
-  sfx.done(); confetti();
+  sfx.done(); buzz([12,60,24]); confetti();
   setTimeout(()=>{ if(xpV.isConnected) flyCoins(xpV,xp.box); },600);
-  setTimeout(()=>countUp(xp.n,xpFrom,xpFrom+gainedXP,400),reduceMotion?0:900);
-  setTimeout(()=>{countUp(xpV,0,L.xp,900,"+");countUp(accV,0,acc,900,"","%")},250);
+  setTimeout(()=>roll(xp.n,xpFrom+gainedXP,{from:xpFrom}),reduceMotion?0:800);
+  setTimeout(()=>{ roll(xpV,gainedXP,{pre:"+"}); roll(accV,acc,{suf:"%"}); ring.lastElementChild.style.strokeDashoffset=C*(1-acc/100); },reduceMotion?0:160);
   window.scrollTo(0,0);
 }
+settleJoined();
 home();
-sbSync();
+let synced=sbSync();
+// Coming back with the phone's Back button can show this page as it was: pick up what changed on the other pages
+addEventListener("pageshow",e=>{ if(e.persisted&&!inLesson&&!document.querySelector(".celebrate,.done-card")){ S=fresh(); settleJoined(); home(true); synced=sbSync(); } });
 </script>
 </body>
 </html>
