@@ -17,8 +17,10 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
     `SITE_CSS`, `SITE_JS`). Shared styles come from `docs/assets/theme.css`. Edit them there, never in the generated HTML.
 - **Hand-maintained pages in `docs/`:** `learn.html` (lessons), `network.html` (social),
   `settings.html`, `terms.html`, `privacy.html`. Each is one file (HTML, CSS, JS) that also
-  loads the shared `assets/theme.js` and `assets/theme.css` (colours, header, buttons, tab bar, motion).
-  Every page except Terms and Privacy also loads `assets/ui.js` (`LevUI`): `roll` (odometer numbers), `pill` (sliding tab
+  loads the shared `assets/theme.js` and `assets/theme.css` (colours, fonts, header, buttons, tab bar, motion).
+  Shared files are loaded with a version (`theme.css?v=…`). **Whenever you change `theme.css`, `theme.js` or `ui.js`, change
+  that version in all five pages and in `ASSETS_VERSION` in `brief.py`**, or phones can mix a new page with an old saved file.
+  Every page except Terms and Privacy also loads `assets/ui.js` (`LevUI`): `roll` (numbers that count up), `pill` (sliding tab
   indicator), `morph` (a panel that grows out of what was tapped), `swap` (icon morph), `reorder` (rows sliding to new
   places), `toast` (with Undo), `swipe` (drag a sheet closed), `day` and `ago` (human dates). Reuse these.
   - Lesson content lives in `learn.html` as `const DATA = [...]` (units → lessons → questions).
@@ -69,7 +71,7 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
 
 ## Design system: "Modern Institutional"
 **This is THE design system. It overrides any older font, size, colour or mascot note here or in `PROMPTS.md`** (where that
-file says Lev, mint, green or Geist, read it as this section).
+file says mint, green or Geist, read it as this section; where it says Lev or a mascot, leave him out).
 
 - **Theme:** FT editorial prestige meets Bloomberg precision and Duolingo habit loops. Sharp, authoritative, high-status,
   late-night friendly. No bright, childish gamification colours.
@@ -97,7 +99,9 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
   Bull/bear cases, errors and delete buttons stay neutral.
 
-**Fonts** (Google Fonts, loaded with preconnect, `display=swap` and only the weights below).
+**Fonts.** Only these two, self-hosted in `docs/assets/fonts/` (declared in `theme.css`, preloaded in every page's head,
+`font-display:block` so a system font never flashes first). Never name another font in a page. The Inter file includes the
+symbols ▲ ▼ ← → ↗ ✓ ✗; any other symbol would fall back to the phone's own font, so use an SVG icon instead.
 - **Instrument Serif** (400): major screen titles (`.hl`), rank promotion banners and hero numbers (`.hero-n`), such as a
   streak `14d`, a multiple `14.2x` or XP `+250`. Line height 1.15. Hero numbers are gold with a small slate label
   underneath (`.hero-l`).
@@ -110,15 +114,14 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 **Titles and light:** `.hl` titles fade to slate at the end. One soft light beam (`.beam`) at most, and only on welcome,
 sign-in and celebration screens. Text that crosses it uses `--soft`, not `--muted`.
 
-**Mascot: the bull.** A small, occasional part of the app.
-- **Only on** celebrations (streak, daily goal, badge, chest), empty states, and the welcome and sign-in screens. Never on the
-  Learn path, Today, Settings, or any Network screen that has content. One per screen, 144 px or smaller, standing still.
-- **Character:** the 3D render from `mascot-bull.png`: a black bull in a black suit, white shirt and gold tie, with gold horns
-  and a gold nose ring. Never redraw him as a flat or hand-drawn illustration.
-- **Files** in `docs/assets/` (transparent WebP cutouts): `bull-tablet.webp` = explaining (welcome, sign-in),
-  `bull-coffee.webp` = waiting (empty states, check your inbox, offline), `bull-fist.webp` = celebrating. Use `bull("tablet")`
-  and so on. `logo.svg` is the gold bull-head mark for the header (`.mark` colours it); the favicon and app icon match it.
-  Videos use the same character: see `VIDEOS.md`.
+**No mascot.** The app has no character or illustrations anywhere. Empty states are short text with one clear action. The only
+bull is the logo: `logo.svg`, the small gold bull-head mark in the header (`.mark` colours it), and the matching favicon and
+app icon. The bull character in `VIDEOS.md` is for videos only.
+
+**Celebration screens** (streak, daily goal, badge, chest) all use `celebrate()` in `learn.html`: a gold hero number, a small slate
+label, a serif title, one line of text and one button at the bottom, with a single soft beam behind. The streak adds a
+minimal week row. No confetti, emoji or pictures. When several queue up, the backdrop and button stay and only the content
+crossfades.
 
 **Also**
 - Mobile-first: test at 390 px wide **in both themes**.
@@ -130,8 +133,8 @@ sign-in and celebration screens. Text that crosses it uses `--soft`, not `--mute
   illustrated scene. No 3D libraries or live 3D effects: they're slow on phones.
 - Motion: use the shared classes (`lv-in`, `lv-pop`, `lv-stagger`, `skel`, view transitions).
   Always respect `prefers-reduced-motion`. Animations should feel quick (under 0.5 s), never block taps.
-- Interaction patterns to use everywhere: pill buttons that shrink slightly when pressed, a sliding tab indicator, odometer-style number
-  counters, cards that expand into detail views, slide direction that follows tab/question order, morphing icons,
+- Interaction patterns to use everywhere: pill buttons that shrink slightly when pressed, a sliding tab indicator, numbers
+  that count up, cards that expand into detail views, slide direction that follows tab/question order, morphing icons,
   animated list re-sorting, touch-friendly drag and drop, and **interruptible** animations (always tappable or
   swipeable mid-way). For reversible actions (unfollow, leave club, remove cheer) act instantly and show an
   "Undo" toast instead of a confirmation; keep confirmations only for destructive actions like deleting an account.

@@ -1,5 +1,8 @@
 # Leveraged video playbook (soft launch on TikTok, Reels and Shorts)
 
+> **The bull character is for videos only. He is not part of the app's look.** The app has no mascot or illustrations. The only
+> bull in the app is the small gold bull-head logo mark. Don't add him to any app screen.
+
 Goal: short, fun finance explainers with **the Leveraged bull** that teach one thing fast and send people to Leveraged.
 
 ## How these videos are built
@@ -30,8 +33,8 @@ Only layer 1 is AI video. The rest is done in **CapCut** (free).
 - Style: clean 3D render, soft studio light, near-black background, gold highlights
 - Props: gold-edged tablet, black coffee cup, gold watch
 - Settings: trading floor, boardroom, corner office at night, library, coffee shop, interview room
-- Colours: Obsidian #0B0E14, Slate Charcoal #151B26, Champagne Gold #D4AF37 (matches the app). No green.
-- Three signature poses, the same as in the app: **tablet** (explaining), **coffee and watch** (waiting), **fist pump**
+- Colours: Obsidian #0B0E14, Slate Charcoal #151B26, Champagne Gold #D4AF37 (the app's colours). No green.
+- Three signature poses (videos only): **tablet** (explaining), **coffee and watch** (waiting), **fist pump**
   (celebrating)
 
 ## Copy-paste prompts

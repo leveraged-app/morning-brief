@@ -814,7 +814,7 @@ def build_html(today, nums, written, demo):
                  f'color:{DOWN};font-size:13px;">Sample numbers (demo mode), not real market data.</p>'
                  if demo else "")
     return f"""<!doctype html><html><body style="margin:0;background:#F6F5F1;">
-<div style="max-width:640px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:{INK};font-size:15px;">
+<div style="max-width:640px;margin:0 auto;font-family:Inter,Arial,Helvetica,sans-serif;color:{INK};font-size:15px;">
 <div style="background:{INK};color:#FFFFFF;padding:20px 24px;">
 <div style="font-size:12px;letter-spacing:1px;color:#B9BEC7;">MORNING BRIEF</div>
 <div style="font-size:22px;font-weight:700;margin-top:4px;">{html.escape(today)}</div>
@@ -852,6 +852,7 @@ def send_email(subject, text, html_body=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
+ASSETS_VERSION = "20261231e"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -1094,14 +1095,13 @@ def page(title, body, root, active):
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>{html.escape(title)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="{root}assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{root}assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="{root}assets/favicon.png">
 <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
-<script src="{root}assets/theme.js"></script>
-<link rel="stylesheet" href="{root}assets/theme.css">
-<script src="{root}assets/ui.js"></script>
+<script src="{root}assets/theme.js?v={ASSETS_VERSION}"></script>
+<link rel="stylesheet" href="{root}assets/theme.css?v={ASSETS_VERSION}">
+<script src="{root}assets/ui.js?v={ASSETS_VERSION}"></script>
 <style>{SITE_CSS}</style></head>
 <body><div class="wrap">
 <div class="appbar"><div class="brand"><span class="mark" aria-hidden="true"></span>{SITE_NAME}</div>
@@ -1501,7 +1501,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2026-12-31d"
+BRIEF_VERSION = "2026-12-31e"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."

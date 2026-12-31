@@ -1,4 +1,4 @@
-// Shared behaviour for every page: sliding tab indicator, rolling numbers, panels that grow out of what you tapped,
+// Shared behaviour for every page: sliding tab indicator, numbers that count up, panels that grow out of what you tapped,
 // undo messages and human dates. Every animation is short, can be interrupted, and is skipped with reduced motion.
 (function(){
   "use strict";
@@ -20,23 +20,16 @@
     return day(isoDay(t));
   }
 
-  // ---------- numbers that roll like an odometer. o: {from, pre, suf} ----------
+  // ---------- numbers that count up. o: {from, pre, suf}. Only ever writes a finished, formatted number ----------
   function roll(node,to,o){
-    o=o||{}; var from=o.from||0, pre=o.pre||"", suf=o.suf||"", text=pre+num(to)+suf, id=node._roll=(node._roll||0)+1;
-    if(still||from===to){ node.textContent=text; return; }
-    var a=num(from).replace(/\D/g,"").split("").reverse(), end=num(to), left=end.replace(/\D/g,"").length, strips=[];
-    node.textContent=pre;
-    end.split("").forEach(function(ch){
-      if(!/\d/.test(ch)){ node.append(ch); return; }
-      var i=--left, s=+(a[i]||0), e=+ch, n=(e-s+10)%10; if(!n&&i<a.length){ node.append(ch); return; }
-      var cell=make("od"), strip=make("od-s"); strip.setAttribute("aria-hidden","true");
-      for(var k=0;k<=n;k++) strip.append(make("",String((s+k)%10)));
-      cell.append(make("od-f",ch),strip); node.append(cell); strips.push([strip,n/(n+1)*100]);
+    o=o||{}; to=Number(to)||0; var from=Number(o.from)||0, id=node._roll=(node._roll||0)+1, t0=null, MS=560;
+    function put(v){ node.textContent=(o.pre||"")+num(v)+(o.suf||""); }
+    if(still||from===to){ put(to); return; }
+    put(from);
+    requestAnimationFrame(function step(t){
+      if(node._roll!==id) return; if(t0===null) t0=t;
+      var k=Math.min(1,(t-t0)/MS); put(Math.round(from+(to-from)*(1-Math.pow(1-k,3)))); if(k<1) requestAnimationFrame(step);
     });
-    node.append(suf);
-    var last=null; strips.forEach(function(x){ last=x[0].animate([{transform:"none"},{transform:"translateY(-"+x[1]+"%)"}],{duration:480,easing:EASE,fill:"both"}); });
-    var done=function(){ if(node._roll===id) node.textContent=text; };
-    if(last) last.onfinish=done; else done();
   }
 
   // ---------- the pill that slides under the chosen tab. Returns a function that moves it ----------
