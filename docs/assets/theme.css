@@ -2,9 +2,15 @@
    Change colours here only. 60% background, 30% cards, 10% gold.
    Gold: main buttons, active tabs, streaks, league places and hero numbers.
    Emerald and crimson: right/wrong answers and market up/down, nothing else. */
+/* The only two fonts in the app, served from our own site. "block" keeps text hidden for a moment instead of
+   flashing a system font. inter.woff2 includes the arrows and ticks we use; the -ext files cover rarer accents. */
+@font-face{font-family:"Inter";font-weight:400 600;font-display:block;src:url(fonts/inter.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-201F,U+2021-206F,U+20AC,U+2122,U+2190-2193,U+2197,U+2212,U+2215,U+2248,U+2260,U+2264-2265,U+25B2,U+25BC,U+2713,U+2717,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-weight:400 600;font-display:block;src:url(fonts/inter-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Instrument Serif";font-weight:400;font-display:block;src:url(fonts/instrument-serif.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-201F,U+2021-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Serif";font-weight:400;font-display:block;src:url(fonts/instrument-serif-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
   color-scheme:dark;
-  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --serif:"Instrument Serif",Inter,serif;
   --bg:#0B0E14; --card:#151B26; --card2:#1E2635; --line:#232B3A; --line2:#364154; --field:#718096;
   --ink:#F8FAFC; --soft:#CBD5E1; --muted:#94A3B8; --fade:#94A3B8;
   --gold:#D4AF37;                                /* champagne gold: fills and sparks */
@@ -30,7 +36,7 @@
 /* ---- base ---- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-bottom:calc(96px + var(--kb,0px))}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--ink)}
 a:active{opacity:.7}
@@ -95,16 +101,6 @@ footer a{color:var(--muted)}
 .toast-m{padding:8px 0;overflow-wrap:anywhere}
 .toast button{min-height:48px;margin-right:-16px;padding:0 16px;border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .toast button:active{opacity:.7}
-
-/* ---- rolling numbers (LevUI.roll) ---- */
-.od{position:relative;display:inline-block;clip-path:inset(0)}
-.od-f{visibility:hidden}
-.od-s{position:absolute;left:0;right:0;top:0;text-align:center;will-change:transform}
-.od-s>span{display:block}
-
-/* ---- mascot: welcome, sign-in, celebrations and empty states only. One per screen ---- */
-.bull{display:block;width:auto;height:144px;margin:0 auto}
-.empty .bull{height:112px;margin:0 0 16px}
 
 /* ---- tab bar ---- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom));view-transition-name:lv-tabbar}

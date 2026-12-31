@@ -5,19 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0E14">
 <title>Leveraged: Network</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js"></script>
-<link rel="stylesheet" href="assets/theme.css">
-<script src="assets/ui.js"></script>
+<script src="assets/theme.js?v=20261231e"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20261231e">
+<script src="assets/ui.js?v=20261231e"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 .hero{margin:40px 0 0}
 .sub{color:var(--soft);margin:0 0 32px;text-wrap:pretty}
-.hero>.bull{margin:0 0 24px}
 .wrap:has(.stats)~.beam,.beam:has(~.wrap .stats){display:none}
 .field{display:flex;flex-direction:column;gap:8px;margin:0 0 24px}
 .field label{font-size:14px;font-weight:600}
@@ -244,9 +242,7 @@ function liveStreak(p){
   const t = torontoNow().date, y = new Date(Date.parse(t + "T12:00:00Z") - 864e5).toISOString().slice(0, 10);
   return (p.last_active === t || p.last_active === y) ? p.streak : 0;
 }
-// The bull appears on the sign-in screens and in empty states only: tablet (explaining), coffee (waiting)
-function bull(pose){ return el("img", {class:"bull", src:"assets/bull-" + pose + ".webp", alt:"", width:{tablet:272, coffee:224}[pose], height:480}); }
-function emptyState(text){ return el("div", {class:"empty"}, bull("coffee"), text); }
+function emptyState(text){ return el("div", {class:"empty"}, text); }
 function stat(value, label, id){ return el("div", {class:"st", id: id || null}, value, el("div", {class:"hero-l"}, label)); }
 function rolled(value, suf = ""){ const n = el("div", {class:"hero-n"}, "0" + suf); requestAnimationFrame(() => roll(n, Number(value || 0), {suf})); return n; }
 function skeleton(n){ return el("div", {"aria-busy":"true", "aria-label":"Loading"}, Array.from({length:n || 4}, (_, i) => el("div", {class:"skel", style:"height:" + (i ? 64 : 32) + "px;margin-bottom:8px;width:" + (i ? 100 : 45) + "%"}))); }
@@ -311,7 +307,7 @@ async function openProfile(uid){
 // ---------- boot ----------
 async function boot(){
   if (!sb) {
-    app.replaceChildren(el("section", {class:"hero"}, bull("coffee"), el("h1", {class:"hl"}, "Network is offline"), el("p", {class:"sub"}, "We couldn't reach the Network service. Check your connection and refresh.")));
+    app.replaceChildren(el("section", {class:"hero"}, el("h1", {class:"hl"}, "Network is offline"), el("p", {class:"sub"}, "We couldn't reach the Network service. Check your connection and refresh.")));
     return;
   }
   const { data } = await sb.auth.getSession();
@@ -382,7 +378,7 @@ function signInError(error){
 function renderSignIn(sent){
   document.getElementById("pill").textContent = "Network";
   if (sent) {
-    app.replaceChildren(el("section", {class:"hero"}, bull("coffee"),
+    app.replaceChildren(el("section", {class:"hero"},
       el("div", {class:"eyebrow"}, "Check your inbox"),
       el("h1", {class:"hl"}, "We sent you a sign-in link"),
       el("p", {class:"sub"}, "Open the email from Leveraged on this device and tap the link. Check spam if it isn't there in a minute. It brings you straight back here, signed in."),
@@ -410,7 +406,7 @@ function renderSignIn(sent){
     renderSignIn(true);
   }}, el("div", {class:"field"}, el("label", {for:"email"}, "Email"), email), agreeRow, box, err, btn);
   app.replaceChildren(
-    el("section", {class:"hero"}, bull("tablet"), el("div", {class:"eyebrow"}, "Network"),
+    el("section", {class:"hero"}, el("div", {class:"eyebrow"}, "Network"),
       el("h1", {class:"hl"}, "Compete, compare and keep each other going"),
       el("p", {class:"sub"}, "Weekly leagues, school rankings, friends and a daily market call. Sign in with your email, no password needed."),
       form),
@@ -502,7 +498,7 @@ async function loadRank(){
   const { data } = await sb.rpc("league_week");
   const i = (data || []).findIndex(r => r.user_id === me.id);
   const box = document.querySelector("#myrank .hero-n");
-  if (box && i >= 0) roll(box, i + 1, {pre:"#", from: 0});
+  if (box && i >= 0) box.textContent = "#" + (i + 1);
 }
 
 function rowEl(rank, name, sub, right, mine, uid){
@@ -621,7 +617,7 @@ async function tabFeed(box){
     el("div", {class:"ph"}, el("h2", {}, "Feed"), el("span", {}, "You, friends and clubmates")),
     strip,
     error ? el("div", {class:"empty"}, "Couldn't load the feed. Try again soon.") : list,
-    lonely ? el("div", {class:"soon"}, posts.length ? null : el("div", {class:"empty"}, bull("coffee")), el("h3", {}, "Your feed is quiet"),
+    lonely ? el("div", {class:"soon"}, el("h3", {}, "Your feed is quiet"),
       el("p", {}, "Follow friends or join a club to see their lessons, streaks and badges here, and cheer them on."),
       el("div", {class:"acts"},
         el("button", {class:"btn-s on", type:"button", onclick: () => goTab("friends")}, "Find friends"),
@@ -774,7 +770,7 @@ async function tabCall(box){
   const hist = list.map(c => el("div", {class:"row"},
     el("div", {class:"who"}, el("div", {class:"n"}, LevUI.day(c.call_date)),
       el("div", {class:"s"}, "You said " + (c.pick === "up" ? "higher" : "lower"))),
-    el("span", {class:"res " + (c.result || "pending")}, c.result === "right" ? "✓ Right" : c.result === "wrong" ? "✕ Wrong" : c.result || "Pending")));
+    el("span", {class:"res " + (c.result || "pending")}, c.result === "right" ? "✓ Right" : c.result === "wrong" ? "× Wrong" : c.result || "Pending")));
   box.replaceChildren(el("div", {class:"panel"}, main,
     el("div", {class:"ph next"}, el("h2", {}, "Your calls"), el("span", {}, "Accuracy " + acc + (scored.length ? " · " + right + "/" + scored.length : ""))),
     hist.length ? el("div", {class:"list"}, hist) : el("div", {class:"empty"}, "Your past calls will show up here.")));
