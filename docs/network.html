@@ -9,14 +9,13 @@
 <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20261231g"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20261231g">
-<script src="assets/ui.js?v=20261231g"></script>
+<script src="assets/theme.js?v=20261231k"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20261231k">
+<script src="assets/ui.js?v=20261231k"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 .hero{margin:40px 0 0}
 .sub{color:var(--soft);margin:0 0 32px;text-wrap:pretty}
-.wrap:has(.stats)~.beam,.beam:has(~.wrap .stats){display:none}
 .field{display:flex;flex-direction:column;gap:8px;margin:0 0 24px}
 .field label{font-size:14px;font-weight:600}
 .field .hint{font-size:12px;color:var(--muted)}
@@ -38,190 +37,201 @@
 .tr[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--accent)}
 .agree{display:flex;gap:16px;align-items:flex-start;margin:0 0 16px;padding:4px 0;font-size:14px;color:var(--soft);cursor:pointer}
 .agree input{width:24px;height:24px;margin:0;accent-color:var(--accent);flex-shrink:0}
-/* profile header */
-.me{display:flex;align-items:center;gap:16px;cursor:pointer}
-.me:active{opacity:.7}
-.me>div:last-child{min-width:0}
-.av{width:56px;height:56px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:20px;letter-spacing:-.02em;color:var(--ink);flex-shrink:0}
-.av.sm{width:40px;height:40px;font-size:14px}
-.me .nm{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.me .meta{font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
-.st .hero-n{font-size:40px}
-/* section tabs */
-.segs{margin-top:32px}
+.soon{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:16px}
+.soon h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.soon p{margin:0;font-size:14px;color:var(--muted)}
+/* ---- everything above this line is the sign-in and set-up screens. Everything below is for people who are signed in ---- */
+.beam{display:none}.lit .beam{display:block}
+/* where you stand: your league place is the headline, and your picture opens your profile */
+.nh{margin:32px 0 0}
+.nh-t{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px}
+.nh-t .skel{width:200px;height:40px}
+.nh p{margin:8px 0 0;font-size:var(--t-sm);color:var(--muted)}
+.me{flex:none;padding:0;border:1px solid var(--line2);background:var(--card2);cursor:pointer;transition:transform .1s}
+.me:active{transform:scale(.94)}
+.av{display:flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:var(--t-md);font-weight:600;letter-spacing:-.02em}
+.av.sm{width:40px;height:40px;font-size:var(--t-sm)}
+.segs{margin-top:24px}
 #tabbody{margin-top:32px}
 .panel{animation:lv-side .28s cubic-bezier(.2,.8,.2,1)}
 .ph{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 16px}
-.ph h2{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.35;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ph span{font-size:14px;color:var(--muted);flex:none}
-.ph.next{margin-top:48px}
-/* one card style */
-.list,.call,.cl-card,.cl-form,.codebox,.soon,.post,.note{background:var(--card);border:1px solid var(--line);border-radius:16px}
-.list{padding:8px 16px}
-.row{position:relative;display:flex;align-items:center;gap:16px;padding:12px 0}
-.row.mine::before{content:"";position:absolute;z-index:0;inset:4px -8px;border-radius:12px;background:var(--tint)}
-.row.mine>*{position:relative}
-.row.tap{cursor:pointer}
-.row.tap:active{opacity:.7}
-.rk{width:24px;text-align:center;font-size:14px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
-.rk.top{color:var(--accent);font-size:20px;letter-spacing:-.02em}
-.who{flex:1;min-width:0}
-.who .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who .s{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.xp{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.xp small{font-size:12px;font-weight:400;color:var(--muted)}
-/* league tier, zones and last week's result */
-.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 24px;padding:0;list-style:none}
-.ladder li{padding-top:8px;border-top:4px solid var(--card2);font-size:12px;font-weight:600;color:var(--muted)}
+.ph h2{margin:0;min-width:0;font-size:var(--t-lg);font-weight:600;letter-spacing:-.02em;line-height:1.35;overflow-wrap:anywhere}
+.ph>span{flex:none;font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
+.ph.mid{align-items:center}.ph.next{margin-top:var(--gap)}
+.btn.sm{width:auto;min-height:48px;padding:0 24px}
+.cap{margin:16px 0 0;font-size:var(--t-sm);color:var(--muted);text-wrap:pretty}
+/* a person, a school, a club or a day: one row on the page */
+.row{position:relative;display:flex;align-items:center;gap:16px;min-height:64px;padding:12px 0}
+.row.tap{width:100%;border:0;background:none;text-align:left;cursor:pointer;transition:opacity var(--fast)}
+.row.tap:active,.who.tap:active{opacity:.6}
+button.row.tap:not(:first-child){border-top:1px solid var(--line)}
+.who{flex:1;min-width:0}.who.tap{cursor:pointer}
+.who .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .s{font-size:var(--t-sm);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who.full .n{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.rk{flex:none;width:24px;font-weight:600;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.xp{flex:none;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.xp small{font-size:var(--t-cap);font-weight:400;color:var(--muted)}
+.go{flex:none;display:flex;color:var(--muted)}.go svg{width:20px;height:20px}
+/* you, on any list: a quiet grey row, with the place in gold */
+.row.mine{border-color:transparent}.row.mine+*{border-color:transparent}
+.row.mine::before{content:"";position:absolute;z-index:0;inset:0 -8px;border-radius:var(--r-in);background:var(--card2)}
+.row.mine>*{position:relative}.row.mine .av{background:var(--bg)}
+.row.mine .rk{color:var(--accent)}.row.mine .s,.row.mine small{color:var(--soft)}
+/* league: the four tiers, how far to the next place, and who moves */
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.ladder li{padding-top:8px;border-top:4px solid var(--card2);font-size:var(--t-cap);color:var(--muted)}
 .ladder li.past{border-color:var(--line2)}
-.ladder li.on{border-color:var(--accent);color:var(--accent)}
-.left{font-variant-numeric:tabular-nums}
-.zone{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:12px;font-weight:600;color:var(--muted)}
-.zone::after{content:"";flex:1;height:1px;background:var(--line2)}
-.zone span{width:24px;text-align:center}
-.moved{margin:0 0 32px}
-.moved h2{margin:4px 0;font-family:var(--serif);font-size:32px;font-weight:400;line-height:1.15;letter-spacing:-.01em}
-.moved p{margin:0;font-size:14px;color:var(--soft)}
-/* friend streak, invites and nudges */
-.note{display:flex;align-items:center;gap:16px;margin-bottom:8px;padding:16px;font-size:14px;color:var(--soft)}
-.note>div:not(.post-ic,.av){flex:1;min-width:0}
-.note b{display:block;font-size:16px;font-weight:600;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
-.note.wrapped{flex-wrap:wrap}.note.wrapped .acts{flex:1 0 100%;display:flex;gap:8px}
-.notes{margin-bottom:16px}
-.duo{padding:24px;margin-bottom:32px}
-.duo .hero-l{overflow-wrap:anywhere}
-.duo .row:first-of-type{margin-top:8px}
-.duo h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
-.duo p{margin:0;font-size:14px;color:var(--soft)}
-.duo .btn-s{margin-top:16px}.duo .row .btn-s{margin-top:0}
-.duo .link{margin:8px 0 -8px}
+.ladder li.on{border-color:var(--accent);font-weight:600;color:var(--ink)}
+.chase{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:24px 0 16px}
+.chase p{margin:0;min-width:0;font-size:var(--t-sm);color:var(--soft);text-wrap:pretty}
+.chase b{display:block;font-size:var(--t-md);font-weight:600;color:var(--ink)}
+.chase .btn{flex:none}
+.zone{display:flex;align-items:center;gap:16px;padding:12px 0;font-size:var(--t-cap);color:var(--muted)}
+.zone span{flex:none;width:24px;text-align:center}
+.moved{margin:0 0 32px;padding:var(--pad)}
+.moved h2{margin:0 0 4px;font-size:var(--t-lg);font-weight:600;letter-spacing:-.02em}
+.moved p{margin:0;font-size:var(--t-sm);color:var(--soft)}
+/* something waiting for an answer: who it's from, then the buttons */
+.notes{display:grid;gap:8px;margin:0 0 24px}
+.note{padding:16px}
+.note-h{display:flex;align-items:center;gap:16px;font-size:var(--t-sm);color:var(--soft)}
+.note-h>div:last-child{min-width:0}
+.note b{display:block;font-size:var(--t-md);font-weight:600;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;margin-top:16px}
+.acts>*{flex:1}.acts .btn-s{min-height:48px;margin:0}
+/* friend streak */
+.duo{padding:var(--pad);margin:0 0 32px}
+.duo .hero-n{font-size:var(--t-hero);line-height:1}
+.duo .hero-l{margin:4px 0 8px;font-size:var(--t-sm);overflow-wrap:anywhere}
+.duo h3{margin:0 0 4px;font-size:var(--t-md);font-weight:600}
+.duo p{margin:0;font-size:var(--t-sm);color:var(--muted);text-wrap:pretty}
+.duo>.btn-s{margin-top:16px}
+.duo .link{margin:0 0 -8px}
 .duo .fold .row:first-child{margin-top:8px}
-.st-day{font-size:14px;color:var(--muted)}
-.bell{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin-right:-8px;border-radius:50%;border:1px solid var(--line2);background:none;cursor:pointer;transition:transform .1s}
+.bell{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:none;cursor:pointer;transition:transform .1s}
 .bell:active{transform:scale(.92);background:var(--card2)}
-.bell:disabled{border-color:transparent;color:var(--muted);cursor:default;transform:none;background:none}
+.bell:disabled,.bell.done{border-color:transparent;color:var(--muted);cursor:default;transform:none;background:none}
 .bell svg{width:20px;height:20px}
-.xp.two{text-align:right}.xp.two .fl{display:flex;justify-content:flex-end}
-.podium-note{font-size:14px;color:var(--muted);margin:16px 0 0}
-.empty{color:var(--muted);padding:16px 0}
-.btn-s.on{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
-.btn-s.on:active{opacity:.88}
-.fl{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-weight:600;font-size:14px}
-.fl span{display:flex}
-.search{margin:0 0 16px}
-.call{padding:24px}
-.call .eyebrow{color:var(--muted)}
-.call .q{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin:8px 0}
-.call .qs{font-size:14px;color:var(--muted);margin:0}
+.btn-s:disabled,.btn-s.quiet{border-color:var(--line);color:var(--muted)}
+.search{margin:0 0 8px}
+.none{margin:16px 0;font-size:var(--t-sm);color:var(--muted)}
+/* market call: only the arrow is green or red */
+.call{padding:var(--pad)}
+.call h2{margin:0;font-size:var(--t-xl);font-weight:600;letter-spacing:-.02em;line-height:1.3;text-wrap:balance}
+.call p{margin:8px 0 0;font-size:var(--t-sm);color:var(--muted)}
 .ud{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
-.ub{min-height:80px;border-radius:16px;border:1px solid var(--line2);background:none;font-size:20px;font-weight:600;letter-spacing:-.02em;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .1s}
-.ub.up{color:var(--ok)}.ub.down{color:var(--bad)}
-.ub:active{transform:scale(.97);border-color:currentColor;background:var(--card2)}
-.ub small{font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
-.res{font-size:14px;font-weight:600;text-transform:capitalize;color:var(--muted)}
-.res.right{color:var(--ok)}.res.wrong{color:var(--bad)}
+.ub{display:flex;align-items:center;justify-content:center;gap:12px;min-height:72px;border-radius:var(--r-in);border:1px solid var(--line2);background:var(--card2);font-size:var(--t-lg);font-weight:600;letter-spacing:-.02em;cursor:pointer;transition:transform .1s}
+.ub:active{transform:scale(.97)}
+.ub i{font-style:normal;font-size:var(--t-md)}
+.ub.up i{color:var(--ok)}.ub.down i{color:var(--bad)}
+.res{display:flex;align-items:center;gap:8px;font-size:var(--t-sm);font-weight:600}
+.res svg{width:20px;height:20px}
+.res.right svg{color:var(--ok)}.res.wrong svg{color:var(--bad)}.res.pending{font-weight:400;color:var(--muted)}
 /* clubs */
-.cl-card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:16px;margin-bottom:8px;cursor:pointer;transition:transform .1s}
-.cl-card:active{transform:scale(.98)}
-.soon .empty{padding:0}
-.soon{padding:24px;margin-top:16px}
-/* the + button opens into the create and join form */
-.plus{width:44px;height:44px;margin:-8px 0;border-radius:50%;border:1px solid var(--line2);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
-.plus svg{width:20px;height:20px}
-.plus:active{background:var(--card2)}
-.plus[aria-expanded="true"]{transform:rotate(45deg)}
-.ph.mid{align-items:center}
-.cl-form{padding:24px;margin-bottom:16px}
-.cl-form .or{margin:24px 0 0}
-.soon h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
-.soon p{margin:0;font-size:14px;color:var(--muted)}
+.cl-form{padding:var(--pad);margin:0 0 24px}
+.cl-form label{display:block;font-weight:600}
 .cl-form .input{margin:8px 0}
-.cl-form label{font-weight:600}
-.soon .acts{display:flex;gap:8px;margin-top:16px}
-.codebox{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;margin-bottom:16px}
-.codebox .cd{font-size:24px;font-weight:600;letter-spacing:.16em;line-height:1.35;font-variant-numeric:tabular-nums}
-.codebox .lb{font-size:12px;color:var(--muted)}
+.cl-form .or{margin-top:24px}
+.codebox{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px var(--pad);margin:0 0 16px}
+.codebox .cd{font-size:var(--t-xl);font-weight:600;letter-spacing:.12em;line-height:1.35}
+.codebox .lb{font-size:var(--t-sm);color:var(--muted)}
+.backlink{display:flex;align-items:center;min-height:44px;margin:-16px 0 8px;padding:0;border:0;background:none;color:var(--muted);font-size:var(--t-sm);font-weight:600;cursor:pointer}
 .backlink::before{content:"";width:8px;height:8px;margin:0 8px 0 4px;border:solid;border-width:0 0 2px 2px;transform:rotate(45deg)}
 .backlink:active{color:var(--ink)}
-.backlink{display:flex;align-items:center;background:none;border:0;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;min-height:44px;padding:0}
-.center{margin-top:32px}
-/* feed */
-.cheers{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 16px}
-.cheers::-webkit-scrollbar{display:none}
-.cheer{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid var(--line2);font-size:14px;animation:lv-pop .3s backwards}
-.cheer b,.post-t b{font-weight:600;color:var(--ink)}
-.post{padding:16px;margin-bottom:8px}
-.post-h{display:flex;align-items:center;gap:16px}
-.post-h .who{min-height:44px;cursor:pointer}
-.post-ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:var(--card2);color:var(--muted)}
+.leave{margin-top:24px}
+/* feed: what happened, when, and a way to cheer it on */
+.post{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;padding:16px 0 8px}
+.post-ic{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--card2);color:var(--muted);font-family:var(--serif);font-size:18px;line-height:1}
 .post-ic.streak{color:var(--accent)}
 .post-ic svg{width:20px;height:20px}
-.post-t{margin:16px 0 0;color:var(--soft)}
-.post-time{font-size:12px;color:var(--muted)}
-.reacts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
-.rx{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;transition:transform .1s}
+.post-t{display:flex;align-items:center;min-height:44px;color:var(--soft);cursor:pointer;overflow-wrap:anywhere;transition:opacity var(--fast)}
+.post-t:active{opacity:.6}
+.post-t b{font-weight:600;color:var(--ink)}
+.post-f{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:0 16px;min-height:48px}
+.post-time{font-size:var(--t-sm);color:var(--muted)}
+.reacts{display:flex;align-items:center;gap:8px;margin-right:-12px}
+.reacts.open{flex:1 0 100%;order:1;margin:0;padding:0 0 8px}
+.rx{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid transparent;background:none;cursor:pointer;transition:transform .1s}
 .rx:active{transform:scale(.92)}
-.rx b{font-size:12px;font-weight:600;color:var(--muted)}
-.rx.on{border-color:var(--accent);background:var(--tint)}.rx.on b{color:var(--accent)}
+.reacts.open .rx{border-color:var(--line2)}
+.rx b{font-size:var(--t-cap);font-weight:600;color:var(--soft)}
+.rx.on,.reacts.open .rx.on{border-color:var(--ink);background:var(--card2)}
+.rx.say{border-color:transparent!important;font-size:var(--t-sm);font-weight:600;color:var(--soft)}
+.reacts.open .say{margin-left:auto}
+.cheered{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:var(--t-sm);color:var(--soft)}
+.cheered b{font-weight:600;color:var(--ink)}
 .more{margin-top:16px}
+/* loading rows, in the shape of the real ones */
+.sk{display:flex;align-items:center;gap:16px;min-height:64px}
+.sk .skel:first-child{flex:none;width:40px;height:40px;border-radius:50%}
+.sk .skel:last-child{flex:1;height:16px;border-radius:8px}
 /* profile sheet */
-.cover{height:104px;margin:-40px -24px 0}
+.cover{height:104px;margin:-40px calc(var(--pad)*-1) 0}
 .sheet.cov .grab{position:relative;z-index:1}.sheet.cov .grab::before{background:var(--ink);opacity:.5}
 .c-slate{background:var(--cover-slate)}.c-navy{background:var(--cover-navy)}.c-steel{background:var(--cover-steel)}.c-plum{background:var(--cover-plum)}.c-bronze{background:var(--cover-bronze)}.c-graphite{background:var(--cover-graphite)}
-.pf-top.cov{display:block}
-.pf-av{display:flex;justify-content:space-between;align-items:flex-end;margin:-24px 0 8px}
-.pf-av .av{width:64px;height:64px;border:4px solid var(--card)}
-.pf-av .btn-s{margin-bottom:-8px}
-.sws{display:flex;justify-content:space-between;gap:4px;margin:0 0 24px}
+.x{position:absolute;z-index:2;top:12px;right:12px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
+.x:active{opacity:.6}.x svg{width:24px;height:24px}
+.pf-av{display:flex;justify-content:space-between;align-items:flex-end;min-height:64px}
+.pf-av.on{margin-top:-24px}.pf-av.on .btn-s{margin-bottom:-12px}
+.pf-av .av{width:64px;height:64px;font-size:var(--t-lg)}
+.pf-av.on .av{border:4px solid var(--card)}
+.pf-nm{margin:16px 0 0;font-family:var(--serif);font-size:var(--t-title);font-weight:400;line-height:1.1;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}
+.pf-sub{margin:8px 0 0;font-size:var(--t-sm);color:var(--muted);text-wrap:pretty}
+.pf-acts{display:flex;gap:8px;margin-top:24px}
+.pf-acts .btn{flex:1;min-height:48px;padding:0 16px}.pf-acts .btn-s{min-height:48px}
+.pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px;margin:32px 0 0}
+.pf-stats .hero-n{font-family:Inter,sans-serif;font-size:var(--t-lg);font-weight:600;letter-spacing:-.02em;line-height:1.35;color:var(--ink);font-variant-numeric:tabular-nums}
+.pf-stats .hero-l{font-size:var(--t-sm)}
+.sheet h3{margin:var(--gap) 0 0;font-size:var(--t-lg);font-weight:600;letter-spacing:-.02em}
+.sheet h3+*{margin-top:8px}
+.sheet h4{margin:24px 0 0;font-size:var(--t-sm);font-weight:400;color:var(--muted)}
+/* customize */
+.look h3{font-size:var(--t-md);margin-top:32px}
+.look .hint{margin:8px 0 0;font-size:var(--t-sm);color:var(--muted)}
+.sws{display:flex;justify-content:space-between}
 .sw{width:44px;height:44px;padding:4px;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer;transition:transform .1s}
 .sw:active{transform:scale(.92)}.sw i{display:block;width:100%;height:100%;border-radius:50%}
-.sw[aria-checked="true"]{border-color:var(--accent)}
+.sw[aria-checked="true"]{border-color:var(--ink)}
 .pins{display:flex;flex-wrap:wrap;gap:8px}
-.pin{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;background:none;font-size:14px;font-weight:600;cursor:pointer;transition:transform .1s}
+.pin{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line2);border-radius:999px;background:none;color:var(--soft);font-size:var(--t-sm);font-weight:600;cursor:pointer;transition:transform .1s}
 .pin:active{transform:scale(.96)}
-.pin[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--accent)}
-.look{padding-top:24px}
-.look .hint{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.pin span{position:relative;display:flex;color:var(--muted)}.pin svg{width:16px;height:16px}
+.pin[aria-pressed="true"],.pin[aria-pressed="true"] span{color:var(--ink)}
+.pin[aria-pressed="true"]{border-color:var(--ink);background:var(--card2)}
+/* badges: the number you reached, like the badge screen in Learn */
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px;margin:16px 0 0}
 .show3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:24px}
-.show3 .bdg{padding:16px 8px;border-radius:12px;background:var(--card2)}
-.show3 .bi{background:none}
-.pf-acts{display:flex;gap:8px;margin-top:24px}
-.pf-acts .btn{flex:1;min-height:48px;padding:0 16px}
-.recent{margin:0 0 32px}
-.recent .row{padding:8px 0;font-size:14px;color:var(--soft)}
-.recent .row b{font-weight:600;color:var(--ink)}
-.recent .empty{padding:0;font-size:14px}
-.sheet-bg{position:fixed;inset:0;z-index:50;background:var(--scrim);animation:fadein2 .2s;display:flex;align-items:flex-end;justify-content:center}
-.sheet-bg{transition:opacity .2s}.sheet-bg.bye{opacity:0;pointer-events:none}.sheet-bg.bye .sheet{transform:translateY(100%)}
-.sheet{transition:transform .2s ease-in;width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:16px 16px 0 0;padding:8px 24px calc(24px + env(safe-area-inset-bottom));animation:sheetup .3s cubic-bezier(.2,.9,.2,1)}
-.grab{height:32px;margin:-8px -24px 8px;padding:12px 0;cursor:grab}
+.show3 .bdg{padding:16px 8px;border-radius:var(--r-in);background:var(--card2)}
+.bdg{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:none;color:var(--soft);font-size:var(--t-cap);line-height:1.35;text-align:center;cursor:pointer;transition:opacity var(--fast)}
+.bdg:active{opacity:.6}
+.bi{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border:1px solid var(--field);border-radius:50%;color:var(--ink);font-family:var(--serif);font-size:var(--t-xl);line-height:1}
+.bi svg{width:24px;height:24px}
+.bdg.off{color:var(--muted)}.bdg.off .bi{border-color:var(--line2);border-style:dashed;color:var(--muted)}
+.sheet-bg{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:var(--scrim);animation:fadein2 .2s;transition:opacity .2s}
+.sheet-bg.bye{opacity:0;pointer-events:none}.sheet-bg.bye .sheet{transform:translateY(100%)}
+.sheet{position:relative;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:8px var(--pad) calc(32px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:var(--r) var(--r) 0 0;transition:transform .2s ease-in;animation:sheetup .3s cubic-bezier(.2,.9,.2,1)}
+.sheet:focus{outline:none}
+.grab{height:32px;margin:-8px calc(var(--pad)*-1) 8px;padding:12px 0;cursor:grab}
 .grab::before{content:"";display:block;width:40px;height:4px;margin:0 auto;border-radius:999px;background:var(--line2)}
-.pf-top{display:flex;align-items:center;gap:16px}
-.pf-top>div:last-child{min-width:0}
-.pf-nm{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}
-.pf-sub{font-size:14px;color:var(--muted)}
-.pf-tags{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
-.pf-tags span{font-size:12px;padding:4px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--soft)}
-.pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:32px 0 16px}
-.pf-stats .st .hero-n{font-size:32px}
-.pf-follow{display:flex;gap:16px;font-size:14px;color:var(--muted);margin:0 0 32px}
-.pf-follow b{color:var(--ink);font-weight:600}
-.sec-h{margin:0 0 16px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px;margin:0 0 32px}
-.bdg{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:12px;color:var(--soft);line-height:1.3}
-.bdg .bi{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--card2);border:1px solid var(--accent);animation:lv-pop .3s backwards}
-.bdg.off{color:var(--muted)}.bdg.off .bi{filter:grayscale(1);opacity:.4;border-color:var(--line2)}
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fadein2{from{opacity:0}}
+/* on a computer: where you stand and the sections stay on the left, and the section you picked is on the right */
+@media (min-width:1000px){
+  .ncols{display:grid;grid-template-columns:320px minmax(0,640px);column-gap:96px;align-items:start}
+  .nside{position:sticky;top:32px}
+  .segs.tabrow{flex-direction:column;margin:32px 0 0;padding:0;overflow:visible}
+  .segs.tabrow button{padding:0 24px;font-size:var(--t-md);text-align:left}
+  #tabbody{margin-top:40px}
+}
 </style>
 </head>
 <body>
 <div class="beam" aria-hidden="true"></div>
 <div class="wrap">
   <div class="appbar"><div class="brand"><span class="mark" aria-hidden="true"></span>Leveraged</div><div class="barr"><span class="pill" id="pill">Network</span><a class="gear" href="settings.html" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></div>
-  <main id="app"><div class="hero" role="status" aria-label="Loading"><div class="skel" style="height:56px"></div><div class="skel" style="height:64px;margin-top:32px"></div><div class="skel" style="height:240px;margin-top:32px"></div></div></main>
-  <footer>For education only, not investment advice.<br><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:leveragedbrief@gmail.com">Contact</a></footer>
+  <main id="app"><div class="nh" role="status" aria-label="Loading"><div class="nh-t"><div class="skel"></div></div><div class="skel" style="height:44px;margin-top:40px"></div><div class="skel" style="height:240px;margin-top:32px"></div></div></main>
+  <footer>For education only, not investment advice.<span class="flinks"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:leveragedbrief@gmail.com">Contact</a></span></footer>
 </div>
 <nav class="tabbar" aria-label="Main"><div class="in">
   <a href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Today</a>
@@ -241,16 +251,17 @@ const LOCAL_KEY = "leveraged-learn-v1";
 const SCHOOLS = ["Wilfrid Laurier (Lazaridis)","Waterloo","Western (Ivey)","Queen's (Smith)","Toronto (Rotman)","York (Schulich)","McGill (Desautels)","UBC (Sauder)","TMU (Ted Rogers)","McMaster (DeGroote)","Ottawa (Telfer)","Carleton (Sprott)","Concordia (John Molson)","Alberta","Calgary (Haskayne)","Guelph (Lang)","Brock (Goodman)","Dalhousie (Rowe)","Other"];
 const TRACKS = {ib:"Investment Banking", consulting:"Consulting", accounting:"Accounting", markets:"ER & Markets"};
 const LESSONS = {"uI1l1": {"t": "Stocks, bonds and indexes", "u": "Markets 101"}, "uI1l2": {"t": "Money basics", "u": "Markets 101"}, "uI1l3": {"t": "Reading market news", "u": "Markets 101"}, "u0l1": {"t": "Interest rates and central banks", "u": "How markets move"}, "u0l2": {"t": "Bond yields", "u": "How markets move"}, "u0l3": {"t": "Oil and commodities", "u": "How markets move"}, "u0l4": {"t": "Currencies and the loonie", "u": "How markets move"}, "u0l5": {"t": "Earnings season", "u": "How markets move"}, "u0l6": {"t": "Economic data", "u": "How markets move"}, "u1l1": {"t": "The income statement", "u": "Accounting"}, "u1l2": {"t": "The balance sheet", "u": "Accounting"}, "u1l3": {"t": "The cash flow statement", "u": "Accounting"}, "u1l4": {"t": "Linking the 3 statements", "u": "Accounting"}, "u1l5": {"t": "Single-step changes", "u": "Accounting"}, "u1l6": {"t": "Multi-step scenarios", "u": "Accounting"}, "uC1l1": {"t": "What a case interview is", "u": "Case interview basics"}, "uC1l2": {"t": "Structuring and MECE", "u": "Case interview basics"}, "uC1l3": {"t": "Common frameworks", "u": "Case interview basics"}, "uC3l1": {"t": "Behavioural answers", "u": "Fit interviews"}, "uC3l2": {"t": "Why consulting", "u": "Fit interviews"}, "uA1l1": {"t": "What an audit is", "u": "Audit basics"}, "uA1l2": {"t": "Materiality and risk", "u": "Audit basics"}, "uA1l3": {"t": "Assertions and evidence", "u": "Audit basics"}, "uA3l1": {"t": "The Big 4 and service lines", "u": "Big 4 interviews"}, "uA3l2": {"t": "Big 4 interview questions", "u": "Big 4 interviews"}, "u2l1": {"t": "Equity value", "u": "Equity value & EV"}, "u2l2": {"t": "Enterprise value", "u": "Equity value & EV"}, "u2l3": {"t": "Diluted shares", "u": "Equity value & EV"}, "u2l4": {"t": "The EV bridge", "u": "Equity value & EV"}, "u2l5": {"t": "Which multiple to use", "u": "Equity value & EV"}, "u3l1": {"t": "The main valuation methods", "u": "Valuation"}, "u3l2": {"t": "Comparable companies", "u": "Valuation"}, "u3l3": {"t": "Precedent transactions", "u": "Valuation"}, "u3l4": {"t": "Valuation multiples", "u": "Valuation"}, "u3l5": {"t": "Putting it together", "u": "Valuation"}, "u4l1": {"t": "DCF basics", "u": "DCF"}, "u4l2": {"t": "Unlevered free cash flow", "u": "DCF"}, "u4l3": {"t": "The discount rate (WACC)", "u": "DCF"}, "u4l4": {"t": "Terminal value", "u": "DCF"}, "u4l5": {"t": "What moves a DCF", "u": "DCF"}, "u5l1": {"t": "Why companies buy", "u": "Merger model"}, "u5l2": {"t": "Accretion and dilution", "u": "Merger model"}, "u5l3": {"t": "Paying with cash, debt or stock", "u": "Merger model"}, "u5l4": {"t": "Deal accounting", "u": "Merger model"}, "u6l1": {"t": "What an LBO is", "u": "LBO"}, "u6l2": {"t": "Sources and uses", "u": "LBO"}, "u6l3": {"t": "Paying down debt", "u": "LBO"}, "u6l4": {"t": "LBO returns", "u": "LBO"}, "u7l1": {"t": "The sell-side process", "u": "The M&A deal process"}, "u7l2": {"t": "Bids and agreements", "u": "The M&A deal process"}, "u7l3": {"t": "Pitch books & comps", "u": "The M&A deal process"}, "uC2l1": {"t": "Market sizing", "u": "Market sizing & case math"}, "uC2l2": {"t": "Breakeven and margins", "u": "Market sizing & case math"}, "uC2l3": {"t": "Case math", "u": "Market sizing & case math"}, "uC4l1": {"t": "Profitability cases", "u": "Frameworks & synthesis"}, "uC4l2": {"t": "Market entry & pricing", "u": "Frameworks & synthesis"}, "uC4l3": {"t": "Synthesis", "u": "Frameworks & synthesis"}, "uA2l1": {"t": "IFRS vs ASPE", "u": "Key standards: IFRS & ASPE"}, "uA2l2": {"t": "Revenue recognition (IFRS 15)", "u": "Key standards: IFRS & ASPE"}, "uA2l3": {"t": "Leases and long-lived assets", "u": "Key standards: IFRS & ASPE"}, "uA4l1": {"t": "Planning the audit", "u": "Audit in practice"}, "uA4l2": {"t": "Controls and testing", "u": "Audit in practice"}, "uA4l3": {"t": "Wrapping up the audit", "u": "Audit in practice"}, "uP1l1": {"t": "Deferred taxes and NOLs", "u": "Advanced accounting & EV"}, "uP1l2": {"t": "Stock comp and investments", "u": "Advanced accounting & EV"}, "uP1l3": {"t": "Convertibles and dilution", "u": "Advanced accounting & EV"}, "uP2l1": {"t": "DCF fine-tuning", "u": "Advanced valuation & DCF"}, "uP2l2": {"t": "Betas and capital structure", "u": "Advanced valuation & DCF"}, "uP2l3": {"t": "Special situations", "u": "Advanced valuation & DCF"}, "uP3l1": {"t": "Advanced M&A", "u": "Advanced M&A, LBO & restructuring"}, "uP3l2": {"t": "Advanced LBO", "u": "Advanced M&A, LBO & restructuring"}, "uP3l3": {"t": "Restructuring", "u": "Advanced M&A, LBO & restructuring"}, "uPCl1": {"t": "Pricing and growth cases", "u": "Advanced cases"}, "uPCl2": {"t": "Case math under pressure", "u": "Advanced cases"}, "uPCl3": {"t": "Synthesis", "u": "Advanced cases"}, "uPAl1": {"t": "Consolidation and investments", "u": "Advanced reporting & audit"}, "uPAl2": {"t": "Impairment and deferred taxes", "u": "Advanced reporting & audit"}, "uPAl3": {"t": "Audit judgment", "u": "Advanced reporting & audit"}, "uM1l1": {"t": "What equity research does", "u": "Equity research basics"}, "uM1l2": {"t": "Reading a research report", "u": "Equity research basics"}, "uM1l3": {"t": "Valuation multiples", "u": "Equity research basics"}, "uM2l1": {"t": "Asset classes", "u": "Global markets 101"}, "uM2l2": {"t": "Markets around the world", "u": "Global markets 101"}, "uM2l3": {"t": "Sales & trading", "u": "Global markets 101"}, "uM3l1": {"t": "Sector KPIs", "u": "Reading a company like an analyst"}, "uM3l2": {"t": "Building the earnings model", "u": "Reading a company like an analyst"}, "uM3l3": {"t": "Earnings calls & guidance", "u": "Reading a company like an analyst"}, "uM4l1": {"t": "Rates and the curve", "u": "Macro & cross-asset"}, "uM4l2": {"t": "Currencies & commodities", "u": "Macro & cross-asset"}, "uM4l3": {"t": "Risk-on, risk-off", "u": "Macro & cross-asset"}, "uM5l1": {"t": "The thesis", "u": "Building a stock pitch"}, "uM5l2": {"t": "Valuing the idea", "u": "Building a stock pitch"}, "uM5l3": {"t": "Pitching it", "u": "Building a stock pitch"}, "uM6l1": {"t": "Risk & return", "u": "Portfolio & trading desk"}, "uM6l2": {"t": "Options basics", "u": "Portfolio & trading desk"}, "uM6l3": {"t": "Bonds & hedging", "u": "Portfolio & trading desk"}};
+// m: what the badge shows, a number like the badge screen in Learn, or the name of an icon in MARKS
 const BADGES = {
-  first_lesson:{n:"First steps",d:"Finish your first lesson",i:"🎓"}, lessons_10:{n:"Getting serious",d:"Finish 10 lessons",i:"📚"},
-  lessons_50:{n:"Bookworm",d:"Finish 50 lessons",i:"🧠"}, lessons_100:{n:"Centurion",d:"Finish 100 lessons",i:"🏛️"},
-  streak_3:{n:"On a roll",d:"Reach a 3-day streak",i:"🔥"}, streak_7:{n:"Week warrior",d:"Reach a 7-day streak",i:"⚡"},
-  streak_30:{n:"Unstoppable",d:"Reach a 30-day streak",i:"🌋"}, streak_100:{n:"Legend",d:"Reach a 100-day streak",i:"👑"},
-  xp_1k:{n:"1K club",d:"Earn 1,000 XP",i:"💎"}, xp_5k:{n:"High flyer",d:"Earn 5,000 XP",i:"🚀"}, xp_25k:{n:"Whale",d:"Earn 25,000 XP",i:"🐋"},
-  caller_5:{n:"Market caller",d:"Get 5 market calls right",i:"📈"}, caller_25:{n:"Oracle",d:"Get 25 market calls right",i:"🔮"},
-  league_top3:{n:"Podium",d:"Finish top 3 in a weekly league",i:"🏆"}, club_founder:{n:"Founder",d:"Start a club",i:"🏁"},
-  connector:{n:"Connector",d:"Follow 5 people",i:"🤝"}, popular:{n:"Crowd favourite",d:"Get 10 followers",i:"⭐"},
-  cheerleader:{n:"Hype squad",d:"Cheer 25 posts",i:"📣"}
+  first_lesson:{n:"First steps",d:"Finish your first lesson",m:"1"}, lessons_10:{n:"Getting serious",d:"Finish 10 lessons",m:"10"},
+  lessons_50:{n:"Bookworm",d:"Finish 50 lessons",m:"50"}, lessons_100:{n:"Centurion",d:"Finish 100 lessons",m:"100"},
+  streak_3:{n:"On a roll",d:"Reach a 3-day streak",m:"3d"}, streak_7:{n:"Week warrior",d:"Reach a 7-day streak",m:"7d"},
+  streak_30:{n:"Unstoppable",d:"Reach a 30-day streak",m:"30d"}, streak_100:{n:"Legend",d:"Reach a 100-day streak",m:"100d"},
+  xp_1k:{n:"1K club",d:"Earn 1,000 XP",m:"1K"}, xp_5k:{n:"High flyer",d:"Earn 5,000 XP",m:"5K"}, xp_25k:{n:"Whale",d:"Earn 25,000 XP",m:"25K"},
+  caller_5:{n:"Market caller",d:"Get 5 market calls right",m:"5"}, caller_25:{n:"Oracle",d:"Get 25 market calls right",m:"25"},
+  league_top3:{n:"Podium",d:"Finish top 3 in a weekly league",m:"podium"}, club_founder:{n:"Founder",d:"Start a club",m:"club"},
+  connector:{n:"Connector",d:"Follow 5 people",m:"people"}, popular:{n:"Crowd favourite",d:"Get 10 followers",m:"10"},
+  cheerleader:{n:"Hype squad",d:"Cheer 25 posts",m:"25"}
 };
 const RX = {fire:"🔥", clap:"👏", bull:"🐂", hundred:"💯"};
 const LEVELS = {intern:"Intern", analyst:"Analyst", partner:"Partner"};
@@ -290,6 +301,7 @@ function torontoNow(){
   const hr = parseInt(new Intl.DateTimeFormat("en-US", {timeZone:"America/Toronto", hour:"numeric", hourCycle:"h23"}).format(d), 10);
   return {date, weekend: wd === "Sat" || wd === "Sun", hour: hr, wd};
 }
+const resets = d => d === 1 ? "Resets tomorrow" : "Resets in " + d + " days";
 function daysLeftInWeek(){ const map = {Mon:7, Tue:6, Wed:5, Thu:4, Fri:3, Sat:2, Sun:1}; return map[torontoNow().wd] || 7; }
 function liveStreak(p){
   if (p && p.freezes != null && p.last_active) { const t = torontoNow().date; const g = Math.round((new Date(t + "T12:00:00Z") - new Date(p.last_active + "T12:00:00Z")) / 864e5); return g <= 1 + p.freezes ? (p.streak || 0) : 0; }
@@ -297,10 +309,19 @@ function liveStreak(p){
   const t = torontoNow().date, y = new Date(Date.parse(t + "T12:00:00Z") - 864e5).toISOString().slice(0, 10);
   return (p.last_active === t || p.last_active === y) ? p.streak : 0;
 }
-function emptyState(text){ return el("div", {class:"empty"}, text); }
-function stat(value, label, id){ return el("div", {class:"st", id: id || null}, value, el("div", {class:"hero-l"}, label)); }
+// Empty and error messages: what happened, then one thing to do
+function note(title, text, btn){ return el("div", {class:"lv-state"}, el("h3", {}, title), el("p", {}, text), btn || null); }
+function failed(what){ const n = note("Couldn't load " + what, "Check your connection, then try again.", el("button", {class:"btn-s", type:"button", onclick: () => load()}, "Try again")); n.setAttribute("role", "alert"); return n; }
+const lessonBtn = () => el("a", {class:"btn sm", href:"learn.html"}, "Do a lesson");
+// One main button per screen: the first one keeps its colour and the rest become outlines
+function oneMain(box){ box.querySelectorAll(".btn:not(.ghost)").forEach((b, i) => { if (i) b.classList.add("ghost"); }); }
+function stat(value, label){ return el("div", {}, value, el("div", {class:"hero-l"}, label)); }
 function rolled(value, suf = ""){ const n = el("div", {class:"hero-n"}, "0" + suf); requestAnimationFrame(() => roll(n, Number(value || 0), {suf})); return n; }
-function skeleton(n){ return el("div", {"aria-busy":"true", "aria-label":"Loading"}, Array.from({length:n || 4}, (_, i) => el("div", {class:"skel", style:"height:" + (i ? 64 : 32) + "px;margin-bottom:8px;width:" + (i ? 100 : 45) + "%"}))); }
+function skeleton(n){ return el("div", {role:"status", "aria-label":"Loading"}, Array.from({length:n || 4}, () => el("div", {class:"sk"}, el("div", {class:"skel"}), el("div", {class:"skel"})))); }
+const nth = n => n + (["th", "st", "nd", "rd"][(n % 100 >> 3 ^ 1) && n % 10] || "th");
+const count = (n, one) => num(n) + " " + one + (Number(n) === 1 ? "" : "s");
+const line = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const CROSS = line('<path d="M6 6l12 12M18 6L6 18"/>'), NEXT = line('<path d="M9 6l6 6-6 6"/>');
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 // Follows and unfollows at once: the plus turns into a tick, and unfollowing offers Undo
@@ -308,7 +329,7 @@ function followBtn(p, on, cls, changed){
   let want = on, saved = on, busy = false;
   const ic = el("span", {style:"position:relative;display:flex", html: on ? TICK : PLUS}), tx = el("span", {}, on ? "Following" : "Follow");
   const b = el("button", {type:"button", "aria-label": (on ? "Following " : "Follow ") + p.display_name, "aria-pressed": on ? "true" : "false"}, ic, tx);
-  const look = () => { b.className = cls + (want ? (cls === "btn" ? " ghost" : "") : " on"); };
+  const look = () => { b.className = cls + (want ? (cls === "btn" ? " ghost" : " quiet") : ""); };
   function show(v){ want = v; look(); LevUI.swap(ic, v ? TICK : PLUS); tx.textContent = v ? "Following" : "Follow"; b.setAttribute("aria-pressed", v ? "true" : "false"); b.setAttribute("aria-label", (v ? "Following " : "Follow ") + p.display_name); }
   // Quick taps are saved one after another, and only the last choice counts
   async function save(){
@@ -365,10 +386,10 @@ async function streakAct(fn, p, okText){
 }
 function invites(t){
   return t.streak ? [] : t.invites.map(p => { const acts = el("div", {class:"acts"},
-      el("button", {class:"btn-s on", type:"button", onclick: () => { acts.inert = true; streakAct("start_friend_streak", p, "Friend streak started"); }}, "Start"),
+      el("button", {class:"btn sm", type:"button", onclick: () => { acts.inert = true; streakAct("start_friend_streak", p, "Friend streak started"); }}, "Start streak"),
       el("button", {class:"btn-s", type:"button", onclick: () => { acts.inert = true; streakAct("end_friend_streak", p, "Invite turned down"); }}, "Not now"));
-    return el("div", {class:"note wrapped"}, el("div", {class:"av sm", "aria-hidden":"true"}, initials(p.display_name)),
-      el("div", {}, el("b", {}, p.display_name), "Wants to start a friend streak with you."), acts); });
+    return el("div", {class:"note lv-card"}, el("div", {class:"note-h"}, el("div", {class:"av sm", "aria-hidden":"true"}, initials(p.display_name)),
+      el("div", {}, el("b", {}, p.display_name), "Wants to start a friend streak with you")), acts); });
 }
 // Ending waits out the 5 seconds to undo before it's sent
 let ending = null;
@@ -380,21 +401,21 @@ function duoCard(t){
   const p = t.streak && t.streak.user_id !== ending ? t.streak : null;
   if (p) {
     const f = t.friends.find(x => x.user_id === p.user_id) || p, tick = done => done ? "Done today" : "Not yet today";
-    return el("div", {class:"call duo"}, rolled(p.days, "d"), el("div", {class:"hero-l"}, "Friend streak with " + p.display_name),
+    return el("div", {class:"duo lv-card"}, rolled(p.days), el("div", {class:"hero-l"}, "day streak with " + p.display_name),
       el("div", {class:"row"}, el("div", {class:"av sm", "aria-hidden":"true"}, initials(profile.display_name)), el("div", {class:"who"}, el("div", {class:"n"}, "You"), el("div", {class:"s"}, tick(t.me_done))),
-        t.me_done ? null : el("a", {class:"btn-s on", href:"learn.html"}, "Do a lesson")),
+        t.me_done ? null : lessonBtn()),
       el("div", {class:"row"}, el("div", {class:"av sm", "aria-hidden":"true"}, initials(p.display_name)), el("div", {class:"who"}, el("div", {class:"n"}, firstName(p)), el("div", {class:"s"}, tick(f.done))),
         f.done ? null : nudgeBtn(f, true)),
       el("button", {class:"link", type:"button", onclick: () => endStreak(p)}, "End streak"));
   }
-  if (t.asked) return el("div", {class:"call duo"}, el("h3", {}, "Friend streak"), el("p", {}, "Waiting for " + t.asked.display_name + " to say yes."),
+  if (t.asked) return el("div", {class:"duo lv-card"}, el("h3", {}, "Friend streak"), el("p", {}, "Waiting for " + t.asked.display_name + " to say yes."),
     el("button", {class:"btn-s", type:"button", onclick: e => { e.currentTarget.disabled = true; streakAct("end_friend_streak", t.asked, "Invite taken back"); }}, "Take back"));
   if (!t.friends.length || t.invites.length) return null;
   const fold = el("div", {class:"fold", id:"duofold"}, el("div", {}, t.friends.map(f => el("div", {class:"row"}, el("div", {class:"av sm", "aria-hidden":"true"}, initials(f.display_name)),
     el("div", {class:"who"}, el("div", {class:"n"}, f.display_name), el("div", {class:"s"}, "@" + f.username)),
     el("button", {class:"btn-s", type:"button", "aria-label":"Ask " + f.display_name, onclick: e => { e.currentTarget.disabled = true; streakAct("start_friend_streak", f, "Invite sent to " + firstName(f)); }}, "Ask")))));
   const b = el("button", {class:"btn-s", type:"button", "aria-expanded":"false", "aria-controls":"duofold", onclick: () => { const on = fold.classList.toggle("open"); b.setAttribute("aria-expanded", on ? "true" : "false"); }}, "Choose friend");
-  return el("div", {class:"call duo"}, el("h3", {}, "Friend streak"), el("p", {}, "Team up with one friend. It grows on every day you both do a lesson."), b, fold);
+  return el("div", {class:"duo lv-card"}, el("h3", {}, "Friend streak"), el("p", {}, "Team up with one friend. It grows on every day you both do a lesson."), b, fold);
 }
 
 // Recent activity comes from the feed, so it only ever shows what you're already allowed to see there
@@ -408,7 +429,7 @@ async function recentPosts(uid){
 }
 function recentRow(a){
   const t = postText(a).slice(1); t[0] = t[0].trim().replace(/^./, c => c.toUpperCase()) + " ";
-  return el("div", {class:"row"}, postIcon(a), el("div", {class:"who"}, t, el("div", {class:"post-time"}, ago(a.created_at))));
+  return el("div", {class:"row"}, postIcon(a), el("div", {class:"who full"}, t, el("div", {class:"post-time"}, ago(a.created_at))));
 }
 // Cover colour and featured badges. Changes show at once and save one after another
 function lookEditor(look, earned, redraw){
@@ -419,63 +440,74 @@ function lookEditor(look, earned, redraw){
     look.cover = k; sws.forEach(b => b.setAttribute("aria-checked", b.title === n ? "true" : "false")); redraw(); save(); }}, el("i", {class:"c-" + k})));
   const pins = earned.map(k => el("button", {class:"pin", type:"button", "aria-pressed": look.pins.includes(k) ? "true" : "false", onclick: e => {
     if (look.pins.includes(k)) look.pins = look.pins.filter(x => x !== k); else if (look.pins.length === 3) { toast("You can feature 3 badges. Tap one to remove it."); return; } else look.pins = look.pins.concat(k);
-    e.currentTarget.setAttribute("aria-pressed", look.pins.includes(k) ? "true" : "false"); redraw(); save(); }}, el("span", {"aria-hidden":"true"}, BADGES[k].i), BADGES[k].n));
-  return el("div", {class:"look"}, el("div", {class:"sec-h"}, "Cover colour"), el("div", {class:"sws", role:"radiogroup", "aria-label":"Cover colour"}, sws),
-    el("div", {class:"sec-h"}, "Featured badges"), earned.length ? el("div", {class:"pins"}, pins) : null,
-    el("p", {class:"hint"}, earned.length ? "Pick up to 3 to show at the top of your profile." : "Finish your first lesson to earn a badge."));
+    e.currentTarget.setAttribute("aria-pressed", look.pins.includes(k) ? "true" : "false"); LevUI.swap(e.currentTarget.firstChild, look.pins.includes(k) ? TICK : PLUS); redraw(); save(); }}, el("span", {html: look.pins.includes(k) ? TICK : PLUS}), BADGES[k].n));
+  return el("div", {class:"look"}, el("h3", {}, "Cover colour"), el("div", {class:"sws", role:"radiogroup", "aria-label":"Cover colour"}, sws),
+    el("h3", {}, "Featured badges"),
+    el("p", {class:"hint"}, earned.length ? "Pick up to 3 to show at the top of your profile." : "Finish your first lesson to earn a badge."), earned.length ? el("div", {class:"pins", style:"margin-top:16px"}, pins) : null);
 }
 
+// A badge. Tapping it says how it's earned
+function badge(k, on){
+  const b = BADGES[k], mark = el("div", {class:"bi", "aria-hidden":"true"}, MARKS[b.m] ? "" : b.m); if (MARKS[b.m]) mark.innerHTML = MARKS[b.m];
+  return el("button", {class:"bdg" + (on ? "" : " off"), type:"button", onclick: () => toast(b.d)}, mark, el("span", {}, b.n));
+}
 async function openProfile(uid){
   if (!uid) return;
   document.querySelectorAll(".sheet-bg").forEach(x => x.remove());
-  const opener = document.activeElement, grab = el("div", {class:"grab"});
-  const sheet = el("div", {class:"sheet", role:"dialog", "aria-modal":"true", "aria-label":"Profile", tabindex:"-1"}, grab, skeleton(4));
+  const opener = document.activeElement, grab = el("div", {class:"grab"}), shut = el("button", {class:"x", type:"button", "aria-label":"Close", html: CROSS, onclick: () => close()});
+  const sheet = el("div", {class:"sheet", role:"dialog", "aria-modal":"true", "aria-label":"Profile", tabindex:"-1"}, grab, shut, skeleton(5));
   const close = () => { document.removeEventListener("keydown", esc); sheet.style.transform = ""; bg.classList.add("bye"); setTimeout(() => bg.remove(), reduceMotion ? 0 : 200); if (opener && opener.isConnected) opener.focus({preventScroll:true}); };
   const bg = el("div", {class:"sheet-bg", onclick: (e) => { if (e.target === bg) close(); }}, sheet);
   const esc = (e) => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", esc);
   document.body.append(bg); sheet.focus({preventScroll:true}); LevUI.swipe(grab, sheet, close);
   const [{ data: c, error }, look, today] = await Promise.all([sb.rpc("profile_card", {p_user: uid}), ask("profile_look", {p_user: uid}), friendsToday()]);
-  if (error || !c) { sheet.replaceChildren(grab, el("div", {class:"empty"}, "Couldn't load this profile.")); return; }
+  if (error || !c) { const again = failed("this profile"); again.querySelector("button").replaceWith(el("button", {class:"btn-s", type:"button", onclick: () => openProfile(uid)}, "Try again"));
+    sheet.replaceChildren(grab, shut, el("div", {style:"height:24px"}), again); return; }
   const mine = new Set(c.badges || []);
-  const badgeKeys = c.is_me ? Object.keys(BADGES) : Object.keys(BADGES).filter(k => mine.has(k));
-  const grid = el("div", {class:"bgrid"}, badgeKeys.map((k, i) => {
-    const b = BADGES[k], on = mine.has(k);
-    return el("div", {class:"bdg" + (on ? "" : " off"), title: b.d}, el("div", {class:"bi", style:"animation-delay:" + (i * 40) + "ms", "aria-hidden":"true"}, b.i), b.n);
-  }));
+  const earned = Object.keys(BADGES).filter(k => mine.has(k)), left = c.is_me ? Object.keys(BADGES).filter(k => !mine.has(k)) : [];
   const vals = [["streak", "Day streak"], ["best_streak", "Best streak"], ["xp_total", "Total XP"], ["lessons", "Lessons"], ["xp_week", "XP this week"], [c.is_me ? "freezes" : "nbadges", c.is_me ? "Streak freezes" : "Badges"]];
   c.nbadges = (c.badges || []).length;
   const statEls = vals.map(([k, l]) => { return stat(rolled(c[k], /streak$/.test(k) ? "d" : ""), l); });
   const fbtn = c.is_me ? null : followBtn(c, !!c.is_following, "btn", () => { kept.friends_today = null; if (tab === "friends" && !document.querySelector("#tabbody input:focus")) load(); });
-  const av = el("div", {class:"av"}, initials(c.display_name)), who = el("div", {}, el("div", {class:"pf-nm"}, c.display_name + (c.is_me ? " (you)" : "")), el("div", {class:"pf-sub"}, "@" + c.username + (c.school ? " · " + c.school : "")));
-  let top = [el("div", {class:"pf-top"}, av, who)], fold = null; const shown = el("div", {});
+  const av = el("div", {class:"av", "aria-hidden":"true"}, initials(c.display_name)), who = el("h2", {class:"pf-nm"}, c.display_name);
+  let top = [el("div", {class:"pf-av"}, av), who], fold = null; const shown = el("div", {});
   if (look) {
     look.pins = look.pins.filter(k => mine.has(k) && BADGES[k]); if (!COVERS[look.cover]) look.cover = "slate";
     const cover = el("div", {"aria-hidden":"true"}), draw = () => { cover.className = "cover c-" + look.cover;
-      shown.replaceChildren(...(look.pins.length ? [el("div", {class:"show3", "aria-label":"Featured badges", role:"group"}, look.pins.map(k => el("div", {class:"bdg", title: BADGES[k].d}, el("div", {class:"bi", "aria-hidden":"true"}, BADGES[k].i), BADGES[k].n)))] : [])); };
+      shown.replaceChildren(...(look.pins.length ? [el("div", {class:"show3", "aria-label":"Featured badges", role:"group"}, look.pins.map(k => badge(k, true)))] : [])); };
     draw(); sheet.classList.add("cov");
-    if (c.is_me) fold = el("div", {class:"fold", id:"pflook"}, el("div", {}, lookEditor(look, Object.keys(BADGES).filter(k => mine.has(k)), draw)));
+    if (c.is_me) fold = el("div", {class:"fold", id:"pflook"}, el("div", {}, lookEditor(look, earned, draw)));
     const edit = fold && el("button", {class:"btn-s", type:"button", "aria-expanded":"false", "aria-controls":"pflook", onclick: () => { const on = fold.classList.toggle("open"); edit.setAttribute("aria-expanded", on ? "true" : "false"); edit.textContent = on ? "Done" : "Customize"; }}, "Customize");
-    top = [cover, el("div", {class:"pf-top cov"}, el("div", {class:"pf-av"}, av, edit), who)];
+    top = [cover, el("div", {class:"pf-av on"}, av, edit), who];
   }
-  const friend = !c.is_me && today && today.friends.find(f => f.user_id === uid), recent = el("div", {class:"recent"}, el("div", {class:"skel", style:"height:56px"}));
-  sheet.replaceChildren(grab, ...top, fold || "",
-    el("div", {class:"pf-tags"}, [look && TIERS[look.tier] ? TIERS[look.tier] + " league" : null, TRACKS[c.track], LEVELS[c.level], "Joined " + new Date(c.joined).toLocaleDateString("en-CA", {month:"short", year:"numeric"})].filter(Boolean).map(t => el("span", {}, t))),
+  const friend = !c.is_me && today && today.friends.find(f => f.user_id === uid), recent = el("div", {class:"lv-list"}, el("div", {class:"sk"}, el("div", {class:"skel"}), el("div", {class:"skel"})));
+  const about = [TRACKS[c.track], LEVELS[c.level] && LEVELS[c.level] + " level"].filter(Boolean).join(", ");
+  sheet.replaceChildren(grab, shut, ...top,
+    el("p", {class:"pf-sub"}, "@" + c.username + (c.school ? ", " + c.school : "")),
+    el("p", {class:"pf-sub"}, (about ? about + ". " : "") + (look && TIERS[look.tier] ? TIERS[look.tier] + " league. " : "") + "Joined " + new Date(c.joined).toLocaleDateString("en-CA", {month:"short", year:"numeric"}) + "."),
+    el("p", {class:"pf-sub"}, count(c.followers, "follower") + ", " + num(c.following) + " following"),
+    fold || "",
     fbtn ? el("div", {class:"pf-acts"}, fbtn, friend && !friend.done ? nudgeBtn(friend, true) : null) : "",
     shown,
     el("div", {class:"pf-stats"}, statEls),
-    el("div", {class:"pf-follow"}, el("span", {}, el("b", {}, String(c.followers)), c.followers === 1 ? " follower" : " followers"), el("span", {}, el("b", {}, String(c.following)), " following")),
-    el("div", {class:"sec-h"}, "Recent activity"), recent,
-    el("div", {class:"sec-h"}, "Badges · " + mine.size + (c.is_me ? " of " + Object.keys(BADGES).length : "")),
-    badgeKeys.length ? grid : el("div", {class:"empty"}, "No badges yet."));
+    el("h3", {}, "Recent activity"), recent,
+    el("h3", {}, "Badges"),
+    earned.length ? el("div", {class:"bgrid"}, earned.map(k => badge(k, true))) : el("p", {class:"none"}, "No badges yet."),
+    ...(left.length ? [el("h4", {}, count(left.length, "badge") + " to go"), el("div", {class:"bgrid"}, left.map(k => badge(k, false)))] : []));
   const posts = await recentPosts(uid).catch(() => []);
-  recent.replaceChildren(...(posts.length ? posts.map(recentRow) : [el("div", {class:"empty"}, c.is_me ? "Finish a lesson and it shows up here." : c.is_following ? "Nothing new lately." : "Follow " + firstName(c) + " to see their lessons and badges here.")]));
+  recent.replaceChildren(...(posts.length ? posts.map(recentRow) : [el("p", {class:"none"}, c.is_me ? "Finish a lesson and it shows up here." : c.is_following ? "Nothing new lately." : "Follow " + firstName(c) + " to see their lessons and badges here.")]));
 }
 
 // ---------- boot ----------
+// Nothing else can show until this is fixed, so it's the whole screen
+function stuck(title, text){
+  app.replaceChildren(el("section", {class:"nh", role:"alert"}, el("h1", {class:"lv-title"}, title), el("p", {}, text),
+    el("button", {class:"btn sm", type:"button", style:"margin-top:24px", onclick: () => location.reload()}, "Try again")));
+}
 async function boot(){
   if (!sb) {
-    app.replaceChildren(el("section", {class:"hero"}, el("h1", {class:"hl"}, "Network is offline"), el("p", {class:"sub"}, "We couldn't reach the Network service. Check your connection and refresh.")));
+    stuck("Network is offline", "Your lessons and the daily brief still work. Check your connection, then try again.");
     return;
   }
   const { data } = await sb.auth.getSession();
@@ -487,12 +519,13 @@ async function boot(){
   route();
 }
 
+function frame(signedIn){ document.body.classList.toggle("lit", !signedIn); document.querySelector(".wrap").classList.toggle("wide", signedIn); document.getElementById("pill").hidden = signedIn; }
 async function route(){
   Object.keys(kept).forEach(k => delete kept[k]);
-  if (!app.querySelector(".skel")) app.replaceChildren(el("div", {class:"hero"}, skeleton(5)));
+  if (!app.querySelector(".skel")) app.replaceChildren(el("div", {class:"nh"}, skeleton(5)));
   if (!me) return renderSignIn();
   const { data, error } = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle();
-  if (error) { toast("Couldn't load your profile. Try refreshing."); }
+  if (error) return stuck("Couldn't load your profile", "Check your connection, then try again.");
   profile = data || null;
   if (!profile) return renderSetup();
   await syncLocal();
@@ -545,6 +578,7 @@ function signInError(error){
   return "Couldn't send the link. Check your connection and try again.";
 }
 function renderSignIn(sent){
+  frame(false);
   document.getElementById("pill").textContent = "Network";
   if (sent) {
     app.replaceChildren(el("section", {class:"hero"},
@@ -585,6 +619,7 @@ function renderSignIn(sent){
 
 // ---------- first-time profile ----------
 function renderSetup(){
+  frame(false);
   document.getElementById("pill").textContent = "Set up";
   const s = local();
   let track = s.track || "ib";
@@ -634,17 +669,15 @@ function renderSetup(){
 const TABS = [["feed", "Feed"], ["league", "League"], ["clubs", "Clubs"], ["friends", "Friends"], ["schools", "Schools"], ["call", "Market call"]];
 let segPill = null;
 function renderHome(){
-  document.getElementById("pill").textContent = "@" + profile.username;
-  const head = el("section", {class:"hero"},
-    el("div", {class:"me", role:"button", tabindex:"0", "aria-label":"Open your profile", onclick: () => openProfile(me.id)}, el("div", {class:"av"}, initials(profile.display_name)),
-      el("div", {}, el("div", {class:"nm"}, profile.display_name), el("div", {class:"meta"}, profile.school || ""),
-        el("div", {class:"meta"}, [TRACKS[profile.track], LEVELS[profile.level]].filter(Boolean).join(" · ")))),
-    el("div", {class:"stats"},
-      stat(rolled(liveStreak(profile), "d"), "Day streak"), stat(rolled(profile.xp_total), "Total XP"),
-      stat(el("div", {class:"hero-n"}, "–"), "League rank", "myrank")));
+  frame(true);
+  const streak = liveStreak(profile);
+  const head = el("section", {class:"nh"},
+    el("div", {class:"nh-t"}, el("h1", {class:"lv-title", id:"place"}, el("div", {class:"skel", role:"status", "aria-label":"Loading"})),
+      el("button", {class:"av me", type:"button", "aria-label":"Open your profile", onclick: () => openProfile(me.id)}, initials(profile.display_name))),
+    el("p", {}, (streak ? streak + "-day streak, " : "No streak yet, ") + num(profile.xp_total) + " XP in total"));
   const segs = el("div", {class:"segs tabrow", role:"tablist", "aria-label":"Network sections"},
     TABS.map(([k, v]) => el("button", {class:"seg", type:"button", role:"tab", id:"tab-" + k, "aria-controls":"tabbody", "aria-selected": tab === k ? "true" : "false", onclick: () => goTab(k)}, v)));
-  app.replaceChildren(head, segs, el("div", {id:"tabbody", role:"tabpanel"}));
+  app.replaceChildren(el("div", {class:"ncols"}, el("div", {class:"nside"}, head, segs), el("div", {id:"tabbody", role:"tabpanel"})));
   segPill = LevUI.pill(segs, '[aria-selected="true"]');
   loadRank(); load();
 }
@@ -658,25 +691,28 @@ function goTab(k){
 }
 // Each section draws into its own box, so a slow answer for a section you've left never replaces the one you're on
 function load(){
-  const body = document.getElementById("tabbody"), box = el("div", {}, skeleton(5));
+  const body = document.getElementById("tabbody"), box = el("div", {}, skeleton(6));
   body.setAttribute("aria-labelledby", "tab-" + tab); body.replaceChildren(box);
   ({feed: tabFeed, league: tabLeague, clubs: tabClubs, schools: tabSchools, friends: tabFriends, call: tabCall})[tab](box);
 }
+const show = (box, ...parts) => { box.replaceChildren(el("div", {class:"panel"}, ...parts)); oneMain(box); };
 
+// Your place this week is the headline of the screen
 async function loadRank(){
-  const room = await leagueRoom(), box = document.querySelector("#myrank .hero-n"); let place = 0;
+  const room = await leagueRoom(), box = document.getElementById("place"); let place = 0;
   if (room) place = (room.rows.find(r => r.user_id === me.id) || {}).place || 0;
   else { const { data } = await sb.rpc("league_week"); place = (data || []).findIndex(r => r.user_id === me.id) + 1; }
-  if (box && place) box.textContent = "#" + place;
+  if (box) box.textContent = place ? nth(place) + (room ? " in " + TIERS[room.tier] : " this week") : room ? TIERS[room.tier] + " league" : profile.display_name;
 }
 
+// uid: the row opens that person's profile
 function rowEl(rank, name, sub, right, mine, uid){
-  return el("div", {class:"row" + (mine ? " mine" : "") + (uid ? " tap" : ""), onclick: uid ? () => openProfile(uid) : null, role: uid ? "button" : null, tabindex: uid ? "0" : null},
-    el("div", {class:"rk" + (rank && rank <= 3 ? " top" : "")}, String(rank)),
-    el("div", {class:"av sm"}, initials(name)),
-    el("div", {class:"who"}, el("div", {class:"n"}, name + (mine ? " (you)" : "")), el("div", {class:"s"}, sub || "")),
+  return el(uid ? "button" : "div", {class:"row" + (mine ? " mine" : "") + (uid ? " tap" : ""), type: uid ? "button" : null, onclick: uid ? () => openProfile(uid) : null},
+    el("span", {class:"rk"}, String(rank)), uid ? el("span", {class:"av sm", "aria-hidden":"true"}, initials(name)) : null,
+    el("div", {class:"who" + (uid ? "" : " full")}, el("div", {class:"n"}, name + (mine && uid ? " (you)" : "")), el("div", {class:"s"}, sub || "")),
     right);
 }
+const xpEl = n => el("div", {class:"xp"}, num(n), el("small", {}, " XP"));
 
 // The standings you saw last (this device only), so rows can slide from there to where they are now
 const LEAGUE_KEY = "lev-league-seen";
@@ -690,14 +726,21 @@ function standings(rows, week, sub, zones){
     return {r, i, x, row: rowEl(r.place || i + 1, r.display_name, sub(r), el("div", {class:"xp"}, x, el("small", {}, " XP")), r.user_id === me.id, r.user_id)}; });
   const start = items.slice().sort((a, b) => before(b.r) - before(a.r) || a.i - b.i), moved = start.some((x, i) => x !== items[i]);
   const full = items.flatMap((x, i) => [x.row].concat((zones || []).filter(z => z.after === i + 1).map(z => z.row)));
-  const list = el("div", {class:"list" + (moved ? "" : " lv-stagger")}, moved ? start.map(x => x.row) : full);
+  const list = el("div", {class:"lv-list" + (moved ? "" : " lv-stagger")}, moved ? start.map(x => x.row) : full);
   setTimeout(() => { if (!list.isConnected) return;
     if (moved) LevUI.reorder(list, () => list.append(...full));
     items.forEach(({r, x}) => { if (before(r) !== Number(r.xp)) roll(x, Number(r.xp), {from: before(r)}); });
   }, reduceMotion ? 0 : 400);
   return list;
 }
-const PODIUM = "Top 3 when the week ends earn the Podium badge.", NO_XP = "No XP yet this week. Finish a lesson in Learn to take the lead.";
+const PODIUM = "The top 3 when the week ends earn the Podium badge.";
+const noXP = () => note("No XP yet this week", "Finish a lesson to take first place.", el("div", {class:"acts"}, lessonBtn()));
+// How far it is to the next place, with the one thing that gets you there
+function chase(rows){
+  const i = rows.findIndex(r => r.user_id === me.id), gap = i > 0 ? Number(rows[i - 1].xp) - Number(rows[i].xp) : 0, up = i > 0 ? nth(rows[i - 1].place || i) : "";
+  return el("div", {class:"chase"}, el("p", {}, el("b", {}, i < 0 ? "Take your place" : i === 0 ? "You're in first" : gap ? num(gap) + " XP behind " + up : "Level with " + up),
+    i < 0 ? "Finish a lesson to join this week" : i === 0 ? "A lesson keeps you there" : "A lesson closes the gap"), lessonBtn());
+}
 // A clock that counts down to the end of the week
 function countdown(ends){
   const n = el("span", {class:"left"}); let t = null;
@@ -713,8 +756,8 @@ function lastWeek(last){
   if (!last) return null;
   try { if (localStorage.getItem(RESULT_KEY) === me.id + last.week) return null; } catch (e) { return null; }
   const up = last.to > last.from, same = last.to === last.from; if (same && !last.place) return null;
-  return el("div", {class:"moved"}, el("div", {class:"eyebrow"}, "Last week"), el("h2", {}, up ? "Promoted to " + TIERS[last.to] : same ? "You stay in " + TIERS[last.to] : "Moved down to " + TIERS[last.to]),
-    el("p", {}, last.place ? "You finished #" + last.place + " in your group." : "You didn't earn XP last week, so you dropped a tier. One good week gets it back."));
+  return el("div", {class:"moved lv-card"}, el("h2", {}, up ? "Promoted to " + TIERS[last.to] : same ? "You stay in " + TIERS[last.to] : "Moved down to " + TIERS[last.to]),
+    el("p", {}, last.place ? "You finished " + nth(last.place) + " in your group last week." : "You didn't earn XP last week, so you dropped a tier. One good week gets it back."));
 }
 async function tabLeague(box){
   const room = await leagueRoom();
@@ -723,13 +766,12 @@ async function tabLeague(box){
   const many = (k, v) => k === 1 ? v + " moves" : v + " " + k + " move", zones = [];
   if (up && (room.shared || tier < 4)) zones.push(zone(up, "▲", up === 1 ? "First place moves up" : many(up, "Top") + " up"));
   if (down && (room.shared || tier > 1)) zones.push(zone(n - down, "▼", (down === 1 ? "Last place moves" : many(down, "Last")) + " down"));
-  const inIt = rows.some(r => r.user_id === me.id), result = lastWeek(room.last);
-  box.replaceChildren(el("div", {class:"panel"}, result,
+  const result = lastWeek(room.last);
+  show(box, result,
     el("div", {class:"ph"}, el("h2", {}, TIERS[tier] + " league"), countdown(room.ends)),
     el("ol", {class:"ladder", "aria-label":"League tiers"}, TIERS.slice(1).map((t, i) => el("li", {class: i + 1 === tier ? "on" : i + 1 < tier ? "past" : "", "aria-current": i + 1 === tier ? "true" : null}, t))),
-    rows.length ? standings(rows, room.week, r => (room.shared ? TIERS[r.tier] + (r.school ? " · " : "") : "") + (r.school || ""), zones) : emptyState(NO_XP),
-    rows.length && !inIt ? el("p", {class:"podium-note"}, "Finish a lesson to take your place this week.") : null,
-    rows.length ? el("p", {class:"podium-note"}, room.shared ? "All tiers play in one group until more people join. " + PODIUM : "A week with no XP drops you one tier.") : null));
+    rows.length ? [chase(rows), standings(rows, room.week, r => (room.shared ? TIERS[r.tier] + (r.school ? ", " : "") : "") + (r.school || ""), zones),
+      el("p", {class:"cap"}, (room.shared ? "All tiers play in one group until more people join. " : "A week with no XP drops you one tier. ") + PODIUM)] : el("div", {style:"margin-top:24px"}, noXP()));
   if (result && box.isConnected) try { localStorage.setItem(RESULT_KEY, me.id + room.last.week); } catch (e) {}
 }
 // The league before sql/03: one list for everyone, no tiers
@@ -737,15 +779,13 @@ async function simpleLeague(box){
   const { data, error } = await sb.rpc("league_week");
   const d = daysLeftInWeek(), week = new Date(torontoNow().date + "T12:00:00Z"); week.setUTCDate(week.getUTCDate() + d - 7);
   const rows = data || [];
-  box.replaceChildren(el("div", {class:"panel"},
-    el("div", {class:"ph"}, el("h2", {}, "This week's league"), el("span", {}, d === 1 ? "Resets tomorrow" : "Resets in " + d + " days")),
-    error ? el("div", {class:"empty"}, "Couldn't load the league. Try again soon.") :
-    rows.length ? [standings(rows, week.toISOString().slice(0, 10), r => r.school), rows.length > 3 ? el("p", {class:"podium-note"}, PODIUM) : null] : emptyState(NO_XP)));
+  show(box, el("div", {class:"ph"}, el("h2", {}, "This week's league"), el("span", {}, resets(d))),
+    error ? failed("the league") : rows.length ? [chase(rows), standings(rows, week.toISOString().slice(0, 10), r => r.school), rows.length > 3 ? el("p", {class:"cap"}, PODIUM) : null] : noXP());
 }
 
 function postText(a){
-  const d = a.data || {}, n = el("b", {}, a.display_name);
-  if (a.kind === "joined") return [n, " joined Leveraged. Say hi!"];
+  const d = a.data || {}, n = el("b", {}, a.user_id === me.id ? "You" : a.display_name);
+  if (a.kind === "joined") return [n, " joined Leveraged."];
   if (a.kind === "streak") return [n, " hit a ", el("b", {}, d.n + "-day streak"), "."];
   if (a.kind === "badge") { const b = BADGES[d.b] || {n: d.b}; return [n, " earned the ", el("b", {}, b.n), " badge."]; }
   if (a.kind === "club") return [n, d.new ? " started the club " : " joined the club ", el("b", {}, d.c || "a club"), "."];
@@ -760,8 +800,13 @@ const POST_ICONS = {
   joined: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-7 7-7 1.500 0 2.900.4 4 1.100M18 14v6M15 17h6"/></svg>',
   lesson: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/></svg>'
 };
+// Badges that aren't about a number
+const MARKS = {club: POST_ICONS.club, people: line('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>'),
+  podium: line('<path d="M9 20V6h6v14M9 12H3v8h18v-5h-6"/>')};
 function postIcon(a){
-  if (a.kind === "badge") return el("div", {class:"post-ic", "aria-hidden":"true"}, (BADGES[(a.data || {}).b] || {}).i || "🏅");
+  const m = a.kind === "badge" && (BADGES[(a.data || {}).b] || {}).m;
+  if (m && !MARKS[m]) return el("div", {class:"post-ic", "aria-hidden":"true"}, m);
+  if (m) return el("div", {class:"post-ic", "aria-hidden":"true", html: MARKS[m]});
   return el("div", {class:"post-ic " + a.kind, "aria-hidden":"true", html: POST_ICONS[a.kind] || POST_ICONS.lesson});
 }
 // Several lessons from the same person on the same day show as one post
@@ -780,10 +825,12 @@ function groupFeed(rows){
 function reactBar(a){
   let mine = a.mine || null, saved = mine, busy = false; const counts = Object.assign({}, a.reactions || {});
   const bar = el("div", {class:"reacts", role:"group", "aria-label":"Cheer this post"});
-  const btns = Object.entries(RX).map(([k, e]) => { const n = el("b", {});
-    return {k, n, b: el("button", {class:"rx", type:"button", onclick: () => { const was = mine; set(mine === k ? null : k); if (was === k) toast("Cheer removed", () => set(was)); }}, e, n)}; });
+  // Cheers people gave always show. The full set opens when you want to add one
+  const say = el("button", {class:"rx say", type:"button", "aria-expanded":"false", onclick: () => open(!bar.classList.contains("open"))}, "Cheer");
+  const open = v => { bar.classList.toggle("open", v); say.setAttribute("aria-expanded", v ? "true" : "false"); say.textContent = v ? "Close" : "Cheer"; draw(); };
+  const btns = Object.entries(RX).map(([k, e]) => { const n = el("b", {}), b = el("button", {class:"rx", type:"button", onclick: () => { const was = mine; set(mine === k ? null : k); open(false); if (b.hidden) say.focus({preventScroll:true}); if (was === k) toast("Cheer removed", () => set(was)); }}, e, n); return {k, n, b}; });
   function draw(){
-    btns.forEach(({k, n, b}) => { const c = counts[k] || 0, on = mine === k; n.textContent = c || ""; n.hidden = !c;
+    btns.forEach(({k, n, b}) => { const c = counts[k] || 0, on = mine === k; n.textContent = c || ""; n.hidden = !c; b.hidden = !c && !on && !bar.classList.contains("open");
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", k + " cheer, " + c); });
   }
   function show(next){
@@ -798,47 +845,42 @@ function reactBar(a){
     while (mine !== saved) { const v = mine, { error } = await sb.rpc("react", {p_activity: a.id, p_emoji: v}); if (error) { show(saved); toast("Couldn't save your cheer."); break; } saved = v; }
     busy = false;
   }
-  bar.append(...btns.map(x => x.b)); draw(); return bar;
+  bar.append(...btns.map(x => x.b), say); draw(); return bar;
 }
 function postEl(a){
-  return el("article", {class:"post"},
-    el("div", {class:"post-h"}, postIcon(a),
-      el("div", {class:"who", role:"button", tabindex:"0", onclick: () => openProfile(a.user_id)},
-        el("div", {class:"n"}, a.display_name + (a.user_id === me.id ? " (you)" : "")), el("div", {class:"post-time"}, "@" + a.username + " · " + ago(a.created_at)))),
-    el("p", {class:"post-t"}, postText(a)),
-    reactBar(a));
+  return el("article", {class:"post"}, postIcon(a),
+    el("div", {class:"post-t", role:"button", tabindex:"0", onclick: () => openProfile(a.user_id)}, el("div", {}, postText(a))),
+    el("div", {class:"post-f"}, el("span", {class:"post-time"}, ago(a.created_at)), reactBar(a)));
 }
 async function tabFeed(box){
   const [{ data, error }, { data: cheers }, today] = await Promise.all([sb.rpc("friends_feed", {p_before: null, p_limit: 40}), sb.rpc("my_cheers", {p_limit: 12}), friendsToday()]);
   const from = today && !today.me_done ? today.nudges : [];
-  const notes = (today ? invites(today) : []).concat(from.length ? el("div", {class:"note"}, el("div", {class:"post-ic", "aria-hidden":"true", html: BELL}),
-    el("div", {}, el("b", {}, firstName(from[0]) + (from.length === 1 ? "" : from.length === 2 ? " and " + firstName(from[1]) : " and " + (from.length - 1) + " others") + " nudged you"), "You haven't done a lesson today."),
-    el("a", {class:"btn-s on", href:"learn.html"}, "Start")) : []);
+  const notes = (today ? invites(today) : []).concat(from.length ? el("div", {class:"note lv-card"}, el("div", {class:"note-h"}, el("div", {class:"post-ic", "aria-hidden":"true", html: BELL}),
+    el("div", {}, el("b", {}, firstName(from[0]) + (from.length === 1 ? "" : from.length === 2 ? " and " + firstName(from[1]) : " and " + (from.length - 1) + " others") + " nudged you"), "You haven't done a lesson today")),
+    el("div", {class:"acts"}, lessonBtn())) : []);
   const seenKey = "lev-cheers-seen";
   let seen = 0; try { seen = Number(localStorage.getItem(seenKey) || 0); } catch (e) {}
   const fresh = (cheers || []).filter(c => new Date(c.created_at).getTime() > seen);
   try { if (cheers && cheers.length) localStorage.setItem(seenKey, String(new Date(cheers[0].created_at).getTime())); } catch (e) {}
-  const strip = fresh.length ? el("div", {class:"cheers", "aria-label":"New cheers"}, fresh.map((c, i) => el("div", {class:"cheer", style:"animation-delay:" + (i * 40) + "ms"},
-      el("span", {"aria-hidden":"true"}, RX[c.emoji] || "🎉"), el("span", {}, el("b", {}, c.display_name), " cheered your " + (c.kind === "streak" ? "streak" : c.kind === "badge" ? "badge" : c.kind === "club" ? "club" : "lesson"))))) : null;
+  const what = c => ["streak", "badge", "club"].includes(c.kind) ? c.kind : "lesson", people = [...new Set(fresh.map(c => c.display_name))], n = people.length;
+  const strip = n ? el("p", {class:"cheered"}, el("span", {"aria-hidden":"true"}, [...new Set(fresh.map(c => RX[c.emoji] || RX.clap))].join(" ")),
+    el("span", {}, el("b", {}, people[0] + (n === 2 ? " and " + people[1] : n > 2 ? " and " + (n - 1) + " others" : "")), " cheered " + (new Set(fresh.map(what)).size === 1 ? "your " + what(fresh[0]) : "you on"))) : null;
   const posts = groupFeed(data || []);
   let oldest = (data || []).length ? data[data.length - 1].id : null;
-  const list = el("div", {class:"lv-stagger"}, posts.map(postEl));
+  const list = el("div", {class:"lv-list lv-stagger"}, posts.map(postEl));
   const more = (data || []).length >= 40 ? el("button", {class:"btn ghost more", type:"button", onclick: async () => {
     more.disabled = true; const r = await sb.rpc("friends_feed", {p_before: oldest, p_limit: 40}); more.disabled = false;
     const rows = r.data || []; if (!rows.length) { more.remove(); return; }
     oldest = rows[rows.length - 1].id; groupFeed(rows).forEach(p => list.append(postEl(p))); if (rows.length < 40) more.remove();
   }}, "Load more") : null;
   const lonely = posts.every(p => p.user_id === me.id);
-  box.replaceChildren(el("div", {class:"panel"},
-    el("div", {class:"ph"}, el("h2", {}, "Feed"), el("span", {}, "You, friends and clubmates")),
-    strip, notes.length ? el("div", {class:"notes"}, notes) : null,
-    error ? el("div", {class:"empty"}, "Couldn't load the feed. Try again soon.") : list,
-    lonely ? el("div", {class:"soon"}, el("h3", {}, "Your feed is quiet"),
-      el("p", {}, "Follow friends or join a club to see their lessons, streaks and badges here, and cheer them on."),
-      el("div", {class:"acts"},
-        el("button", {class:"btn-s on", type:"button", onclick: () => goTab("friends")}, "Find friends"),
+  show(box, el("h2", {class:"sr"}, "Feed"), notes.length ? el("div", {class:"notes"}, notes) : null, strip,
+    error ? failed("your feed") : list,
+    lonely && !error ? el("div", {class:"lv-state", style: posts.length ? "margin-top:24px" : null}, el("h3", {}, "Your feed is quiet"),
+      el("p", {}, "Follow friends to see their lessons, streaks and badges here."),
+      el("div", {class:"acts"}, el("button", {class:"btn sm", type:"button", onclick: () => goTab("friends")}, "Find friends"),
         el("button", {class:"btn-s", type:"button", onclick: () => goTab("clubs")}, "Join a club"))) : null,
-    more));
+    more);
 }
 
 // P0001 = a message our own database functions wrote for users. Anything else is a raw error, so show the fallback.
@@ -861,37 +903,34 @@ async function tabClubs(box){
     if (error) { toast(errMsg(error, "Couldn't join. Check the code.")); return; }
     toast("You joined " + n); try { localStorage.removeItem("lev-join"); } catch (e) {} JOIN_CODE = ""; const r = await sb.rpc("my_clubs"); openClub = (r.data || []).find(x => x.code === v) || null; tabClubs(box);
   }}, "Join club");
-  const cards = clubs.map(c => el("button", {class:"cl-card", type:"button", onclick: () => { openClub = c; tabClubs(box); }},
-    el("div", {class:"av sm"}, initials(c.name)),
-    el("div", {class:"who"}, el("div", {class:"n"}, c.name), el("div", {class:"s"}, c.members + " member" + (c.members === 1 ? "" : "s") + (c.is_owner ? " · You run this" : ""))),
-    el("div", {class:"xp"}, num(c.xp_week), el("small", {}, " XP"))));
-  const fold = el("div", {class:"fold", id:"clfold"}, el("div", {}, el("div", {class:"cl-form"},
-    el("label", {for:"clcode"}, "Join with a code"), code, jn, el("label", {class:"or", for:"clname", style:"display:block"}, "Create a club"), name, mk)));
-  const plus = el("button", {class:"plus", type:"button", "aria-label":"Join or create a club", "aria-controls":"clfold", "aria-expanded":"false", html: PLUS, onclick: () => open(!fold.classList.contains("open"), true)});
-  const open = (v, focus) => { fold.classList.toggle("open", v); plus.setAttribute("aria-expanded", v ? "true" : "false"); if (v && focus) setTimeout(() => code.focus({preventScroll:true}), 60); };
-  box.replaceChildren(el("div", {class:"panel"},
-    el("div", {class:"ph mid"}, el("h2", {}, "Your clubs"), plus), fold,
-    error ? el("div", {class:"empty"}, "Couldn't load clubs. Try again soon.") :
-    cards.length ? el("div", {}, cards) : emptyState("Start a club for your finance society, study group or friends, then share the code.")));
+  const cards = clubs.map(c => el("button", {class:"row tap", type:"button", onclick: () => { openClub = c; tabClubs(box); }},
+    el("span", {class:"av sm", "aria-hidden":"true"}, initials(c.name)),
+    el("div", {class:"who"}, el("div", {class:"n"}, c.name), el("div", {class:"s"}, count(c.members, "member") + (c.is_owner ? ", you run it" : ""))),
+    xpEl(c.xp_week), el("span", {class:"go", html: NEXT})));
+  const fold = el("div", {class:"fold", id:"clfold"}, el("div", {}, el("div", {class:"cl-form lv-card"},
+    el("label", {for:"clcode"}, "Join with a code"), code, jn, el("label", {class:"or", for:"clname"}, "Or start a new club"), name, mk)));
+  const plus = el("button", {class: cards.length ? "btn-s" : "btn sm", type:"button", "aria-controls":"clfold", "aria-expanded":"false", onclick: () => open(!fold.classList.contains("open"), true)}, "Join or create");
+  const open = (v, focus) => { fold.classList.toggle("open", v); plus.setAttribute("aria-expanded", v ? "true" : "false"); plus.textContent = v ? "Close" : "Join or create"; plus.classList.toggle("ghost", v); if (v && focus) setTimeout(() => code.focus({preventScroll:true}), 60); };
+  const start = cards.length || error ? null : note("No clubs yet", "Start one for your finance society or study group, then share the code.", el("div", {class:"acts", style:"margin-bottom:0"}, plus));
+  if (start) fold.style.marginTop = "16px";
+  show(box, el("div", {class:"ph mid"}, el("h2", {}, "Your clubs"), cards.length ? plus : null), start, fold, error ? failed("your clubs") : el("div", {class:"lv-list"}, cards));
   if (JOIN_CODE && !clubs.some(c => c.code === JOIN_CODE)) open(true, true);
 }
 async function clubDetail(box, c){
   const { data, error } = await sb.rpc("club_leaderboard", {p_club: c.club_id});
   const d = daysLeftInWeek();
   const link = location.origin + location.pathname + "?join=" + c.code;
-  const share = el("button", {class:"btn-s on", type:"button", onclick: async () => {
+  const share = el("button", {class:"btn sm", type:"button", onclick: async () => {
     const text = "Join my Leveraged club “" + c.name + "” with code " + c.code;
     try { if (navigator.share) { await navigator.share({title:"Leveraged club", text, url: link}); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(text + ": " + link); toast("Invite link copied"); } catch (e) { toast("Code: " + c.code); }
   }}, "Invite");
-  const rows = (data || []).map((r, i) => rowEl(i + 1, r.display_name, "@" + r.username, el("div", {class:"xp"}, num(r.xp_week), el("small", {}, " XP")), r.user_id === me.id, r.user_id));
-  box.replaceChildren(el("div", {class:"panel"},
-    el("button", {class:"backlink", type:"button", onclick: () => { openClub = null; tabClubs(box); }}, "All clubs"),
-    el("div", {class:"ph"}, el("h2", {}, c.name), el("span", {}, d === 1 ? "Resets tomorrow" : "Resets in " + d + " days")),
-    el("div", {class:"codebox"}, el("div", {}, el("div", {class:"lb"}, "Join code"), el("div", {class:"cd"}, c.code)), share),
-    error ? el("div", {class:"empty"}, "Couldn't load the leaderboard.") :
-    rows.length ? el("div", {class:"list"}, rows) : el("div", {class:"empty"}, "No members yet."),
-    el("div", {class:"center"}, el("button", {class:"link", type:"button", onclick: () => leaveClub(c)}, "Leave club"))));
+  const rows = (data || []).map((r, i) => rowEl(i + 1, r.display_name, "@" + r.username, xpEl(r.xp_week), r.user_id === me.id, r.user_id));
+  show(box, el("button", {class:"backlink", type:"button", onclick: () => { openClub = null; tabClubs(box); }}, "All clubs"),
+    el("div", {class:"ph"}, el("h2", {}, c.name), el("span", {}, resets(d))),
+    el("div", {class:"codebox lv-card"}, el("div", {}, el("div", {class:"lb"}, "Join code"), el("div", {class:"cd"}, c.code)), share),
+    error ? failed("this club") : rows.length ? el("div", {class:"lv-list"}, rows) : el("p", {class:"none"}, "No members yet."),
+    el("button", {class:"link leave", type:"button", onclick: () => leaveClub(c)}, "Leave club"));
 }
 // Leaving shows at once, but is only sent after the 5 seconds to undo: a club can't be handed back once its leader has left
 // If the page closes first, the note in LEAVE_KEY finishes the job next time
@@ -912,16 +951,14 @@ function leaveClub(c){
 
 async function tabSchools(box){
   const { data, error } = await sb.rpc("school_week");
-  const rows = (data || []).map((r, i) => rowEl(i + 1, r.school, r.members + " active member" + (r.members === 1 ? "" : "s"),
-    el("div", {class:"xp"}, num(r.xp), el("small", {}, " XP")), r.school === profile.school));
-  box.replaceChildren(el("div", {class:"panel"},
-    el("div", {class:"ph"}, el("h2", {}, "School rankings"), el("span", {}, "This week's XP")),
-    error ? el("div", {class:"empty"}, "Couldn't load school rankings.") :
-    rows.length ? el("div", {class:"list lv-stagger"}, rows) : emptyState("No school has XP yet this week. Put yours on the board.")));
+  const rows = (data || []).map((r, i) => rowEl(i + 1, r.school, count(r.members, "active member"), xpEl(r.xp), r.school === profile.school));
+  show(box, el("div", {class:"ph"}, el("h2", {}, "School rankings"), el("span", {}, "This week")),
+    error ? failed("school rankings") : rows.length ? el("div", {class:"lv-list lv-stagger"}, rows) :
+      note("No school has XP yet this week", "Finish a lesson to put yours on the board.", el("div", {class:"acts"}, lessonBtn())));
 }
 
 async function tabFriends(box){
-  let [{ data: fr }, { data: fol }, today] = await Promise.all([sb.rpc("friends_list"), sb.from("follows").select("followee").eq("follower", me.id), friendsToday()]);
+  let [{ data: fr, error }, { data: fol }, today] = await Promise.all([sb.rpc("friends_list"), sb.from("follows").select("followee").eq("follower", me.id), friendsToday()]);
   const following = new Set((fol || []).map(x => x.followee));
   const q = el("input", {class:"input", type:"search", placeholder:"Find a friend by username", autocapitalize:"none", "aria-label":"Find a friend by username"});
   const results = el("div", {});
@@ -929,47 +966,48 @@ async function tabFriends(box){
     const v = q.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
     if (v.length < 2) { results.replaceChildren(); return; }
     const { data } = await sb.from("profiles").select("id,display_name,username,school").ilike("username", v.replace(/_/g, "\\_") + "%").neq("id", me.id).limit(8);
-    results.replaceChildren(data && data.length ? el("div", {class:"list", style:"margin-bottom:16px"}, data.map(p => {
+    results.replaceChildren(data && data.length ? el("div", {class:"lv-list", style:"margin-bottom:24px"}, data.map(p => {
       const b = followBtn(p, following.has(p.id), "btn-s", on => { if (on) following.add(p.id); else following.delete(p.id); drawFriends(); });
       return el("div", {class:"row"}, el("div", {class:"av sm"}, initials(p.display_name)),
-        el("div", {class:"who", role:"button", tabindex:"0", style:"cursor:pointer", onclick: () => openProfile(p.id)}, el("div", {class:"n"}, p.display_name), el("div", {class:"s"}, "@" + p.username + (p.school ? " · " + p.school : ""))), b);
-    })) : el("div", {class:"empty"}, "No one found with that username."));
+        el("div", {class:"who tap", role:"button", tabindex:"0", onclick: () => openProfile(p.id)}, el("div", {class:"n"}, p.display_name), el("div", {class:"s"}, "@" + p.username + (p.school ? ", " + p.school : ""))), b);
+    })) : el("p", {class:"none"}, "No one has a username starting with “" + v + "”. Check the spelling with your friend."));
   }
   let t = null;
   q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(doSearch, 250); });
   const friends = el("div", {});
   async function drawFriends(){ kept.friends_today = null; const [r, t] = await Promise.all([sb.rpc("friends_list"), friendsToday()]); today = t; if (!r.error) showFriends(r.data || []); }
   const showFriends = fr => { const mutual = today ? today.friends : [], rows = fr.map(r => { const f = mutual.find(x => x.user_id === r.user_id), open = () => openProfile(r.user_id);
-    return el("div", {class:"row"}, el("div", {class:"av sm", "aria-hidden":"true", style:"cursor:pointer", onclick: open}, initials(r.display_name)),
-      el("div", {class:"who", role:"button", tabindex:"0", style:"cursor:pointer", onclick: open}, el("div", {class:"n"}, r.display_name), el("div", {class:"s"}, "@" + r.username)),
-      el("div", {class:"xp two"}, num(r.xp_week), el("small", {}, " XP"), el("span", {class:"fl", title:"Day streak"}, el("span", {html: FLAME}), String(r.streak), el("span", {class:"sr"}, " day streak"))),
-      f ? (f.done ? el("div", {class:"bell", style:"border-color:transparent;cursor:default;color:var(--muted)", role:"img", "aria-label":"Done today", title:"Done today", html: TICK}) : nudgeBtn(f)) : mutual.length ? el("div", {class:"bell", style:"visibility:hidden"}) : null); });
-    friends.replaceChildren(...(rows.length ? [el("div", {class:"list"}, rows), today && !mutual.length ? el("p", {class:"podium-note"}, "When a friend follows you back, you can nudge each other and start a friend streak.") : ""] : [emptyState("Follow friends by username to compare streaks and XP.")])); };
+    return el("div", {class:"row"}, el("div", {class:"av sm", "aria-hidden":"true", onclick: open}, initials(r.display_name)),
+      el("div", {class:"who tap", role:"button", tabindex:"0", onclick: open}, el("div", {class:"n"}, r.display_name), el("div", {class:"s"}, r.streak ? r.streak + "-day streak" : "No streak yet")),
+      xpEl(r.xp_week),
+      f ? (f.done ? el("div", {class:"bell done", role:"img", "aria-label":"Done today", html: TICK}) : nudgeBtn(f)) : mutual.length ? el("div", {class:"bell", style:"visibility:hidden"}) : null); });
+    friends.replaceChildren(...(rows.length ? [el("div", {class:"lv-list"}, rows), today && !mutual.length ? el("p", {class:"cap"}, "When a friend follows you back, you can nudge each other and start a friend streak.") : ""] :
+      [el("div", {style:"margin-top:24px"}, note("No friends here yet", "Type a friend's username above to follow them and compare streaks and XP."))])); };
+  if (error) return show(box, failed("your friends"));
   showFriends(fr || []);
   const ask2 = today ? invites(today) : [];
-  box.replaceChildren(el("div", {class:"panel"}, ask2.length ? el("div", {class:"notes"}, ask2) : null, today ? duoCard(today) : null,
-    el("div", {class:"ph"}, el("h2", {}, "Friends"), el("span", {}, "This week's XP")),
-    el("div", {class:"search"}, q), results, friends));
+  show(box, ask2.length ? el("div", {class:"notes"}, ask2) : null, today ? duoCard(today) : null,
+    el("div", {class:"ph"}, el("h2", {}, "Friends"), fr && fr.length ? el("span", {}, "This week") : null),
+    el("div", {class:"search"}, q), results, friends);
 }
 
 async function tabCall(box){
   const now = torontoNow();
-  const { data: calls } = await sb.from("market_calls").select("call_date,pick,result").eq("user_id", me.id).order("call_date", {ascending: false}).limit(20);
+  const { data: calls, error } = await sb.from("market_calls").select("call_date,pick,result").eq("user_id", me.id).order("call_date", {ascending: false}).limit(20);
+  if (error) return show(box, failed("your market calls"));
   const list = calls || [];
   const today = list.find(c => c.call_date === now.date);
   const scored = list.filter(c => c.result);
   const right = scored.filter(c => c.result === "right").length;
-  const acc = scored.length ? Math.round(right / scored.length * 100) + "%" : "–";
 
   let main;
   if (now.weekend) {
-    main = el("div", {class:"call"}, el("div", {class:"eyebrow"}, "Daily market call"), el("div", {class:"q"}, "Markets are closed"), el("p", {class:"qs"}, "The next call opens Monday morning."));
+    main = el("div", {class:"call lv-card"}, el("h2", {}, "Markets are closed"), el("p", {}, "The next call opens Monday morning."));
   } else if (today) {
-    main = el("div", {class:"call"}, el("div", {class:"eyebrow"}, "Today's call is in"),
-      el("div", {class:"q"}, "You said the S&P 500 closes " + (today.pick === "up" ? "higher" : "lower")),
-      el("p", {class:"qs"}, "Scored tomorrow morning. Right calls earn 5 XP."));
+    main = el("div", {class:"call lv-card"}, el("h2", {}, "You said the S&P 500 closes " + (today.pick === "up" ? "higher" : "lower")),
+      el("p", {}, "Scored tomorrow morning. Right calls earn 5 XP."));
   } else if (now.hour >= 16) {
-    main = el("div", {class:"call"}, el("div", {class:"eyebrow"}, "Daily market call"), el("div", {class:"q"}, "Today's call is closed"), el("p", {class:"qs"}, "Calls lock at 4 PM ET. Come back tomorrow."));
+    main = el("div", {class:"call lv-card"}, el("h2", {}, "Today's call is closed"), el("p", {}, "Calls lock at 4 PM ET. Come back tomorrow."));
   } else {
     const pick = async (p) => {
       const { error } = await sb.from("market_calls").insert({user_id: me.id, call_date: now.date, pick: p});
@@ -977,20 +1015,18 @@ async function tabCall(box){
       else toast("Call locked in");
       tabCall(box);
     };
-    main = el("div", {class:"call"}, el("div", {class:"eyebrow"}, "Daily market call"),
-      el("div", {class:"q"}, "Will the S&P 500 close higher or lower today?"),
-      el("p", {class:"qs"}, "Lock in before 4 PM ET. Right calls earn 5 XP."),
+    main = el("div", {class:"call lv-card"}, el("h2", {}, "Will the S&P 500 close higher or lower today?"),
+      el("p", {}, "Lock in before 4 PM ET. Right calls earn 5 XP."),
       el("div", {class:"ud"},
-        el("button", {class:"ub up", type:"button", onclick: () => pick("up")}, "Higher ▲", el("small", {}, "Close up")),
-        el("button", {class:"ub down", type:"button", onclick: () => pick("down")}, "Lower ▼", el("small", {}, "Close down"))));
+        el("button", {class:"ub up", type:"button", onclick: () => pick("up")}, el("i", {"aria-hidden":"true"}, "▲"), "Higher"),
+        el("button", {class:"ub down", type:"button", onclick: () => pick("down")}, el("i", {"aria-hidden":"true"}, "▼"), "Lower")));
   }
   const hist = list.map(c => el("div", {class:"row"},
     el("div", {class:"who"}, el("div", {class:"n"}, LevUI.day(c.call_date)),
       el("div", {class:"s"}, "You said " + (c.pick === "up" ? "higher" : "lower"))),
-    el("span", {class:"res " + (c.result || "pending")}, c.result === "right" ? "✓ Right" : c.result === "wrong" ? "× Wrong" : c.result || "Pending")));
-  box.replaceChildren(el("div", {class:"panel"}, main,
-    el("div", {class:"ph next"}, el("h2", {}, "Your calls"), el("span", {}, "Accuracy " + acc + (scored.length ? " · " + right + "/" + scored.length : ""))),
-    hist.length ? el("div", {class:"list"}, hist) : el("div", {class:"empty"}, "Your past calls will show up here.")));
+    el("span", {class:"res " + (c.result || "pending"), html: c.result === "right" ? TICK : c.result === "wrong" ? CROSS : ""}, c.result === "right" ? "Right" : c.result === "wrong" ? "Wrong" : c.result === "push" ? "No change" : c.result || "Pending")));
+  show(box, main, el("div", {class:"ph next"}, el("h2", {}, "Your calls"), scored.length ? el("span", {}, right + " of " + scored.length + " right") : null),
+    hist.length ? el("div", {class:"lv-list"}, hist) : el("p", {class:"none"}, "Your past calls will show up here."));
 }
 
 boot();

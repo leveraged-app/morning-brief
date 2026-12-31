@@ -37,7 +37,7 @@
 
   // ---------- numbers that count up. o: {from, pre, suf, dp: decimals}. Only ever writes a finished, formatted number ----------
   function roll(node,to,o){
-    o=o||{}; to=Number(to)||0; var from=Number(o.from)||0, id=node._roll=(node._roll||0)+1, t0=null, MS=560, dp=o.dp||0, unit=Math.pow(10,dp);
+    o=o||{}; to=Number(to)||0; var from=Number(o.from)||0, id=node._roll=(node._roll||0)+1, t0=null, MS=300, dp=o.dp||0, unit=Math.pow(10,dp);
     function put(v){ node.textContent=(o.pre||"")+(dp?v.toLocaleString("en-CA",{minimumFractionDigits:dp,maximumFractionDigits:dp}):num(v))+(o.suf||""); }
     if(still||from===to){ put(to); return; }
     put(from);
@@ -77,7 +77,7 @@
       full=clip?{clipPath:"inset(0px 0px 0px 0px round 0px)",opacity:1}:{transform:"none",opacity:1};
     m=panel._morph={open:open,done:done};
     var solid={opacity:1,offset:open?.2:.8};  // see-through only for a moment, so two texts never overlap
-    m.a=panel.animate(open?[small,solid,full]:[full,solid,small],{duration:open?320:240,easing:EASE,fill:"both"});
+    m.a=panel.animate(open?[small,solid,full]:[full,solid,small],{duration:open?300:240,easing:EASE,fill:"both"});
     m.a.onfinish=function(){ var d=m.done; panel._morph=null; if(d) d(); m.a.cancel(); };
   }
 
@@ -96,7 +96,7 @@
     var was=new Map(); Array.prototype.forEach.call(box.children,function(c){ was.set(c,c.offsetTop); });
     change(); if(still) return;
     Array.prototype.forEach.call(box.children,function(c){ var d=was.has(c)?was.get(c)-c.offsetTop:0;
-      if(d) c.animate([{transform:"translateY("+d+"px)"},{transform:"none"}],{duration:400,easing:EASE}); });
+      if(d) c.animate([{transform:"translateY("+d+"px)"},{transform:"none"}],{duration:300,easing:EASE}); });
   }
 
   // ---------- one message at a time. undo: adds an Undo button and stays for 5 seconds ----------

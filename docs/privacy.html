@@ -9,25 +9,26 @@
 <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20261231g"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20261231g">
+<script src="assets/theme.js?v=20261231k"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20261231k">
 <style>
 body{color:var(--soft);line-height:1.6}
 .wrap{padding-bottom:64px}
 .back{width:44px;height:44px;margin:0 0 16px -8px;border-radius:12px;color:var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none}
 .back:active{background:var(--card2)}
-.eff{color:var(--muted);font-size:14px;margin:0 0 32px}
-.sum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.eff{color:var(--muted);font-size:var(--t-sm);margin:8px 0 32px}
+.sum{padding:var(--pad)}
 .sum b,strong{color:var(--ink);font-weight:600}
-h2{color:var(--ink);font-size:20px;font-weight:600;letter-spacing:-.02em;margin:48px 0 8px}
+h2{color:var(--ink);font-size:var(--t-lg);font-weight:600;letter-spacing:-.02em;margin:var(--gap) 0 8px;text-wrap:balance}
+p,li{text-wrap:pretty}
 ul{padding-left:20px}li{margin:4px 0}
 </style>
 </head>
 <body><div class="wrap">
 <a class="back" href="settings.html" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
-<h1 class="hl">Privacy Policy</h1>
+<h1 class="lv-title">Privacy Policy</h1>
 <p class="eff">Effective December 31, 2026</p>
-<div class="sum"><b>The short version:</b> We collect only what the app needs: your email to sign you in, plus the
+<div class="sum lv-card"><b>The short version:</b> We collect only what the app needs: your email to sign you in, plus the
 profile and progress you choose to add. Some of it shows on leaderboards. We don't sell your data or show ads. You
 can delete your account at any time in Settings.</div>
 
@@ -103,7 +104,7 @@ change data. No system is perfectly secure, so please keep access to your email 
 
 <h2>10. Changes</h2>
 <p>We'll update this page if anything changes and note significant changes in the app.</p>
-<footer><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="index.html">Back to Leveraged</a></footer>
+<footer class="flinks"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="index.html">Back to Leveraged</a></footer>
 </div>
 <script>document.querySelector('.back').addEventListener('click',function(ev){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){ev.preventDefault();history.back();}}catch(e){}});</script>
 </body></html>
