@@ -858,7 +858,7 @@ def send_email(subject, text, html_body=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
-ASSETS_VERSION = "20261231j"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20261231k"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -894,8 +894,8 @@ html{scroll-behavior:smooth}
 .nudge .nt{font-weight:600}.nudge .ns{font-size:var(--t-sm);color:var(--muted)}
 .nudge .ng{margin-left:auto;display:flex;color:var(--muted)}
 .go{flex:none;color:var(--muted)}
-/* cards inside the full-screen sheets, and the archive list */
-.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.rows{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+/* cards inside the full-screen sheets */
+.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 .deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.chk{padding:var(--pad)}
 .deals,.world,.gloss,.rdesk,.rd-cases{display:flex;flex-direction:column;gap:8px}
 /* small headings and captions */
@@ -1050,16 +1050,21 @@ html{scroll-behavior:smooth}
 body.locked{overflow:hidden}
 
 /* archive */
-.archive .hl{margin:40px 0 0}
-.month{margin:32px 0 0}
-.month h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0}
-.rows{padding:8px 24px}
-.arow{display:flex;align-items:center;gap:16px;padding:12px 0;min-height:48px;text-decoration:none;transition:opacity .1s}
+.archive .lv-title{margin:32px 0 0}
+.month{margin:var(--gap) 0 0}
+.month:first-of-type{margin-top:32px}
+.month .sech{margin:0 0 8px}
+.arow{display:flex;align-items:center;gap:16px;padding:12px 0;min-height:64px;text-decoration:none;transition:opacity var(--fast)}
 .arow>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
-.arow .d{font-size:var(--t-cap);color:var(--muted)}
+.arow .d{font-size:var(--t-sm);color:var(--muted)}
 .arow .h{font-weight:600;line-height:1.35;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arow .chg{min-width:72px;text-align:right}
-.arow.bare .d{font-size:16px;color:var(--soft)}
+.arow.bare .d{font-size:var(--t-md);color:var(--soft)}
+/* on a computer the month sits beside its days */
+@media (min-width:1000px){
+  .month{display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:64px;align-items:start}
+  .month .sech{display:block;position:sticky;top:32px;padding:16px 0}
+}
 /* days saved as plain text before the app existed */
 .md{overflow-wrap:anywhere;color:var(--soft)}
 .md h2{font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.02em;color:var(--ink);margin:32px 0 8px}
@@ -1828,10 +1833,10 @@ def render_site(site_dir):
         months.setdefault(dt.date.fromisoformat(r["iso"]).strftime("%B %Y"), []).append(
             f'<a class="arow{"" if head else " bare"}" href="days/{r["iso"]}.html"><span>{day}{head}</span>{chip}</a>')
     groups = "".join(f'<section class="month"><div class="sech"><h2>{m}</h2><span>S&amp;P 500</span></div>'
-                     f'<div class="rows">{"".join(rows)}</div></section>' for m, rows in months.items())
+                     f'<div class="lv-list">{"".join(rows)}</div></section>' for m, rows in months.items())
     (site_dir / "archive.html").write_text(
-        page(f"{SITE_NAME}: Archive", f'<div class="archive"><h1 class="hl">Archive</h1>{groups}</div>',
-             "", "archive").replace("{datepill}", ""), encoding="utf-8")
+        page(f"{SITE_NAME}: Archive", f'<div class="archive"><h1 class="lv-title">Archive</h1>{groups}</div>',
+             "", "archive", wide=True).replace("{datepill}", ""), encoding="utf-8")
     print(f"  website updated ({len(records)} days)")
 
 
@@ -1866,7 +1871,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2026-12-31k"
+BRIEF_VERSION = "2026-12-31l"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."

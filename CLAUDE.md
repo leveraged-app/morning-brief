@@ -136,8 +136,8 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
   Small icons only, never fills, borders or text (see the top rule). Bull/bear cases, errors and delete buttons stay neutral.
 
-**The redesign (in progress, one screen at a time).** Today and Learn are done. Network, then the rest follow. Redesigned screens use
-the shared parts in `theme.css`; screens not done yet still use `.hl` and `.eyebrow`.
+**The redesign.** Every screen uses the shared parts in `theme.css`, except Network's sign-in and profile set-up. Those two still use
+`.hl`, `.eyebrow` and `.beam` until the new onboarding flow replaces them. Don't use those three anywhere else.
 - Sizes, spacing, radius, depth and motion are variables too: `--t-*`, `--pad`, `--gap`, `--r`, `--r-in`, `--lift`, `--fast`, `--mid`, `--slow`.
 - `.lv-title` the one headline, in solid ink (no fade). `.lv-card` the one card. `.lv-list` rows on the page split by a hairline:
   try it before adding another card. `.lv-state` loading, empty and error messages: what happened, then one thing to do.
@@ -146,6 +146,11 @@ the shared parts in `theme.css`; screens not done yet still use `.hl` and `.eyeb
 - **The light** (`.glow` in `theme.css`) is the signature moment: it lands on a thin horizon and the gold number stands under it, in
   the clear. In Learn it appears only on a finished lesson and a streak (`glow:true` in `celebrate()`), never on goals, badges or
   chests. The older `.beam` is only still used on Network's sign-in until that page is redesigned.
+- **Network (signed in):** the headline is your league place ("4th in Silver", `loadRank()`), and your picture opens your profile. Lists are
+  rows on the page (`.lv-list`), and your own row is grey with a gold place. `show()` draws a section and keeps only its first main button
+  gold (`oneMain()`), so put the most important action first. `note()` is the empty state and `failed()` the error state, with Try again.
+  On a computer the sections sit on the left. Cheers people gave always show; "Cheer" opens all four.
+- **Badges** show the number reached (`m` in `BADGES`) or a line icon from `MARKS`, never an emoji. Tapping one says how it's earned.
 - `.lv-bar` is the one progress bar: 6px, gold fill. `.wrap.wide` gives a screen two columns' width on a computer.
 - **Learn:** the path is a chart on its side: `renderUnit()` draws a gold line up to where you are and dots for what's ahead, with
   titles beside the stops. On a computer, where you are stays put on the left (`.lside`) and the path scrolls on the right (`.lmain`).
@@ -198,7 +203,7 @@ crossfades.
 
 ## Polish rules (so the app doesn't look AI-made)
 1. Left-align body text and cards; centre only celebration screens.
-2. One icon set (same stroke weight and style); emoji only for cheers and badges.
+2. One icon set (same stroke weight and style); emoji only for cheers.
 3. Real content: show real users' names, never placeholder names or stock photos.
 4. Colour comes last: build hierarchy with size, weight and slate first, then gold where the design system allows it.
 5. Titles fit on one line (truncate with an ellipsis if needed).
