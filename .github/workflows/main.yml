@@ -2,12 +2,11 @@ name: Daily morning brief
 
 on:
   schedule:
-    # Aim for 11 AM Toronto. GitHub often starts scheduled runs late, so there are
-    # three tries (10, 11 and 12 o'clock in winter). The first step makes sure only
-    # one of them makes the brief: it waits until 11 AM and skips if today's is out.
-    - cron: "7 15 * * 1-5"
-    - cron: "7 16 * * 1-5"
-    - cron: "7 17 * * 1-5"
+    # Aim for 11 AM Toronto. GitHub often starts scheduled runs hours late, so there
+    # is a try every hour from 3 AM to 2 PM in winter (4 AM to 3 PM in summer). The
+    # check below lets only the first one between 11 AM and 4 PM make the brief;
+    # the rest stop right away, before any AI, data or email step.
+    - cron: "7 8-19 * * 1-5"
   workflow_dispatch:
     inputs:
       mode:
@@ -22,11 +21,19 @@ on:
 permissions:
   contents: write
 
+# One run at a time, so two late runs can't both make today's brief.
+concurrency:
+  group: morning-brief
+  cancel-in-progress: false
+
 jobs:
   brief:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Latest version of the branch, so a run that waited sees a brief just published.
+          ref: ${{ github.ref_name }}
       - name: Check it's time for today's brief
         id: gate
         run: |
@@ -36,7 +43,11 @@ jobs:
           fi
           H=$(TZ=America/Toronto date +%-H)
           D=$(TZ=America/Toronto date +%F)
-          if [ "$H" -lt 11 ]; then
+          DOW=$(TZ=America/Toronto date +%u)
+          if [ "$DOW" -gt 5 ]; then
+            echo "It's the weekend in Toronto. Skipping this late run."
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          elif [ "$H" -lt 11 ]; then
             echo "It's ${H}:xx in Toronto, before 11. Skipping this run."
             echo "go=no" >> "$GITHUB_OUTPUT"
           elif [ "$H" -ge 16 ]; then
