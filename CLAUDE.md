@@ -109,8 +109,8 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 | Role | Variable | Dark (default) | Light "Study" |
 |---|---|---|---|
 | Background, 60% | `--bg` | Obsidian `#0B0E14`, never pure black | White `#FFFFFF` |
-| Cards, 30% | `--card` | Slate Charcoal `#151B26` | `#F7F9FC` |
-| Card border, 1px solid | `--line` | `#232B3A` | `#DFE6EE` |
+| Cards, 30% | `--card` | Vault `#12171F`, one step above the page | `#F8FAFC` |
+| Card border, 1px solid | `--line` | Hairline, alabaster at 9% | Navy at 10% |
 | Accent, 10% | `--accent` | Champagne Gold `#D4AF37` | Darker gold `#7A5C0A` |
 | Main button | `--btn` | Champagne Gold, dark text | Midnight Navy `#0A2540`, white text |
 | Main text | `--ink` | Alabaster `#F8FAFC` | Midnight Navy `#0A2540` |
@@ -118,10 +118,21 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 | Right, market up | `--ok` | Emerald `#10B981` | `#047857` |
 | Wrong, market down | `--bad` | Crimson `#EF4444` | `#B91C1C` |
 
-- **Gold only for** main buttons, active tabs and choices, streak milestones, leaderboard places and badges, hero numbers and
-  one capital label per screen. Links, progress bars, icons and card labels are alabaster or slate.
+- **Gold only for** the one main button per screen, active tabs and choices, progress (bars, XP, badges, league places) and
+  streaks. Market numbers and deal values are plain ink. Links, progress bars, icons and card labels are alabaster or slate.
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
   Bull/bear cases, errors and delete buttons stay neutral.
+
+**The redesign (in progress, one screen at a time).** Today is done. Learn, Network, then the rest follow. Redesigned screens use
+the shared parts in `theme.css`; screens not done yet still use `.hl` and `.eyebrow`.
+- Sizes, spacing, radius, depth and motion are variables too: `--t-*`, `--pad`, `--gap`, `--r`, `--r-in`, `--lift`, `--fast`, `--mid`, `--slow`.
+- `.lv-title` the one headline, in solid ink (no fade). `.lv-card` the one card. `.lv-list` rows on the page split by a hairline:
+  try it before adding another card. `.lv-state` loading, empty and error messages: what happened, then one thing to do.
+- No capital labels, no middle dots between facts, and no arrows added to buttons. Labels are sentence case.
+- The lead market chart (`lead_chart()` in `brief.py`): slate line, dashed last close, and a green or red bar for today's move.
+- The light beam is only for welcome, sign-in and big wins, and never behind text people need to read.
+- At 1000 px and wider, Today is two columns (`.wrap.wide`, `.day`) and the tab bar floats.
+- On days with no written brief, the S&P 500 becomes the big number and a message links to the last full brief.
 
 **Profile covers** use the muted `--cover-*` variables in `theme.css`, and nothing else does.
 
@@ -158,7 +169,7 @@ crossfades.
 - Each track has a small line icon and a world name (Bank City, Boardroom Island, The Vault, Trading Floor), not an
   illustrated scene. No 3D libraries or live 3D effects: they're slow on phones.
 - Motion: use the shared classes (`lv-in`, `lv-pop`, `lv-stagger`, `skel`, view transitions).
-  Always respect `prefers-reduced-motion`. Animations should feel quick (under 0.5 s), never block taps.
+  Always respect `prefers-reduced-motion`. Animations take 150–300 ms, with no bouncing, and never block taps.
 - Interaction patterns to use everywhere: pill buttons that shrink slightly when pressed, a sliding tab indicator, numbers
   that count up, cards that expand into detail views, slide direction that follows tab/question order, morphing icons,
   animated list re-sorting, touch-friendly drag and drop, and **interruptible** animations (always tappable or
@@ -187,9 +198,9 @@ crossfades.
 18. The app icon and favicon are the gold bull-head mark on obsidian, readable at small sizes.
 19. **Visual hierarchy**: each screen has one clear main thing and one main action. Make it the biggest and
     boldest; everything else steps down in size, weight and contrast.
-20. **Type scale**, use only these sizes. Inter: 11 (capital labels), 12 (captions), 14 (secondary), 16 (body), 20 (card and
-    section titles), 24 (quiz questions, market prices). Instrument Serif: 24 (deal values), 32 and 40 (titles, stats),
-    56 (the one hero number). Thousands get commas.
+20. **Type scale**, use only these sizes. Inter: 13 (captions, the smallest), 14 (secondary), 16 (body), 20 (card and
+    section titles), 24 (quiz questions, market prices). Instrument Serif: 24 (deal values, interview line), 40 (titles, 56 on a computer),
+    72 (the one hero number). Older screens still use 11, 12, 32 and 56 until they are redesigned. Thousands get commas.
 21. **Full-bleed hero** only where it earns it: the landing page
     and the Today headline. Everywhere else, use normal padded content.
 22. **Layered glass** (frosted blur) only on things that float above content: the tab bar, sticky headers and
