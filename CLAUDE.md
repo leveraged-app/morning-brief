@@ -58,7 +58,7 @@ This comes before every other design note in this file.
   - `network.html` has `const LESSONS = {lessonId: {t: title, u: unitTitle}}`. When lessons are
     added or renamed in `learn.html`, update this map too.
 - **Supabase** (accounts and social): URL `https://dhgkaxebqwqoqdjmrkqi.supabase.co`, with the
-  publishable key already in the pages (it's meant to be public). Magic-link email sign-in.
+  publishable key already in the pages (it's meant to be public). Sign-in is a 6-digit code by email (the link in the same email also works).
   Tables: `profiles, xp_events, user_progress, follows, market_calls, clubs, club_members,
   activities, reactions`, plus the ones in `03_network.sql` below. Row-level security is on, and the clubs/feed/badge tables are only
   reachable through security-definer functions (`award_xp`, `league_week`, `school_week`,
@@ -79,6 +79,7 @@ This comes before every other design note in this file.
   signed-in user gets on their account with the next finished lesson; `joined` = a note from Network to Learn about lessons that
   came from the account, used to settle chests. Pages share this storage, so keep the shape backward compatible.
   - Opened chests are also saved with the sign-in (`user_metadata.chests`), so each chest pays out once across devices.
+  - `sessionStorage["lev-code"]` = the address a sign-in code went to and when, for that tab only.
   - Other keys: `leveraged-theme`, `lev-join`, `lev-cheers-seen`, `lev-league-seen`, `lev-league-result`, `lev-leave`.
 - **Network and Daily check** (`sql/03_network.sql`). Tables `league_weeks, league_tiers, league_seats, friend_streaks, nudges,
   profile_looks, daily_checks, action_counts` have RLS on and no direct access. Pages use only `league_room`, `friends_today`,
@@ -136,8 +137,8 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
   Small icons only, never fills, borders or text (see the top rule). Bull/bear cases, errors and delete buttons stay neutral.
 
-**The redesign.** Every screen uses the shared parts in `theme.css`, except Network's sign-in and profile set-up. Those two still use
-`.hl`, `.eyebrow` and `.beam` until the new onboarding flow replaces them. Don't use those three anywhere else.
+**The redesign.** Every screen uses the shared parts in `theme.css`, except Network's profile set-up. It still uses
+`.hl`, `.eyebrow` and `.beam` until the new onboarding flow replaces it. Don't use those three anywhere else.
 - Sizes, spacing, radius, depth and motion are variables too: `--t-*`, `--pad`, `--gap`, `--r`, `--r-in`, `--lift`, `--fast`, `--mid`, `--slow`.
 - `.lv-title` the one headline, in solid ink (no fade). `.lv-card` the one card. `.lv-list` rows on the page split by a hairline:
   try it before adding another card. `.lv-state` loading, empty and error messages: what happened, then one thing to do.
@@ -145,7 +146,7 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 - The lead market chart (`lead_chart()` in `brief.py`): slate line, dotted last close (the same dots sit next to "Last close" as its legend), and a slate bar for today's move ending in a green or red dot.
 - **The light** (`.glow` in `theme.css`) is the signature moment: it lands on a thin horizon and the gold number stands under it, in
   the clear. In Learn it appears only on a finished lesson and a streak (`glow:true` in `celebrate()`), never on goals, badges or
-  chests. The older `.beam` is only still used on Network's sign-in until that page is redesigned.
+  chests. The older `.beam` is only still used on Network's profile set-up until that page is redesigned.
 - **Network (signed in):** the headline is your league place ("4th in Silver", `loadRank()`), and your picture opens your profile. Lists are
   rows on the page (`.lv-list`), and your own row is grey with a gold place. `show()` draws a section and keeps only its first main button
   gold (`oneMain()`), so put the most important action first. `note()` is the empty state and `failed()` the error state, with Try again.
@@ -250,7 +251,8 @@ crossfades.
 - **Support**: leveragedbrief@gmail.com, reachable from Settings and the footers.
 - **Legal pages**: `privacy.html` and `terms.html` stay accurate. **Delete account** lives in Settings
   (`delete_my_account`); keep it working whenever tables change (new tables must cascade on user delete).
-- **Sign-in** is magic-link email (no passwords), so there is no password reset. Offer "Resend link" with a
+- **Sign-in** is a 6-digit code by email, with the link in that email as a fallback until onboarding step 2 (no passwords, so no
+  password reset). `CODE_MINUTES` in `network.html` must match "Email OTP expiration" in Supabase. Keep "Send a new code" with a
   cooldown, spam-folder tips, and changing the email in Settings instead.
 - **Error tracking**: Sentry on every page with personal info scrubbed; `brief.py` failures must show up (GitHub
   failure emails, and Sentry if added).
@@ -266,7 +268,7 @@ crossfades.
 ## Security rules
 - **Keys and passwords**: never in the repo, its history, page code or logs. Only the Supabase *publishable* key may
   appear in pages (it's meant to be public). If a secret is ever committed, say so immediately so Jack can rotate it.
-- **Login**: Supabase magic-link email (no passwords to store or hash). Protect sign-in with a CAPTCHA and
+- **Login**: Supabase email codes (no passwords to store or hash). Protect sign-in with a CAPTCHA and
   Supabase's auth rate limits.
 - **Users see only their own data**: row-level security on every table. New tables start with RLS on and no
   access, then get the narrowest policies or security-definer functions that check `auth.uid()`.
