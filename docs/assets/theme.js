@@ -13,3 +13,13 @@
   addEventListener("storage",function(e){ if(e.key===KEY) apply(); });
   addEventListener("pageshow",function(e){ if(e.persisted) apply(); });
 })();
+// Pages slide the way the tabs are ordered: right to go forward, left to go back
+(function(){
+  var KEY="lev-from", ORDER=["index","learn","network","archive","day","settings","terms","privacy"];
+  function place(path){ var f=/\/days\//.test(path)?"day":(path.split("/").pop()||"index").replace(/\.html$/,""); return ORDER.indexOf(f); }
+  addEventListener("pagehide",function(){ try{ sessionStorage.setItem(KEY,place(location.pathname)); }catch(e){} });
+  addEventListener("pageswap",function(){ try{ sessionStorage.setItem(KEY,place(location.pathname)); }catch(e){} });
+  addEventListener("pagereveal",function(e){ var t=e.viewTransition; if(!t) return;
+    try{ var from=sessionStorage.getItem(KEY), d=place(location.pathname)-Number(from);
+      if(from!==null&&d&&t.types) t.types.add(d>0?"lv-fwd":"lv-back"); }catch(x){} });
+})();

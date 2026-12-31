@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/theme.css">
+<script src="assets/ui.js"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 .hero{margin:40px 0 0}
@@ -50,13 +51,9 @@
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
 .st .hero-n{font-size:40px}
 /* section tabs */
-.segs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:32px -16px 0;padding:4px 16px}
-.segs::-webkit-scrollbar{display:none}
-.seg{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;min-height:44px}
-.seg:active{background:var(--card2)}
-.seg[aria-selected="true"]{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.segs{margin-top:32px}
 #tabbody{margin-top:32px}
-.panel{animation:lv-in .3s cubic-bezier(.2,.8,.2,1)}
+.panel{animation:lv-side .28s cubic-bezier(.2,.8,.2,1)}
 .ph{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 16px}
 .ph h2{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.35;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ph span{font-size:14px;color:var(--muted);flex:none}
@@ -64,8 +61,9 @@
 /* one card style */
 .list,.call,.cl-card,.cl-form,.codebox,.soon,.post{background:var(--card);border:1px solid var(--line);border-radius:16px}
 .list{padding:8px 16px}
-.row{display:flex;align-items:center;gap:12px;padding:12px 0}
-.row.mine{background:var(--tint);margin:0 -8px;padding:12px 8px;border-radius:12px}
+.row{position:relative;display:flex;align-items:center;gap:16px;padding:12px 0}
+.row.mine::before{content:"";position:absolute;z-index:0;inset:4px -8px;border-radius:12px;background:var(--tint)}
+.row.mine>*{position:relative}
 .row.tap{cursor:pointer}
 .row.tap:active{opacity:.7}
 .rk{width:24px;text-align:center;font-size:14px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
@@ -75,11 +73,10 @@
 .who .s{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xp{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .xp small{font-size:12px;font-weight:400;color:var(--muted)}
-.podium-note{font-size:12px;color:var(--accent);padding:8px 0;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.podium-note{font-size:14px;color:var(--muted);margin:16px 0 0}
 .empty{color:var(--muted);padding:16px 0}
-.mini{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:none;font-size:14px;font-weight:600;cursor:pointer}
-.mini:active{opacity:.7}
-.mini.on{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+.btn-s.on{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+.btn-s.on:active{opacity:.88}
 .fl{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-weight:600;font-size:14px}
 .fl span{display:flex}
 .search{margin:0 0 16px}
@@ -98,26 +95,38 @@
 .cl-card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:16px;margin-bottom:8px;cursor:pointer;transition:transform .1s}
 .cl-card:active{transform:scale(.98)}
 .soon .empty{padding:0}
-.cl-form,.soon{padding:24px;margin-top:16px}
-.cl-form h3,.soon h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
-.cl-form p,.soon p{margin:0;font-size:14px;color:var(--muted)}
-.cl-form .input{margin:16px 0 8px}
+.soon{padding:24px;margin-top:16px}
+/* the + button opens into the create and join form */
+.plus{width:44px;height:44px;margin:-8px 0;border-radius:50%;border:1px solid var(--line2);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.plus svg{width:20px;height:20px}
+.plus:active{background:var(--card2)}
+.plus[aria-expanded="true"]{transform:rotate(45deg)}
+.ph.mid{align-items:center}
+.fold{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s .28s}
+.fold.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+.fold>div{overflow:hidden;min-height:0}
+.cl-form{padding:24px;margin-bottom:16px}
+.cl-form .or{margin:24px 0 0}
+.soon h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.soon p{margin:0;font-size:14px;color:var(--muted)}
+.cl-form .input{margin:8px 0}
+.cl-form label{font-weight:600}
 .soon .acts{display:flex;gap:8px;margin-top:16px}
 .codebox{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;margin-bottom:16px}
 .codebox .cd{font-size:24px;font-weight:600;letter-spacing:.16em;line-height:1.35;font-variant-numeric:tabular-nums}
 .codebox .lb{font-size:12px;color:var(--muted)}
-.backlink{background:none;border:0;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;min-height:44px;padding:0}
+.backlink::before{content:"";width:8px;height:8px;margin:0 8px 0 4px;border:solid;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.backlink:active{color:var(--ink)}
+.backlink{display:flex;align-items:center;background:none;border:0;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;min-height:44px;padding:0}
 .center{margin-top:32px}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--card2);border:1px solid var(--line2);border-radius:16px;padding:12px 16px;font-weight:600;font-size:14px;z-index:60;animation:fadein2 .2s ease}
-.spin{width:32px;height:32px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--accent);animation:sp .8s linear infinite;margin:48px auto}
 /* feed */
 .cheers{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 16px}
 .cheers::-webkit-scrollbar{display:none}
 .cheer{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid var(--line2);font-size:14px;animation:lv-pop .3s backwards}
 .cheer b,.post-t b{font-weight:600;color:var(--ink)}
 .post{padding:16px;margin-bottom:8px}
-.post-h{display:flex;align-items:center;gap:12px}
-.post-h .who{cursor:pointer}
+.post-h{display:flex;align-items:center;gap:16px}
+.post-h .who{min-height:44px;cursor:pointer}
 .post-ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:var(--card2);color:var(--muted)}
 .post-ic.streak{color:var(--accent)}
 .post-ic svg{width:20px;height:20px}
@@ -128,12 +137,13 @@
 .rx:active{transform:scale(.92)}
 .rx b{font-size:12px;font-weight:600;color:var(--muted)}
 .rx.on{border-color:var(--accent);background:var(--tint)}.rx.on b{color:var(--accent)}
-.rx.pop{animation:lv-pop .3s}
 .more{margin-top:16px}
 /* profile sheet */
 .sheet-bg{position:fixed;inset:0;z-index:50;background:var(--scrim);animation:fadein2 .2s;display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:16px 16px 0 0;padding:8px 24px calc(24px + env(safe-area-inset-bottom));animation:sheetup .3s cubic-bezier(.2,.9,.2,1)}
-.grab{width:40px;height:4px;border-radius:999px;background:var(--line2);margin:0 auto 24px}
+.sheet-bg{transition:opacity .2s}.sheet-bg.bye{opacity:0;pointer-events:none}.sheet-bg.bye .sheet{transform:translateY(100%)}
+.sheet{transition:transform .2s ease-in;width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:16px 16px 0 0;padding:8px 24px calc(24px + env(safe-area-inset-bottom));animation:sheetup .3s cubic-bezier(.2,.9,.2,1)}
+.grab{height:32px;margin:-8px -24px 8px;padding:12px 0;cursor:grab}
+.grab::before{content:"";display:block;width:40px;height:4px;margin:0 auto;border-radius:999px;background:var(--line2)}
 .pf-top{display:flex;align-items:center;gap:16px}
 .pf-top>div:last-child{min-width:0}
 .pf-nm{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}
@@ -151,15 +161,14 @@
 .bdg.off{color:var(--muted)}.bdg.off .bi{filter:grayscale(1);opacity:.4;border-color:var(--line2)}
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fadein2{from{opacity:0}}
-@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div class="beam" aria-hidden="true"></div>
 <div class="wrap">
   <div class="appbar"><div class="brand"><span class="mark" aria-hidden="true"></span>Leveraged</div><div class="barr"><span class="pill" id="pill">Network</span><a class="gear" href="settings.html" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></div>
-  <main id="app"><div class="spin" role="status" aria-label="Loading"></div></main>
-  <footer>For education only. Not investment advice. · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></footer>
+  <main id="app"><div class="hero" role="status" aria-label="Loading"><div class="skel" style="height:56px"></div><div class="skel" style="height:64px;margin-top:32px"></div><div class="skel" style="height:240px;margin-top:32px"></div></div></main>
+  <footer>For education only, not investment advice.<br><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:leveragedbrief@gmail.com">Contact</a></footer>
 </div>
 <nav class="tabbar" aria-label="Main"><div class="in">
   <a href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Today</a>
@@ -215,7 +224,7 @@ function el(tag, attrs, ...kids){
   for (const c of kids.flat()) { if (c == null || c === false) continue; n.append(c.nodeType ? c : document.createTextNode(String(c))); }
   return n;
 }
-function toast(t){ const x = el("div", {class:"toast", role:"status"}, t); document.body.append(x); setTimeout(() => x.remove(), 2600); }
+const {still: reduceMotion, num, roll, toast, ago} = LevUI;
 // Tidy text people type: no angle brackets, control or invisible characters, single spaces (sql/01 checks the same)
 function clean(v, max){ return String(v || "").normalize("NFC").replace(/[<>\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "").replace(/\s+/g, " ").trim().slice(0, max); }
 function initials(n){ return (n || "?").replace(/\(.*?\)/g, "").split(/\s+/).map(w => (w.match(/[A-Za-z0-9]/) || [""])[0]).filter(Boolean).slice(0, 2).join("").toUpperCase() || "?"; }
@@ -239,25 +248,45 @@ function liveStreak(p){
 function bull(pose){ return el("img", {class:"bull", src:"assets/bull-" + pose + ".webp", alt:"", width:{tablet:272, coffee:224}[pose], height:480}); }
 function emptyState(text){ return el("div", {class:"empty"}, bull("coffee"), text); }
 function stat(value, label, id){ return el("div", {class:"st", id: id || null}, value, el("div", {class:"hero-l"}, label)); }
+function rolled(value, suf = ""){ const n = el("div", {class:"hero-n"}, "0" + suf); requestAnimationFrame(() => roll(n, Number(value || 0), {suf})); return n; }
 function skeleton(n){ return el("div", {"aria-busy":"true", "aria-label":"Loading"}, Array.from({length:n || 4}, (_, i) => el("div", {class:"skel", style:"height:" + (i ? 64 : 32) + "px;margin-bottom:8px;width:" + (i ? 100 : 45) + "%"}))); }
-const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-function num(n){ return Number(n).toLocaleString("en-CA"); }
-function countUp(node, to, ms, suf = ""){ if (reduceMotion || !to) { node.textContent = num(to) + suf; return; } const t0 = performance.now();
-  (function f(t){ const p = Math.min(1, (t - t0) / (ms || 800)); node.textContent = num(Math.round(to * (1 - Math.pow(1 - p, 3)))) + suf; if (p < 1) requestAnimationFrame(f); })(t0); }
-function ago(ts){ const s = Math.max(1, Math.round((Date.now() - new Date(ts)) / 1000));
-  if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + "m"; if (s < 86400) return Math.floor(s / 3600) + "h";
-  if (s < 604800) return Math.floor(s / 86400) + "d"; return new Date(ts).toLocaleDateString("en-CA", {month:"short", day:"numeric"}); }
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+// Follows and unfollows at once: the plus turns into a tick, and unfollowing offers Undo
+function followBtn(p, on, cls, changed){
+  let want = on, saved = on, busy = false;
+  const ic = el("span", {style:"position:relative;display:flex", html: on ? TICK : PLUS}), tx = el("span", {}, on ? "Following" : "Follow");
+  const b = el("button", {type:"button", "aria-label": (on ? "Following " : "Follow ") + p.display_name, "aria-pressed": on ? "true" : "false"}, ic, tx);
+  const look = () => { b.className = cls + (want ? (cls === "btn" ? " ghost" : "") : " on"); };
+  function show(v){ want = v; look(); LevUI.swap(ic, v ? TICK : PLUS); tx.textContent = v ? "Following" : "Follow"; b.setAttribute("aria-pressed", v ? "true" : "false"); b.setAttribute("aria-label", (v ? "Following " : "Follow ") + p.display_name); }
+  // Quick taps are saved one after another, and only the last choice counts
+  async function save(){
+    if (busy) return; busy = true;
+    while (want !== saved) {
+      const v = want;
+      const { error } = v ? await sb.from("follows").insert({follower: me.id, followee: p.id}) : await sb.from("follows").delete().eq("follower", me.id).eq("followee", p.id);
+      if (error && !(v && error.code === "23505")) { show(saved); toast(v ? "Couldn't follow. Try again in a minute." : "Couldn't unfollow. Try again."); break; }
+      saved = v;
+    }
+    busy = false; if (changed) changed(saved);
+  }
+  const set = (v) => { show(v); save(); };
+  b.addEventListener("click", () => { const v = !want; set(v); if (v) toast("Following " + p.display_name); else toast("Unfollowed " + p.display_name, () => set(true)); });
+  look(); return b;
+}
 
 async function openProfile(uid){
   if (!uid) return;
   document.querySelectorAll(".sheet-bg").forEach(x => x.remove());
-  const sheet = el("div", {class:"sheet", role:"dialog", "aria-modal":"true", "aria-label":"Profile"}, el("div", {class:"grab"}), skeleton(4));
-  const bg = el("div", {class:"sheet-bg", onclick: (e) => { if (e.target === bg) bg.remove(); }}, sheet);
-  const esc = (e) => { if (e.key === "Escape") { bg.remove(); document.removeEventListener("keydown", esc); } };
+  const opener = document.activeElement, grab = el("div", {class:"grab"});
+  const sheet = el("div", {class:"sheet", role:"dialog", "aria-modal":"true", "aria-label":"Profile", tabindex:"-1"}, grab, skeleton(4));
+  const close = () => { document.removeEventListener("keydown", esc); sheet.style.transform = ""; bg.classList.add("bye"); setTimeout(() => bg.remove(), reduceMotion ? 0 : 200); if (opener && opener.isConnected) opener.focus({preventScroll:true}); };
+  const bg = el("div", {class:"sheet-bg", onclick: (e) => { if (e.target === bg) close(); }}, sheet);
+  const esc = (e) => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", esc);
-  document.body.append(bg);
+  document.body.append(bg); sheet.focus({preventScroll:true}); LevUI.swipe(grab, sheet, close);
   const { data: c, error } = await sb.rpc("profile_card", {p_user: uid});
-  if (error || !c) { sheet.replaceChildren(el("div", {class:"grab"}), el("div", {class:"empty"}, "Couldn't load this profile.")); return; }
+  if (error || !c) { sheet.replaceChildren(grab, el("div", {class:"empty"}, "Couldn't load this profile.")); return; }
   const mine = new Set(c.badges || []);
   const badgeKeys = c.is_me ? Object.keys(BADGES) : Object.keys(BADGES).filter(k => mine.has(k));
   const grid = el("div", {class:"bgrid"}, badgeKeys.map((k, i) => {
@@ -266,15 +295,9 @@ async function openProfile(uid){
   }));
   const vals = [["streak", "Day streak"], ["best_streak", "Best streak"], ["xp_total", "Total XP"], ["lessons", "Lessons"], ["xp_week", "XP this week"], [c.is_me ? "freezes" : "nbadges", c.is_me ? "Streak freezes" : "Badges"]];
   c.nbadges = (c.badges || []).length;
-  const statEls = vals.map(([k, l]) => { const v = el("div", {class:"hero-n"}, "0"); setTimeout(() => countUp(v, Number(c[k] || 0), 700, /streak$/.test(k) ? "d" : ""), 120); return stat(v, l); });
-  let following = !!c.is_following;
-  const fbtn = c.is_me ? null : el("button", {class:"btn" + (following ? " ghost" : ""), type:"button", onclick: async () => {
-    fbtn.disabled = true;
-    if (following) { await sb.from("follows").delete().eq("follower", me.id).eq("followee", c.id); following = false; }
-    else { const { error } = await sb.from("follows").insert({follower: me.id, followee: c.id}); if (!error) { following = true; toast("Following " + c.display_name); } }
-    fbtn.disabled = false; fbtn.textContent = following ? "Following ✓" : "Follow"; fbtn.className = "btn" + (following ? " ghost" : "");
-  }}, following ? "Following ✓" : "Follow");
-  sheet.replaceChildren(el("div", {class:"grab"}),
+  const statEls = vals.map(([k, l]) => { return stat(rolled(c[k], /streak$/.test(k) ? "d" : ""), l); });
+  const fbtn = c.is_me ? null : followBtn(c, !!c.is_following, "btn", () => { if (tab === "friends" && !document.querySelector("#tabbody input:focus")) load(); });
+  sheet.replaceChildren(grab,
     el("div", {class:"pf-top"}, el("div", {class:"av"}, initials(c.display_name)),
       el("div", {}, el("div", {class:"pf-nm"}, c.display_name + (c.is_me ? " (you)" : "")), el("div", {class:"pf-sub"}, "@" + c.username + (c.school ? " · " + c.school : "")))),
     el("div", {class:"pf-tags"}, [TRACKS[c.track], LEVELS[c.level], "Joined " + new Date(c.joined).toLocaleDateString("en-CA", {month:"short", year:"numeric"})].filter(Boolean).map(t => el("span", {}, t))),
@@ -284,8 +307,6 @@ async function openProfile(uid){
     badgeKeys.length ? grid : el("div", {class:"empty"}, "No badges yet."),
     fbtn);
 }
-
-function spinner(){ return el("div", {class:"spin", role:"status", "aria-label":"Loading"}); }
 
 // ---------- boot ----------
 async function boot(){
@@ -303,13 +324,14 @@ async function boot(){
 }
 
 async function route(){
-  app.replaceChildren(spinner());
+  if (!app.querySelector(".skel")) app.replaceChildren(el("div", {class:"hero"}, skeleton(5)));
   if (!me) return renderSignIn();
   const { data, error } = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle();
   if (error) { toast("Couldn't load your profile. Try refreshing."); }
   profile = data || null;
   if (!profile) return renderSetup();
   await syncLocal();
+  await finishLeave();
   renderHome();
 }
 
@@ -324,6 +346,9 @@ async function syncLocal(){
     const { data: prog } = await sb.from("user_progress").select("done").eq("user_id", me.id).maybeSingle();
     const merged = Object.assign({}, (prog && prog.done) || {}, s.done || {});
     await sb.from("user_progress").upsert({user_id: me.id, done: merged, updated_at: new Date().toISOString()});
+    // Leave Learn a note of which lessons came from the account, so chests opened on another device don't open again
+    const got = (prog && prog.done) || {}, had = s.done || {};
+    if (Object.keys(got).some(id => !had[id])) { if (s.joined) Object.assign(s.joined.got, got); else s.joined = {got, had}; }
     s.done = merged;
     s.xp = Math.max(s.xp || 0, profile.xp_total || 0);
     if (profile.track && !s.track) s.track = profile.track;
@@ -441,50 +466,74 @@ function renderSetup(){
 }
 
 // ---------- signed-in home ----------
+const TABS = [["feed", "Feed"], ["league", "League"], ["clubs", "Clubs"], ["friends", "Friends"], ["schools", "Schools"], ["call", "Market call"]];
+let segPill = null;
 function renderHome(){
   document.getElementById("pill").textContent = "@" + profile.username;
   const head = el("section", {class:"hero"},
     el("div", {class:"me", role:"button", tabindex:"0", "aria-label":"Open your profile", onclick: () => openProfile(me.id)}, el("div", {class:"av"}, initials(profile.display_name)),
-      el("div", {}, el("div", {class:"nm"}, profile.display_name), el("div", {class:"meta"}, [profile.school, TRACKS[profile.track], LEVELS[profile.level]].filter(Boolean).join(" · ")))),
+      el("div", {}, el("div", {class:"nm"}, profile.display_name), el("div", {class:"meta"}, profile.school || ""),
+        el("div", {class:"meta"}, [TRACKS[profile.track], LEVELS[profile.level]].filter(Boolean).join(" · ")))),
     el("div", {class:"stats"},
-      stat(el("div", {class:"hero-n"}, liveStreak(profile) + "d"), "Day streak"),
-      stat((() => { const v = el("div", {class:"hero-n"}, "0"); countUp(v, profile.xp_total, 900); return v; })(), "Total XP"),
+      stat(rolled(liveStreak(profile), "d"), "Day streak"), stat(rolled(profile.xp_total), "Total XP"),
       stat(el("div", {class:"hero-n"}, "–"), "League rank", "myrank")));
-  const tabs = [["feed", "Feed"], ["league", "League"], ["clubs", "Clubs"], ["friends", "Friends"], ["schools", "Schools"], ["call", "Market call"]];
-  const segs = el("div", {class:"segs", role:"tablist", "aria-label":"Network sections"},
-    tabs.map(([k, v]) => el("button", {class:"seg", type:"button", role:"tab", "aria-selected": tab === k ? "true" : "false", onclick: () => { tab = k; renderHome(); }}, v)));
-  const body = el("div", {id:"tabbody"}, skeleton(5));
-  app.replaceChildren(head, segs, body,
-    el("div", {class:"center"}, el("button", {class:"link", type:"button", onclick: async () => { await sb.auth.signOut(); }}, "Sign out")));
-  loadRank();
-  ({feed: tabFeed, league: tabLeague, clubs: tabClubs, schools: tabSchools, friends: tabFriends, call: tabCall})[tab](body);
+  const segs = el("div", {class:"segs tabrow", role:"tablist", "aria-label":"Network sections"},
+    TABS.map(([k, v]) => el("button", {class:"seg", type:"button", role:"tab", id:"tab-" + k, "aria-controls":"tabbody", "aria-selected": tab === k ? "true" : "false", onclick: () => goTab(k)}, v)));
+  app.replaceChildren(head, segs, el("div", {id:"tabbody", role:"tabpanel"}));
+  segPill = LevUI.pill(segs, '[aria-selected="true"]');
+  loadRank(); load();
+}
+// Sections slide in from the side their tab is on
+function goTab(k){
+  const at = x => TABS.findIndex(t => t[0] === x), body = document.getElementById("tabbody");
+  if (k === tab) openClub = null;
+  body.style.setProperty("--from", at(k) < at(tab) ? "-24px" : "24px");
+  tab = k; app.querySelectorAll(".seg").forEach(b => b.setAttribute("aria-selected", b.id === "tab-" + k ? "true" : "false"));
+  segPill(); load();
+}
+// Each section draws into its own box, so a slow answer for a section you've left never replaces the one you're on
+function load(){
+  const body = document.getElementById("tabbody"), box = el("div", {}, skeleton(5));
+  body.setAttribute("aria-labelledby", "tab-" + tab); body.replaceChildren(box);
+  ({feed: tabFeed, league: tabLeague, clubs: tabClubs, schools: tabSchools, friends: tabFriends, call: tabCall})[tab](box);
 }
 
 async function loadRank(){
   const { data } = await sb.rpc("league_week");
   const i = (data || []).findIndex(r => r.user_id === me.id);
   const box = document.querySelector("#myrank .hero-n");
-  if (box) box.textContent = i >= 0 ? "#" + (i + 1) : "–";
+  if (box && i >= 0) roll(box, i + 1, {pre:"#", from: 0});
 }
 
 function rowEl(rank, name, sub, right, mine, uid){
   return el("div", {class:"row" + (mine ? " mine" : "") + (uid ? " tap" : ""), onclick: uid ? () => openProfile(uid) : null, role: uid ? "button" : null, tabindex: uid ? "0" : null},
-    el("div", {class:"rk" + (rank <= 3 ? " top" : "")}, String(rank)),
+    el("div", {class:"rk" + (rank && rank <= 3 ? " top" : "")}, String(rank)),
     el("div", {class:"av sm"}, initials(name)),
     el("div", {class:"who"}, el("div", {class:"n"}, name + (mine ? " (you)" : "")), el("div", {class:"s"}, sub || "")),
     right);
 }
 
+// The standings you saw last (this device only), so rows can slide from there to where they are now
+const LEAGUE_KEY = "lev-league-seen";
 async function tabLeague(box){
   const { data, error } = await sb.rpc("league_week");
-  const d = daysLeftInWeek();
-  const rows = (data || []).map((r, i) => { const x = el("span", {}, "0"); setTimeout(() => countUp(x, Number(r.xp), 700 + i * 40), 150);
-    return rowEl(i + 1, r.display_name, r.school, el("div", {class:"xp"}, x, el("small", {}, " XP")), r.user_id === me.id, r.user_id); });
-  if (rows.length > 3) rows.splice(3, 0, el("div", {class:"podium-note"}, "Top 3 when the week ends earn the Podium badge"));
+  const d = daysLeftInWeek(), week = new Date(torontoNow().date + "T12:00:00Z"); week.setUTCDate(week.getUTCDate() + d - 7);
+  const key = me.id + week.toISOString().slice(0, 10), rows = data || [];
+  let seen = {}; try { const x = JSON.parse(localStorage.getItem(LEAGUE_KEY)); if (x && x.key === key) seen = x.xp || {}; } catch (e) {}
+  try { localStorage.setItem(LEAGUE_KEY, JSON.stringify({key, xp: Object.fromEntries(rows.map(r => [r.user_id, Number(r.xp)]))})); } catch (e) {}
+  const before = r => r.user_id in seen ? seen[r.user_id] : Number(r.xp);
+  const items = rows.map((r, i) => { const x = el("span", {}, num(before(r)));
+    return {r, i, x, row: rowEl(i + 1, r.display_name, r.school, el("div", {class:"xp"}, x, el("small", {}, " XP")), r.user_id === me.id, r.user_id)}; });
+  const start = items.slice().sort((a, b) => before(b.r) - before(a.r) || a.i - b.i), moved = start.some((x, i) => x !== items[i]);
+  const list = el("div", {class:"list" + (moved ? "" : " lv-stagger")}, start.map(x => x.row));
   box.replaceChildren(el("div", {class:"panel"},
-    el("div", {class:"ph"}, el("h2", {}, "This week's league"), el("span", {}, "Resets in " + d + " day" + (d === 1 ? "" : "s"))),
+    el("div", {class:"ph"}, el("h2", {}, "This week's league"), el("span", {}, d === 1 ? "Resets tomorrow" : "Resets in " + d + " days")),
     error ? el("div", {class:"empty"}, "Couldn't load the league. Try again soon.") :
-    rows.length ? el("div", {class:"list lv-stagger"}, rows) : emptyState("No XP yet this week. Finish a lesson in Learn to take the lead.")));
+    rows.length ? [list, rows.length > 3 ? el("p", {class:"podium-note"}, "Top 3 when the week ends earn the Podium badge.") : null] : emptyState("No XP yet this week. Finish a lesson in Learn to take the lead.")));
+  setTimeout(() => { if (!list.isConnected) return;
+    if (moved) LevUI.reorder(list, () => list.append(...items.map(x => x.row)));
+    items.forEach(({r, x}) => { if (before(r) !== Number(r.xp)) roll(x, Number(r.xp), {from: before(r)}); });
+  }, reduceMotion ? 0 : 400);
 }
 
 function postText(a){
@@ -521,24 +570,27 @@ function groupFeed(rows){
   return out;
 }
 function reactBar(a){
-  let mine = a.mine, counts = Object.assign({}, a.reactions || {});
+  let mine = a.mine || null, saved = mine, busy = false; const counts = Object.assign({}, a.reactions || {});
   const bar = el("div", {class:"reacts", role:"group", "aria-label":"Cheer this post"});
+  const btns = Object.entries(RX).map(([k, e]) => { const n = el("b", {});
+    return {k, n, b: el("button", {class:"rx", type:"button", onclick: () => { const was = mine; set(mine === k ? null : k); if (was === k) toast("Cheer removed", () => set(was)); }}, e, n)}; });
   function draw(){
-    bar.replaceChildren(...Object.entries(RX).map(([k, e]) => {
-      const n = counts[k] || 0;
-      return el("button", {class:"rx" + (mine === k ? " on" : ""), type:"button", "aria-pressed": mine === k ? "true" : "false", "aria-label": k + " cheer, " + n,
-        onclick: async (ev) => {
-          const was = mine, next = mine === k ? null : k;
-          if (was) counts[was] = Math.max(0, (counts[was] || 1) - 1);
-          if (next) counts[next] = (counts[next] || 0) + 1;
-          mine = next; draw();
-          if (next) { const b = bar.querySelector(".rx.on"); if (b) b.classList.add("pop"); }
-          const { error } = await sb.rpc("react", {p_activity: a.id, p_emoji: next});
-          if (error) { toast("Couldn't save your cheer."); }
-        }}, e, n ? el("b", {}, String(n)) : null);
-    }));
+    btns.forEach(({k, n, b}) => { const c = counts[k] || 0, on = mine === k; n.textContent = c || ""; n.hidden = !c;
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", k + " cheer, " + c); });
   }
-  draw(); return bar;
+  function show(next){
+    if (mine) counts[mine] = Math.max(0, (counts[mine] || 1) - 1);
+    if (next) counts[next] = (counts[next] || 0) + 1;
+    mine = next; draw();
+    const x = btns.find(y => y.k === next); if (x && !reduceMotion) x.b.animate([{transform:"scale(.8)"}, {transform:"scale(1.08)"}, {transform:"none"}], {duration: 240, easing:"ease-out"});
+  }
+  // Quick taps are saved one after another, and only the last choice counts
+  async function set(next){
+    show(next); if (busy) return; busy = true;
+    while (mine !== saved) { const v = mine, { error } = await sb.rpc("react", {p_activity: a.id, p_emoji: v}); if (error) { show(saved); toast("Couldn't save your cheer."); break; } saved = v; }
+    busy = false;
+  }
+  bar.append(...btns.map(x => x.b)); draw(); return bar;
 }
 function postEl(a){
   return el("article", {class:"post"},
@@ -554,7 +606,7 @@ async function tabFeed(box){
   let seen = 0; try { seen = Number(localStorage.getItem(seenKey) || 0); } catch (e) {}
   const fresh = (cheers || []).filter(c => new Date(c.created_at).getTime() > seen);
   try { if (cheers && cheers.length) localStorage.setItem(seenKey, String(new Date(cheers[0].created_at).getTime())); } catch (e) {}
-  const strip = fresh.length ? el("div", {class:"cheers", "aria-label":"New cheers"}, fresh.map((c, i) => el("div", {class:"cheer", style:"animation-delay:" + (i * 70) + "ms"},
+  const strip = fresh.length ? el("div", {class:"cheers", "aria-label":"New cheers"}, fresh.map((c, i) => el("div", {class:"cheer", style:"animation-delay:" + (i * 40) + "ms"},
       el("span", {"aria-hidden":"true"}, RX[c.emoji] || "🎉"), el("span", {}, el("b", {}, c.display_name), " cheered your " + (c.kind === "streak" ? "streak" : c.kind === "badge" ? "badge" : c.kind === "club" ? "club" : "lesson"))))) : null;
   const posts = groupFeed(data || []);
   let oldest = (data || []).length ? data[data.length - 1].id : null;
@@ -572,8 +624,8 @@ async function tabFeed(box){
     lonely ? el("div", {class:"soon"}, posts.length ? null : el("div", {class:"empty"}, bull("coffee")), el("h3", {}, "Your feed is quiet"),
       el("p", {}, "Follow friends or join a club to see their lessons, streaks and badges here, and cheer them on."),
       el("div", {class:"acts"},
-        el("button", {class:"mini on", type:"button", onclick: () => { tab = "friends"; renderHome(); }}, "Find friends"),
-        el("button", {class:"mini", type:"button", onclick: () => { tab = "clubs"; renderHome(); }}, "Join a club"))) : null,
+        el("button", {class:"btn-s on", type:"button", onclick: () => goTab("friends")}, "Find friends"),
+        el("button", {class:"btn-s", type:"button", onclick: () => goTab("clubs")}, "Join a club"))) : null,
     more));
 }
 
@@ -582,16 +634,16 @@ function errMsg(error, fallback){ const m = error && error.message || ""; return
 async function tabClubs(box){
   if (openClub) return clubDetail(box, openClub);
   const { data, error } = await sb.rpc("my_clubs");
-  const clubs = data || [];
-  const name = el("input", {class:"input", maxlength:"40", placeholder:"Club name, e.g. Laurier Finance Club", "aria-label":"Club name"});
-  const code = el("input", {class:"input code", maxlength:"6", placeholder:"6-letter code", autocapitalize:"characters", autocomplete:"off", "aria-label":"Join code", value: JOIN_CODE});
-  const mk = el("button", {class:"btn", type:"button", onclick: async () => {
+  const clubs = (data || []).filter(c => c.club_id !== leaving);
+  const name = el("input", {class:"input", maxlength:"40", id:"clname", placeholder:"e.g. Laurier Finance Club"});
+  const code = el("input", {class:"input code", maxlength:"6", placeholder:"6-letter code", autocapitalize:"characters", autocomplete:"off", id:"clcode", value: JOIN_CODE});
+  const mk = el("button", {class:"btn ghost", type:"button", onclick: async () => {
     const v = clean(name.value, 40); if (v.length < 2) { toast("Give your club a name"); return; }
     mk.disabled = true; const { data: c, error } = await sb.rpc("create_club", {p_name: v}); mk.disabled = false;
     if (error) { toast(errMsg(error, "Couldn't create the club. Try again.")); return; }
     toast("Club created. Share code " + c); const r = await sb.rpc("my_clubs"); openClub = (r.data || []).find(x => x.code === c) || null; tabClubs(box);
   }}, "Create club");
-  const jn = el("button", {class:"btn ghost", type:"button", onclick: async () => {
+  const jn = el("button", {class:"btn", type:"button", onclick: async () => {
     const v = code.value.trim().toUpperCase(); if (v.length !== 6) { toast("Codes are 6 characters"); return; }
     jn.disabled = true; const { data: n, error } = await sb.rpc("join_club", {p_code: v}); jn.disabled = false;
     if (error) { toast(errMsg(error, "Couldn't join. Check the code.")); return; }
@@ -601,43 +653,49 @@ async function tabClubs(box){
     el("div", {class:"av sm"}, initials(c.name)),
     el("div", {class:"who"}, el("div", {class:"n"}, c.name), el("div", {class:"s"}, c.members + " member" + (c.members === 1 ? "" : "s") + (c.is_owner ? " · You run this" : ""))),
     el("div", {class:"xp"}, num(c.xp_week), el("small", {}, " XP"))));
+  const fold = el("div", {class:"fold", id:"clfold"}, el("div", {}, el("div", {class:"cl-form"},
+    el("label", {for:"clcode"}, "Join with a code"), code, jn, el("label", {class:"or", for:"clname", style:"display:block"}, "Create a club"), name, mk)));
+  const plus = el("button", {class:"plus", type:"button", "aria-label":"Join or create a club", "aria-controls":"clfold", "aria-expanded":"false", html: PLUS, onclick: () => open(!fold.classList.contains("open"), true)});
+  const open = (v, focus) => { fold.classList.toggle("open", v); plus.setAttribute("aria-expanded", v ? "true" : "false"); if (v && focus) setTimeout(() => code.focus({preventScroll:true}), 60); };
   box.replaceChildren(el("div", {class:"panel"},
-    el("div", {class:"ph"}, el("h2", {}, "Your clubs"), el("span", {}, "This week's XP")),
+    el("div", {class:"ph mid"}, el("h2", {}, "Your clubs"), plus), fold,
     error ? el("div", {class:"empty"}, "Couldn't load clubs. Try again soon.") :
-    cards.length ? el("div", {}, cards) : emptyState("Start a club for your finance society, study group or friends, then share the code."),
-    el("div", {class:"cl-form"}, el("h3", {}, "Join with a code"), el("p", {}, "Got a code from a friend or club leader?"), code, jn),
-    el("div", {class:"cl-form"}, el("h3", {}, "Create a club"), el("p", {}, "You get a code to share. Members compete on a weekly club leaderboard."), name, mk)));
-  if (JOIN_CODE && !clubs.some(c => c.code === JOIN_CODE)) code.focus();
+    cards.length ? el("div", {}, cards) : emptyState("Start a club for your finance society, study group or friends, then share the code.")));
+  if (JOIN_CODE && !clubs.some(c => c.code === JOIN_CODE)) open(true, true);
 }
 async function clubDetail(box, c){
   const { data, error } = await sb.rpc("club_leaderboard", {p_club: c.club_id});
   const d = daysLeftInWeek();
   const link = location.origin + location.pathname + "?join=" + c.code;
-  const share = el("button", {class:"mini on", type:"button", onclick: async () => {
+  const share = el("button", {class:"btn-s on", type:"button", onclick: async () => {
     const text = "Join my Leveraged club “" + c.name + "” with code " + c.code;
     try { if (navigator.share) { await navigator.share({title:"Leveraged club", text, url: link}); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(text + ": " + link); toast("Invite link copied"); } catch (e) { toast("Code: " + c.code); }
   }}, "Invite");
   const rows = (data || []).map((r, i) => rowEl(i + 1, r.display_name, "@" + r.username, el("div", {class:"xp"}, num(r.xp_week), el("small", {}, " XP")), r.user_id === me.id, r.user_id));
   box.replaceChildren(el("div", {class:"panel"},
-    el("button", {class:"backlink", type:"button", onclick: () => { openClub = null; tabClubs(box); }}, "‹ All clubs"),
-    el("div", {class:"ph"}, el("h2", {}, c.name), el("span", {}, "Resets in " + d + " day" + (d === 1 ? "" : "s"))),
+    el("button", {class:"backlink", type:"button", onclick: () => { openClub = null; tabClubs(box); }}, "All clubs"),
+    el("div", {class:"ph"}, el("h2", {}, c.name), el("span", {}, d === 1 ? "Resets tomorrow" : "Resets in " + d + " days")),
     el("div", {class:"codebox"}, el("div", {}, el("div", {class:"lb"}, "Join code"), el("div", {class:"cd"}, c.code)), share),
     error ? el("div", {class:"empty"}, "Couldn't load the leaderboard.") :
     rows.length ? el("div", {class:"list"}, rows) : el("div", {class:"empty"}, "No members yet."),
-    el("div", {class:"center"}, el("button", {class:"link", type:"button", onclick: async () => {
-      if (!confirmLeave(c)) return;
-      const { error } = await sb.rpc("leave_club", {p_club: c.club_id});
-      if (error) { toast("Couldn't leave. Try again."); return; }
-      toast("You left " + c.name); openClub = null; tabClubs(box);
-    }}, "Leave club"))));
+    el("div", {class:"center"}, el("button", {class:"link", type:"button", onclick: () => leaveClub(c)}, "Leave club"))));
 }
-function confirmLeave(c){
-  // two taps instead of a browser dialog
-  if (confirmLeave.armed === c.club_id) { confirmLeave.armed = null; return true; }
-  confirmLeave.armed = c.club_id; toast(c.is_owner && c.members > 1 ? "Tap again to leave. The longest member becomes the leader." : "Tap Leave club again to confirm"); 
-  setTimeout(() => { if (confirmLeave.armed === c.club_id) confirmLeave.armed = null; }, 4000);
-  return false;
+// Leaving shows at once, but is only sent after the 5 seconds to undo: a club can't be handed back once its leader has left
+// If the page closes first, the note in LEAVE_KEY finishes the job next time
+const LEAVE_KEY = "lev-leave";
+let leaving = null;
+function noteLeave(club){ try { if (club) localStorage.setItem(LEAVE_KEY, JSON.stringify({by: me.id, club})); else localStorage.removeItem(LEAVE_KEY); } catch (e) {} }
+async function finishLeave(){
+  let n = null; try { n = JSON.parse(localStorage.getItem(LEAVE_KEY)); } catch (e) {}
+  if (!n || n.by !== me.id || n.club === leaving) return;
+  noteLeave(null); await sb.rpc("leave_club", {p_club: n.club});
+}
+function leaveClub(c){
+  const redraw = () => { if (tab === "clubs" && !openClub) load(); };
+  toast("You left " + c.name + (c.is_owner && c.members > 1 ? ". The longest member now leads it." : ""), () => { leaving = null; noteLeave(null); redraw(); },
+    async () => { const { error } = await sb.rpc("leave_club", {p_club: c.club_id}); if (leaving === c.club_id) { leaving = null; noteLeave(null); } if (error) { toast("Couldn't leave " + c.name + ". Try again."); redraw(); } });
+  leaving = c.club_id; noteLeave(c.club_id); openClub = null; redraw();
 }
 
 async function tabSchools(box){
@@ -659,28 +717,26 @@ async function tabFriends(box){
     const v = q.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
     if (v.length < 2) { results.replaceChildren(); return; }
     const { data } = await sb.from("profiles").select("id,display_name,username,school").ilike("username", v.replace(/_/g, "\\_") + "%").neq("id", me.id).limit(8);
-    results.replaceChildren(data && data.length ? el("div", {class:"list", style:"margin-bottom:14px"}, data.map(p => {
-      const on = following.has(p.id);
-      const b = el("button", {class:"mini" + (on ? "" : " on"), type:"button", onclick: async () => {
-        if (following.has(p.id)) { await sb.from("follows").delete().eq("follower", me.id).eq("followee", p.id); following.delete(p.id); }
-        else { const { error } = await sb.from("follows").insert({follower: me.id, followee: p.id}); if (error) { toast("Couldn't add friend."); return; } following.add(p.id); toast("Added " + p.display_name); }
-        tabFriends(box);
-      }}, on ? "Remove" : "Add");
+    results.replaceChildren(data && data.length ? el("div", {class:"list", style:"margin-bottom:16px"}, data.map(p => {
+      const b = followBtn(p, following.has(p.id), "btn-s", on => { if (on) following.add(p.id); else following.delete(p.id); drawFriends(); });
       return el("div", {class:"row"}, el("div", {class:"av sm"}, initials(p.display_name)),
-        el("div", {class:"who", style:"cursor:pointer", onclick: () => openProfile(p.id)}, el("div", {class:"n"}, p.display_name), el("div", {class:"s"}, "@" + p.username + (p.school ? " · " + p.school : ""))), b);
+        el("div", {class:"who", role:"button", tabindex:"0", style:"cursor:pointer", onclick: () => openProfile(p.id)}, el("div", {class:"n"}, p.display_name), el("div", {class:"s"}, "@" + p.username + (p.school ? " · " + p.school : ""))), b);
     })) : el("div", {class:"empty"}, "No one found with that username."));
   }
   let t = null;
   q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(doSearch, 250); });
-  const rows = (fr || []).map((r, i) => el("div", {class:"row tap", role:"button", tabindex:"0", onclick: () => openProfile(r.user_id)},
+  const friends = el("div", {});
+  async function drawFriends(){ const r = await sb.rpc("friends_list"); if (!r.error) showFriends(r.data || []); }
+  const showFriends = fr => { const rows = fr.map(r => el("div", {class:"row tap", role:"button", tabindex:"0", onclick: () => openProfile(r.user_id)},
     el("div", {class:"av sm"}, initials(r.display_name)),
     el("div", {class:"who"}, el("div", {class:"n"}, r.display_name), el("div", {class:"s"}, "@" + r.username)),
     el("span", {class:"fl", title:"Day streak"}, el("span", {"aria-hidden":"true", html:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>'}), String(r.streak)),
     el("div", {class:"xp"}, num(r.xp_week), el("small", {}, " XP"))));
+    friends.replaceChildren(rows.length ? el("div", {class:"list"}, rows) : emptyState("Follow friends by username to compare streaks and XP.")); };
+  showFriends(fr || []);
   box.replaceChildren(el("div", {class:"panel"},
-    el("div", {class:"ph"}, el("h2", {}, "Friends"), el("span", {}, "Streaks and this week's XP")),
-    el("div", {class:"search"}, q), results,
-    rows.length ? el("div", {class:"list lv-stagger"}, rows) : emptyState("Add friends by username to compare streaks and XP.")));
+    el("div", {class:"ph"}, el("h2", {}, "Friends"), el("span", {}, "This week's XP")),
+    el("div", {class:"search"}, q), results, friends));
 }
 
 async function tabCall(box){
@@ -716,9 +772,9 @@ async function tabCall(box){
         el("button", {class:"ub down", type:"button", onclick: () => pick("down")}, "Lower ▼", el("small", {}, "Close down"))));
   }
   const hist = list.map(c => el("div", {class:"row"},
-    el("div", {class:"who"}, el("div", {class:"n"}, new Date(c.call_date + "T12:00:00Z").toLocaleDateString("en-CA", {weekday:"short", month:"short", day:"numeric", timeZone:"UTC"})),
+    el("div", {class:"who"}, el("div", {class:"n"}, LevUI.day(c.call_date)),
       el("div", {class:"s"}, "You said " + (c.pick === "up" ? "higher" : "lower"))),
-    el("span", {class:"res " + (c.result || "pending")}, c.result ? c.result : "pending")));
+    el("span", {class:"res " + (c.result || "pending")}, c.result === "right" ? "✓ Right" : c.result === "wrong" ? "✕ Wrong" : c.result || "Pending")));
   box.replaceChildren(el("div", {class:"panel"}, main,
     el("div", {class:"ph next"}, el("h2", {}, "Your calls"), el("span", {}, "Accuracy " + acc + (scored.length ? " · " + right + "/" + scored.length : ""))),
     hist.length ? el("div", {class:"list"}, hist) : el("div", {class:"empty"}, "Your past calls will show up here.")));

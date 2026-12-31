@@ -28,7 +28,6 @@ Don't change lesson content or how progress is saved. Test at 390 px wide and su
 Make answering questions in Learn feel more satisfying, like Duolingo.
 - A bottom panel that slides up green ("Nice!") or red ("Not quite") with the explanation
 - Sound and a little haptic buzz on phones that support it (respect the sound setting)
-- Hearts: 5 per day, lose one per wrong answer, they refill over time, with a friendly screen when you run out
 - A lesson-complete screen with animated XP count, accuracy ring and time, then the streak screen
 Keep it accessible and fast. Test a full lesson end to end.
 
@@ -167,6 +166,7 @@ Add Leveraged Premium with a paywall. Use plan mode first: explain the payment s
 me, and anything I must set up by hand. Follow the "Paywall rules" in CLAUDE.md.
 - Free: [daily brief, Intern lessons, Network]. Premium: [Analyst and Partner lessons, all tracks, unlimited practice,
   streak repair]. (Edit this split before running.)
+- Future idea: a daily hearts limit for free users, with unlimited hearts as a paid feature. The app has no hearts today
 - Prices: [$X/month] and [$Y/year]. Show the yearly plan as the default with its real per-month price and "save Z%"
 - Outcome-focused headline ("Walk into interviews ready"), then a short list of features as benefits
 - Social proof using real numbers only (students, schools, lessons completed), pulled live from the database

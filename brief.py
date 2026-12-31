@@ -866,23 +866,23 @@ SITE_CSS = """
 html{scroll-behavior:smooth}
 .hero{margin:40px 0 0}
 .hero .mood{color:var(--soft);margin:16px 0 0;text-wrap:pretty}
-.edlink{display:inline-flex;align-items:center;min-height:24px;margin-left:8px;color:var(--muted);font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;text-underline-offset:3px}
+.edlink{display:inline-flex;align-items:center;min-height:44px;margin-block:-16px;margin-left:8px;color:var(--muted);font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;text-underline-offset:3px}
 .nudge{display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;transition:transform .1s;animation:lv-in .4s cubic-bezier(.2,.8,.2,1) backwards}
 .nudge:active{transform:scale(.98)}
-.nudge .nf{flex:none;display:flex;color:var(--accent)}.nudge .nf svg{width:24px;height:24px}
+.nudge .nf{flex:none;display:flex;color:var(--accent)}.nudge.ok .nf{color:var(--muted)}.nudge .nf svg{width:24px;height:24px}
 .nudge .nt{font-weight:600}.nudge .ns{font-size:14px;color:var(--muted)}
-.nudge .ng{margin-left:auto;font-size:14px;font-weight:600;color:var(--accent);white-space:nowrap}
-.note{font-size:14px;color:var(--muted);margin:0 0 16px}
+.nudge .ng{margin-left:auto;display:flex;color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin:16px 0 0}
 .sec{margin:48px 0 0}
 .sech{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 16px}
 .sech h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0}
 .sech span{font-size:14px;color:var(--muted)}
 /* one card style */
-.sum,.tile,.story-full,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.list a{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.sum,.tile,.story-full,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.rows{background:var(--card);border:1px solid var(--line);border-radius:16px}
 .story-full,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card{padding:24px}
 .deals,.world,.gloss,.rdesk,.rd-cases{display:flex;flex-direction:column;gap:8px}
 /* small capital labels */
-.sum-l,.sum .tag,.story-full .tag,.longread .tag,.deal .dtype,.rd-h,.wrow .wr,.lbl,.list .d,.tile .live,.tile .close{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sum-l,.story-full .tag,.longread .tag,.deal .dtype,.rd-h,.wrow .wr,.lbl,.tile .close{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 /* section tiles */
 .sums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sum{display:flex;flex-direction:column;gap:8px;text-align:left;padding:16px;min-height:168px;cursor:pointer;transition:transform .1s,border-color .15s;animation:lv-in .4s cubic-bezier(.2,.8,.2,1) backwards}
@@ -895,7 +895,7 @@ html{scroll-behavior:smooth}
 .sum.wide .sum-t:not(.sm){font-size:20px;letter-spacing:-.02em}
 .sum-t.sm{font-size:14px;font-weight:400;letter-spacing:0;color:var(--soft)}
 .sum-m{margin-top:auto;font-size:12px;color:var(--muted)}
-.dtype,.count,.when{font-size:12px;color:var(--muted)}
+.sum .tag,.dtype,.count,.when{font-size:12px;color:var(--muted)}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0}
 .mini{display:flex;flex-direction:column}
 .mini b{font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -906,16 +906,13 @@ html{scroll-behavior:smooth}
 .tick{flex:none;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);color:var(--soft)}
 .srcbtn{background:none;border:0;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;min-height:48px;padding:0;text-decoration:underline;text-underline-offset:3px}
 /* markets */
-.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 16px;padding:4px 16px}
-.tabs::-webkit-scrollbar{display:none}
-.tab,.lseg{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;min-height:44px}
-.tab:active,.lseg:active{background:var(--card2)}
-.tab[aria-selected="true"],.lseg[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.tabs{margin-bottom:16px}
 .panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.panel.show .tile{animation:lv-in .3s cubic-bezier(.2,.8,.2,1) backwards}
+.panel.show{animation:lv-side .28s cubic-bezier(.2,.8,.2,1)}
 .tile{padding:16px}
+.tile:last-child:nth-child(odd){grid-column:1/-1}
 .tile .n{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.tile .live,.tile .close{flex:none}
+.tile .close{flex:none}
 .tile .v{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:8px 0 0;font-variant-numeric:tabular-nums}
 /* stories, deals and events */
 .story-full{margin:0 0 8px}
@@ -926,7 +923,7 @@ html{scroll-behavior:smooth}
 .dval{font-family:var(--serif);font-size:24px;line-height:1.15;color:var(--accent)}
 .arrow{color:var(--muted);font-weight:400;margin:0 8px}
 .readfull{margin-top:24px;display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line2);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
-.readfull:active{background:var(--card2)}
+.readfull{transition:transform .1s}.readfull:active,.srcbtn:active{transform:scale(.98)}.readfull:active{background:var(--card2)}
 .ev{display:flex;gap:16px;padding:0 0 24px}
 .ev:last-child{padding-bottom:0}
 .ev .t{flex:0 0 80px;font-size:14px;line-height:24px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -947,17 +944,17 @@ html{scroll-behavior:smooth}
 .gterm h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
 .deal .row{flex-direction:column;gap:8px}
 /* interview line */
-.lsegs{display:flex;gap:8px;margin:0 0 24px;flex-wrap:wrap}
+.lsegs{margin:-8px -24px 24px;padding:0 24px}
 .line blockquote{margin:0 0 24px;font-size:20px;line-height:1.4;letter-spacing:-.02em}
 .line .acts{display:flex;gap:8px}
 .line .btn{flex:1;min-height:48px;padding:0 16px;font-size:14px}
-/* full-screen section sheets */
-.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;animation:lv-in .3s cubic-bezier(.2,.8,.2,1)}
-.sheet-bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;border-bottom:1px solid var(--line)}
-.sheet-bar h2{margin:0;text-align:center;font-size:16px;font-weight:600;letter-spacing:-.02em}
+/* full-screen section sheets: each one grows out of the tile that opened it (LevUI.morph) */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.sheet-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 8px}
+.sheet-bar h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em}
 .sheet-x{width:44px;height:44px;border-radius:12px;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sheet-x:active{background:var(--card2)}
-.sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 16px calc(48px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
+.sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px calc(48px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
 .sheet-body .sec{margin:0}
 .sheet-body .sech h2{display:none}
 .longread{padding:8px 0}
@@ -967,18 +964,23 @@ html{scroll-behavior:smooth}
 .srclist{margin:0;padding-left:24px}.srclist li{margin:0 0 16px;overflow-wrap:anywhere}
 body.locked{overflow:hidden}
 /* archive */
-.archive .hl{margin:0 0 32px}
-.list a{display:block;padding:16px 24px;margin:0 0 8px;text-decoration:none;color:var(--ink);transition:transform .1s,border-color .15s}
-.list a:active{transform:scale(.98);border-color:var(--line2)}
-.list .d{margin:0 0 4px}
-.list .h{font-weight:600;letter-spacing:-.01em}
+.archive .hl{margin:40px 0 0}
+.month{margin:32px 0 0}
+.month h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0}
+.rows{padding:8px 24px}
+.arow{display:flex;align-items:center;gap:16px;padding:12px 0;min-height:48px;text-decoration:none;transition:opacity .1s}
+.arow>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
+.arow .d{font-size:12px;color:var(--muted)}
+.arow .h{font-weight:600;line-height:1.35;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.arow .chg{min-width:72px;text-align:right}
+.arow.bare .d{font-size:16px;color:var(--soft)}
 /* days saved as plain text before the app existed */
-.card.md h2,.card.md h3,.card.md b,.card.md strong,.card.md p,.card.md li{color:var(--ink)!important}
-.card.md h2{border-color:var(--line)!important}
-.card.md a{color:var(--ink)!important}
-.reveal{opacity:0;transform:translateY(12px);transition:opacity .4s ease,transform .4s cubic-bezier(.2,.8,.2,1)}
-.reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+.md{overflow-wrap:anywhere;color:var(--soft)}
+.md h2{font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.02em;color:var(--ink);margin:32px 0 8px}
+.md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
+.md p{margin:0 0 16px}.md ul,.md ol{margin:0 0 16px;padding-left:24px}.md li{margin:0 0 8px}
+.md b{font-weight:600;color:var(--ink)}
+.md hr{border:0;margin:32px 0}
 """
 
 TAB_ICONS = {
@@ -990,30 +992,31 @@ TAB_ICONS = {
 
 SITE_JS = r"""
 (function(){
-  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // reveal on scroll
-  var els = document.querySelectorAll('.reveal');
-  if (rm || !('IntersectionObserver' in window)) { els.forEach(function(e){e.classList.add('in')}); }
-  else { var io = new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12});
-         els.forEach(function(e){io.observe(e)}); }
-  // market tabs
-  var tabs = document.querySelectorAll('.tab');
-  tabs.forEach(function(t){ t.addEventListener('click', function(){
-    tabs.forEach(function(o){ o.setAttribute('aria-selected','false'); var p=document.getElementById(o.getAttribute('aria-controls')); p.hidden=true; p.classList.remove('show'); });
-    t.setAttribute('aria-selected','true'); var p=document.getElementById(t.getAttribute('aria-controls')); p.hidden=false; void p.offsetWidth; p.classList.add('show');
-  }); });
-  // section sheets: tap a tile to open, back button or arrow to close
-  function openSheet(id, push){ var sh=document.getElementById(id); if(!sh) return;
-    document.querySelectorAll('.sheet').forEach(function(x){x.hidden=true});
-    sh.hidden=false; document.body.classList.add('locked'); sh.querySelector('.sheet-body').scrollTop=0;
-    if(push) history.pushState({sheet:id},'','#'+id); var x=sh.querySelector('.sheet-x'); if(x) x.focus(); }
-  function closeSheets(){ document.querySelectorAll('.sheet').forEach(function(x){x.hidden=true}); document.body.classList.remove('locked'); }
-  document.querySelectorAll('[data-open]').forEach(function(b){ b.addEventListener('click', function(){ openSheet(b.getAttribute('data-open'), true); }); });
-  document.querySelectorAll('.sheet-x').forEach(function(b){ b.addEventListener('click', function(){
-    if(history.state && history.state.sheet) history.back(); else { closeSheets(); history.replaceState(null,'',location.pathname); } }); });
-  window.addEventListener('popstate', function(){ var id=location.hash.slice(1); if(id && document.getElementById(id)) openSheet(id,false); else closeSheets(); });
-  document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && document.querySelector('.sheet:not([hidden])')){ var x=document.querySelector('.sheet:not([hidden]) .sheet-x'); if(x) x.click(); } });
-  if(location.hash && document.getElementById(location.hash.slice(1)) && document.getElementById(location.hash.slice(1)).classList.contains('sheet')) openSheet(location.hash.slice(1), false);
+  var UI=window.LevUI;
+  // market tabs: the pill slides, and the numbers come in from that side
+  document.querySelectorAll('.tabs').forEach(function(row){ var tabs=[].slice.call(row.querySelectorAll('.tab')), put=UI.pill(row,'[aria-selected="true"]');
+    tabs.forEach(function(t,i){ t.addEventListener('click', function(){
+      var was=tabs.findIndex(function(o){ return o.getAttribute('aria-selected')==='true'; }); if(was===i) return;
+      tabs.forEach(function(o){ o.setAttribute('aria-selected','false'); var p=document.getElementById(o.getAttribute('aria-controls')); p.hidden=true; p.classList.remove('show'); });
+      t.setAttribute('aria-selected','true'); var p=document.getElementById(t.getAttribute('aria-controls')); p.style.setProperty('--from',i<was?'-24px':'24px'); p.hidden=false; p.classList.add('show'); put();
+    }); }); });
+  // sections: a tile grows into its full story, and shrinks back when closed (back button, arrow or Escape)
+  var cur=null, from={}, depth=0;
+  function byId(id){ var x=id&&document.getElementById(id); return x&&x.classList.contains('sheet')?x:null; }
+  function show(sh, opener){ if(!sh||sh===cur) return; var prev=cur; cur=sh; if(opener) from[sh.id]=opener;
+    sh.hidden=false; sh.style.zIndex=52; if(prev) prev.style.zIndex=51; document.body.classList.add('locked'); sh.querySelector('.sheet-body').scrollTop=0;
+    UI.morph(sh, from[sh.id], true, function(){ if(prev&&prev!==cur) prev.hidden=true; }); sh.querySelector('.sheet-x').focus({preventScroll:true}); }
+  function back(sh){ var prev=cur; if(prev===sh) return; cur=sh;
+    if(sh){ sh.hidden=false; sh.style.zIndex=51; } else document.body.classList.remove('locked');
+    if(!prev) return; var o=from[prev.id]; prev.style.zIndex=52; UI.morph(prev, o, false, function(){ if(prev!==cur) prev.hidden=true; }); if(o&&o.isConnected) o.focus({preventScroll:true}); }
+  document.querySelectorAll('[data-open]').forEach(function(b){ b.addEventListener('click', function(){ var id=b.getAttribute('data-open'); history.pushState({sheet:id,n:++depth},'','#'+id); show(byId(id), b); }); });
+  function close(){ if(depth>0) history.back(); else { history.replaceState(null,'',location.pathname); back(null); } }
+  document.querySelectorAll('.sheet-x').forEach(function(b){ b.addEventListener('click', close); });
+  window.addEventListener('popstate', function(){ var n=(history.state&&history.state.n)||0, sh=byId(location.hash.slice(1)); if(n>depth) show(sh); else back(sh); depth=n; });
+  document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && cur) close(); });
+  depth=(history.state&&history.state.n)||0;
+  // dates in words: Today, Yesterday
+  document.querySelectorAll('[data-day]').forEach(function(x){ x.textContent=UI.day(x.getAttribute('data-day')); });
   // Learn nudge: streak and daily goal, from this device's Learn progress
   (function(){ var n=document.getElementById('nudge'); if(!n) return;
     try{ var st=JSON.parse(localStorage.getItem('leveraged-learn-v1')||'{}'); if(!st.track) return;
@@ -1025,22 +1028,23 @@ SITE_JS = r"""
       else if(streak && st.last!==t){ title='Keep your '+streak+'-day streak'; sub='One lesson today keeps it alive.'; }
       else if(streak){ title=streak+'-day streak'; sub=(goal-xp)+' XP to today\u2019s goal.'; ok=true; }
       else { title='Start a streak today'; sub='A 3-minute lesson on today\u2019s markets.'; }
-      n.hidden=false;
-      n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>')+'</span><span><div class="nt"></div><div class="ns"></div></span><span class="ng">'+(ok?'Learn':'Go')+' \u203A</span>';
+      n.hidden=false; n.classList.toggle('ok',ok);
+      n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>')+'</span><span><div class="nt"></div><div class="ns"></div></span><span class="ng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
       n.querySelector('.nt').textContent=title; n.querySelector('.ns').textContent=sub;
     }catch(e){} })();
   // interview line: one per track, defaults to the track picked in Learn
+  var puts=[].map.call(document.querySelectorAll('.lsegs'),function(b){ return UI.pill(b,'[aria-pressed="true"]'); });
   var segs=document.querySelectorAll('.lseg'), qs=document.querySelectorAll('.lq');
   function showLine(k){ var found=false; qs.forEach(function(q){ if(q.getAttribute('data-k')===k) found=true; });
     if(!found) return; qs.forEach(function(q){ q.hidden=q.getAttribute('data-k')!==k; });
     document.querySelectorAll('.lprev').forEach(function(q){ q.hidden=q.getAttribute('data-k')!==k; });
-    segs.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-k')===k ? 'true' : 'false'); }); }
+    segs.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-k')===k ? 'true' : 'false'); }); puts.forEach(function(p){ p(); }); }
   segs.forEach(function(b){ b.addEventListener('click', function(){ showLine(b.getAttribute('data-k')); }); });
   try { var st=JSON.parse(localStorage.getItem('leveraged-learn-v1')||'{}'); if(st.track) showLine(st.track); } catch(e) {}
   // copy interview line (one button per level version)
   document.querySelectorAll('.copyline').forEach(function(cp){ cp.addEventListener('click', function(){
     var box=cp.closest('.line'); var vis=box?box.querySelector('.lq:not([hidden])'):null; var t=vis?vis.innerText:'';
-    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1600)}).catch(function(){}); }); });
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1600)}).catch(function(){ UI.toast("Couldn't copy. Press and hold the text instead."); }); }); });
   // Coming up: events whose time has passed (Toronto time) are marked Done
   (function(){
     function torNow(){ var p={}; try{ new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;}); }catch(e){ return null; }
@@ -1074,7 +1078,7 @@ SITE_JS = r"""
   }
   document.querySelectorAll('.lvlbtn').forEach(function(b){ b.addEventListener('click', function(){ setLevel(b.getAttribute('data-lvl'), true); }); });
   setLevel(getState().level || 'analyst', false);
-  if(location.hash){ var t=document.getElementById(location.hash.slice(1)); if(t && t.closest('.lvlv')) setLevel(t.closest('.lvlv').getAttribute('data-level'), false); }
+  if(location.hash){ var t=document.getElementById(location.hash.slice(1)); if(t && t.closest('.lvlv')) setLevel(t.closest('.lvlv').getAttribute('data-level'), false); show(byId(location.hash.slice(1))); }
 })();
 """
 
@@ -1088,6 +1092,7 @@ def page(title, body, root, active):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0E14">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>{html.escape(title)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1096,12 +1101,13 @@ def page(title, body, root, active):
 <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
 <script src="{root}assets/theme.js"></script>
 <link rel="stylesheet" href="{root}assets/theme.css">
+<script src="{root}assets/ui.js"></script>
 <style>{SITE_CSS}</style></head>
 <body><div class="wrap">
 <div class="appbar"><div class="brand"><span class="mark" aria-hidden="true"></span>{SITE_NAME}</div>
 <div class="barr">{{datepill}}<a class="gear" href="{root}settings.html" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></div>
 {'<a id="nudge" class="nudge" href="learn.html" hidden></a>' if active == 'today' else ''}{body}
-<footer>Written with AI, so it can contain errors. For education only, not investment advice.<br>Market data: Financial Modeling Prep, FRED (Federal Reserve Bank of St. Louis) and the Bank of Canada. Some numbers come from ETFs that track an index and may be delayed.<br><a href="{root}terms.html">Terms</a> · <a href="{root}privacy.html">Privacy</a></footer>
+<footer>Written with AI, so it can contain errors. For education only, not investment advice.<br>Market data: Financial Modeling Prep, FRED (Federal Reserve Bank of St. Louis) and the Bank of Canada. Some numbers come from ETFs that track an index and may be delayed.<br><a href="{root}terms.html">Terms</a> · <a href="{root}privacy.html">Privacy</a> · <a href="mailto:leveragedbrief@gmail.com">Contact</a></footer>
 </div>
 <nav class="tabbar" aria-label="Main"><div class="in">{tab("index.html", "Today", "today")}{tab("learn.html", "Learn", "learn")}{tab("network.html", "Network", "network")}{tab("archive.html", "Archive", "archive")}</div></nav>
 <script>{SITE_JS}</script>
@@ -1113,32 +1119,35 @@ def _chg(d):
         return "n/a", '<span class="chg na">n/a</span>'
     chg = fmt_change(d["value"], d["prev"], d["kind"])
     cls = "up" if chg.startswith("▲") else "down"
+    if not re.search(r"[1-9]", chg):  # no change: no arrow and no colour
+        cls, chg = "na", chg[1:].strip()
     return fmt_value(d["value"], d["kind"]), f'<span class="chg {cls}">{chg}</span>'
 
 
 def as_of_label(nums):
     live = any(d and d.get("live") for d in nums.values())
-    return "Live this morning · change vs. last close" if live else "At the last close"
+    return "Morning vs. last close" if live else "At the last close"
 
 
 def markets_html(nums):
     tabs, panels = [], []
-    for i, (label, names) in enumerate(MARKET_TABS):
+    live = any(d and d.get("live") for d in nums.values())
+    for i, (label, names) in enumerate([t for t in MARKET_TABS if any(nums.get(n) for n in t[1])]):
         pid = f"mk{i}"
         tabs.append(f'<button class="tab" type="button" role="tab" id="t{pid}" aria-controls="{pid}" '
                     f'aria-selected="{"true" if i == 0 else "false"}">{label}</button>')
         tiles = []
-        for name in names:
-            d = nums.get(name)
+        for name in [n for n in names if nums.get(n)]:  # numbers we couldn't get are left out
+            d = nums[name]
             val, chip = _chg(d)
-            lab = (d or {}).get("label", name)
-            tag = '<span class="live">LIVE</span>' if d and d.get("live") else '<span class="close">CLOSE</span>' if d else ""
-            tiles.append(f'<div class="tile"><div class="n"><span>{html.escape(lab)}</span>{tag}</div>'
-                         f'<div class="v">{val}</div>{chip}</div>')
+            lab = d.get("label", name)
+            tag = '<span class="close">Close</span>' if live and not d.get("live") else ""
+            tiles.append(f'<div class="tile"><div class="n"><span>{html.escape(lab)}</span></div>'
+                         f'<div class="v">{val}</div><div class="n">{chip}{tag}</div></div>')
         panels.append(f'<div class="panel{" show" if i == 0 else ""}" id="{pid}" role="tabpanel" '
                       f'aria-labelledby="t{pid}"{"" if i == 0 else " hidden"}>{"".join(tiles)}</div>')
-    return (f'<section class="sec reveal" aria-label="Markets"><div class="sech"><h2>Markets</h2><span>{as_of_label(nums)}</span></div>'
-            f'<div class="tabs" role="tablist" aria-label="Market groups">{"".join(tabs)}</div>{"".join(panels)}</section>')
+    return (f'<section class="sec" aria-label="Markets"><div class="sech"><h2>Markets</h2><span>{as_of_label(nums)}</span></div>'
+            f'<div class="tabs tabrow" role="tablist" aria-label="Market groups">{"".join(tabs)}</div>{"".join(panels)}</section>')
 
 
 def _first_sentence(t, n=140):
@@ -1148,14 +1157,14 @@ def _first_sentence(t, n=140):
     return t if len(t) <= n else t[:n - 1].rstrip() + "…"
 
 
-ARROW = '<svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+ARROW = '<svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
 
 
 def sheet(sid, title, inner):
     return (f'<section class="sheet" id="{sid}" role="dialog" aria-modal="true" aria-labelledby="{sid}-t" hidden>'
             f'<div class="sheet-bar"><button class="sheet-x" type="button" aria-label="Close">'
-            f'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>'
-            f'<h2 id="{sid}-t">{title}</h2><span></span></div><div class="sheet-body">{inner}</div></section>')
+            f'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>'
+            f'<h2 id="{sid}-t">{title}</h2></div><div class="sheet-body">{inner}</div></section>')
 
 
 def full_html(kicker, title, text, has_sources):
@@ -1198,9 +1207,13 @@ def _day_variant(rec, root):
     if not d and rec.get("written", "").startswith("_AI sections not generated"):  # days saved before Dec 31, 2026
         rec = dict(rec, written=NO_BRIEF)
     if not d:  # older days saved before the redesign
-        return (f'{note}<section class="hero"><div class="eyebrow">Morning brief</div><h1 class="hl">Today\'s markets</h1>'
-                f'</section>{markets_html(rec["nums"])}'
-                f'<section class="sec"><div class="card md">{md_to_html(rec["written"])}</div></section>')
+        weekday = dt.date.fromisoformat(rec["iso"]).strftime("%A")
+        text = rec["written"].strip()
+        plain = re.sub(r' style="[^"]*"', "", md_to_html(text))  # those styles are for the email
+        rest = (f'<p class="note">{e(text.strip("_"))}</p>' if "\n" not in text else
+                f'<section class="sec"><div class="card md">{plain}</div></section>')
+        return (f'<section class="hero"><div class="eyebrow">Morning brief</div><h1 class="hl">{weekday}\'s markets</h1>'
+                f'</section>{note}{markets_html(rec["nums"])}{rest}')
 
     nums = rec["nums"]
     hero = (f'<section class="hero"><div class="eyebrow">Morning brief</div><h1 class="hl">{e(d.get("headline", ""))}</h1>'
@@ -1218,8 +1231,8 @@ def _day_variant(rec, root):
         _, chip = _chg(dd)
         short = {"WTI oil ($/bbl)": "Oil", "US 10Y yield": "US 10Y"}.get(name, dd.get("label", name).split(" (")[0])
         chips.append(f'<span class="mini"><b>{e(short)}</b>{chip}</span>')
-    tiles.append(tile_btn("markets", "Markets", ("Live · " if any(x and x.get("live") for x in nums.values()) else "") + "12 markets · tap for all", f'<div class="minis">{"".join(chips)}</div>', wide=True))
-    sheets.append(sheet("markets", "Markets", markets_html(nums).replace(' reveal"', '"')))
+    tiles.append(tile_btn("markets", "Markets", f"All {sum(1 for x in nums.values() if x)} markets", f'<div class="minis">{"".join(chips)}</div>', wide=True))
+    sheets.append(sheet("markets", "Markets", markets_html(nums)))
 
     # What moved
     stories = d.get("stories", [])
@@ -1349,15 +1362,15 @@ def _day_variant(rec, root):
     if lines:
         prev = "".join(f'<p class="sum-t sm lprev" data-k="{k}"{"" if i == 0 else " hidden"}>{e(_first_sentence(t, 120))}</p>'
                        for i, (k, _, t) in enumerate(lines))
-        tiles.append(tile_btn("line", "Interview line", "Copy or practice", prev, wide=True))
+        tiles.append(tile_btn("line", "Interview line", "Copy or practise", prev, wide=True))
         seg = "".join(f'<button type="button" class="lseg" data-k="{k}" aria-pressed="{"true" if i == 0 else "false"}">{lab}</button>'
                       for i, (k, lab, _) in enumerate(lines)) if len(lines) > 1 else ""
         quotes = "".join(f'<blockquote class="lq" data-k="{k}"{"" if i == 0 else " hidden"}>{e(t)}</blockquote>'
                          for i, (k, _, t) in enumerate(lines))
         sheets.append(sheet("line", "Your interview line",
-                            f'<div class="line">{f"<div class=lsegs role=group aria-label=Track>{seg}</div>" if seg else ""}{quotes}'
+                            f'<div class="line">{f"<div class='lsegs tabrow' role=group aria-label=Track>{seg}</div>" if seg else ""}{quotes}'
                             f'<div class="acts"><button class="btn copyline" type="button">Copy</button>'
-                            f'<a class="btn ghost" href="{root}learn.html">Practice in Learn</a></div></div>'))
+                            f'<a class="btn ghost" href="{root}learn.html">Practise</a></div></div>'))
 
     # Words to know (Intern version)
     gl = [g for g in d.get("glossary", []) if g.get("term")]
@@ -1375,9 +1388,9 @@ def _day_variant(rec, root):
         src_link = f'<button class="srcbtn" type="button" data-open="sources">Sources ({srcs.count("<li>")})</button>'
         sheets.append(sheet("sources", "Sources", f'<ol class="srclist">{srcs}</ol>'))
 
-    grid = (f'<section class="sec reveal" aria-label="Today\'s sections"><div class="sech"><h2>Today\'s brief</h2>'
-            f'<span>Tap a section to read more</span></div><div class="sums">{"".join(_even_tiles(tiles))}</div>{src_link}</section>')
-    return note + hero + grid + "".join(sheets)
+    grid = (f'<section class="sec" aria-label="Sections"><div class="sech"><h2>In this brief</h2></div>'
+            f'<div class="sums">{"".join(_even_tiles(tiles))}</div>{src_link}</section>')
+    return hero + note + grid + "".join(sheets)
 
 
 def _prefix_ids(markup, pre):
@@ -1423,8 +1436,8 @@ def render_site(site_dir):
     days = site_dir / "days"
     (site_dir / ".nojekyll").write_text("")
 
-    def pill(text):
-        return f'<span class="pill">{html.escape(text)}</span>'
+    def pill(iso):  # the page turns the date into "Today" or "Yesterday" when it is
+        return f'<span class="pill" data-day="{iso}">{short_date(iso)}</span>'
 
     records = []
     for f in sorted(days.glob("*.json"), reverse=True):
@@ -1432,23 +1445,28 @@ def render_site(site_dir):
         records.append(r)
         (days / f"{r['iso']}.html").write_text(
             page(f"{SITE_NAME}: {r['today']}", day_body(r, "../"), "../", "archive")
-            .replace("{datepill}", pill(short_date(r["iso"]))), encoding="utf-8")
+            .replace("{datepill}", pill(r["iso"])), encoding="utf-8")
 
     latest = records[0]
     (site_dir / "index.html").write_text(
-        page(SITE_NAME, day_body(latest, ""), "", "today").replace("{datepill}", pill(short_date(latest["iso"]))),
+        page(SITE_NAME, day_body(latest, ""), "", "today").replace("{datepill}", pill(latest["iso"])),
         encoding="utf-8")
 
     # network.html is its own file (uploaded to docs/), so it isn't rebuilt here
 
-    items = []
+    months = {}
     for r in records:
-        head = (r.get("data") or {}).get("headline") or "Morning brief"
-        items.append(f'<a href="days/{r["iso"]}.html"><div class="d">{html.escape(short_date(r["iso"]))}</div>'
-                     f'<div class="h">{html.escape(head)}</div></a>')
+        d = r.get("data") or parse_brief(r.get("written", "")) or parse_markdown_brief(r.get("written", "")) or {}
+        _, chip = _chg(r["nums"].get("S&P 500"))
+        day = f'<span class="d" data-day="{r["iso"]}">{short_date(r["iso"])}</span>'
+        head = f'<span class="h">{html.escape(d["headline"])}</span>' if d.get("headline") else ""
+        months.setdefault(dt.date.fromisoformat(r["iso"]).strftime("%B %Y"), []).append(
+            f'<a class="arow{"" if head else " bare"}" href="days/{r["iso"]}.html"><span>{day}{head}</span>{chip}</a>')
+    groups = "".join(f'<section class="month"><div class="sech"><h2>{m}</h2><span>S&amp;P 500</span></div>'
+                     f'<div class="rows">{"".join(rows)}</div></section>' for m, rows in months.items())
     (site_dir / "archive.html").write_text(
-        page(f"{SITE_NAME}: Archive", f'<div class="archive"><h1 class="hl">Archive</h1><div class="list">{"".join(items)}</div></div>',
-             "", "archive").replace("{datepill}", pill(f"{len(records)} day{'' if len(records) == 1 else 's'}")), encoding="utf-8")
+        page(f"{SITE_NAME}: Archive", f'<div class="archive"><h1 class="hl">Archive</h1>{groups}</div>',
+             "", "archive").replace("{datepill}", ""), encoding="utf-8")
     print(f"  website updated ({len(records)} days)")
 
 
@@ -1483,7 +1501,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2026-12-31c"
+BRIEF_VERSION = "2026-12-31d"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."
