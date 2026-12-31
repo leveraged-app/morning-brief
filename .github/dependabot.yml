@@ -1,0 +1,12 @@
+# Weekly pull requests for new versions of the Python packages and GitHub Actions.
+# docs/vendor/ is not covered: see the note in CLAUDE.md for updating supabase-js.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
