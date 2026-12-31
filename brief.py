@@ -858,7 +858,7 @@ def send_email(subject, text, html_body=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
-ASSETS_VERSION = "20261231h"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20261231i"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -882,7 +882,6 @@ html{scroll-behavior:smooth}
 .sech h2{font-size:var(--t-lg);font-weight:600;letter-spacing:-.02em;margin:0}
 .sech span{font-size:var(--t-sm);color:var(--muted)}
 @media (min-width:1000px){
-  .wrap.wide{max-width:1120px;padding-left:24px;padding-right:24px}
   .day{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px;row-gap:64px;align-items:start;margin:48px 0 0}
   .day>.full{grid-column:1/-1}
   .day .sec,.day .note,.day .hero{margin:0}
@@ -906,17 +905,18 @@ html{scroll-behavior:smooth}
 .chg.up{color:var(--ok)}.chg.down{color:var(--bad)}.chg.na{color:var(--muted)}
 .tick{flex:none;font-size:var(--t-cap);font-weight:600;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);color:var(--soft)}
 .srcbtn{background:none;border:0;color:var(--muted);font-size:var(--t-sm);font-weight:600;cursor:pointer;min-height:48px;padding:0;text-decoration:underline;text-underline-offset:3px}
-/* the lead market: a serif number and one chart. The dashed line is the last close, the coloured bar is today's move from it */
+/* the lead market: a serif number and one chart. The dotted line is the last close, the coloured bar is today's move from it */
 .lead{display:block}
 .lead-n{display:block;font-weight:600}
 .lead-v{display:block;margin:4px 0 0;font-family:var(--serif);font-size:var(--t-title);line-height:1.1;letter-spacing:-.01em}
 .lead-c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:4px 0 0;font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
 .lead-c .chg{font-size:var(--t-md)}
 .lead-c .pc{display:inline-flex;align-items:center;gap:8px}
-.lead-c .pc.key::before{content:"";width:16px;border-top:2px dashed var(--field)}
+/* the same dots as the last-close line on the chart, so it reads as that line's legend */
+.lead-c .pc.key::before{content:"";width:30px;height:4px;background:radial-gradient(circle closest-side,var(--muted) 92%,transparent) 0 50%/6px 3px repeat-x}
 .lead-g{display:block;width:100%;height:auto;margin:16px 0 0;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .lead-g .ln{stroke:var(--soft);stroke-width:2;stroke-dasharray:1;animation:draw var(--slow) var(--ease) backwards}
-.lead-g .pv{stroke:var(--field);stroke-width:1.5;stroke-dasharray:1 5}
+.lead-g .pv{stroke:var(--muted);stroke-width:2;stroke-dasharray:.1 5.9}
 .lead-g .mv{stroke:var(--muted);stroke-width:3;stroke-linecap:butt}
 .lead-g .pt{fill:var(--muted)}
 .lead-g .mv,.lead-g .pt{animation:lv-show var(--fast) var(--slow) backwards}
@@ -1048,8 +1048,7 @@ html{scroll-behavior:smooth}
 .lr-body p:first-child{font-size:20px;line-height:1.5;color:var(--ink)}
 .srclist{margin:0;padding-left:24px}.srclist li{margin:0 0 16px;overflow-wrap:anywhere}
 body.locked{overflow:hidden}
-/* footer */
-.flinks{display:flex;gap:24px;margin:8px 0 0}.flinks a{display:inline-flex;align-items:center;min-height:44px}
+
 /* archive */
 .archive .hl{margin:40px 0 0}
 .month{margin:32px 0 0}
@@ -1107,6 +1106,8 @@ SITE_JS = r"""
   depth=(history.state&&history.state.n)||0;
   // dates in words: Today, Yesterday
   document.querySelectorAll('[data-day]').forEach(function(x){ x.textContent=UI.day(x.getAttribute('data-day')); });
+  // the header only needs the date when the brief isn't today's
+  var top=document.querySelector('.barr .pill'); if(top&&top.textContent==='Today') top.hidden=true;
   // Learn nudge: streak and daily goal, from this device's Learn progress
   function drawNudge(){ var n=document.getElementById('nudge'); if(!n) return;
     try{ var st=JSON.parse(localStorage.getItem('leveraged-learn-v1')||'{}'); if(!st.track) return;
@@ -1867,7 +1868,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2026-12-31i"
+BRIEF_VERSION = "2026-12-31j"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."
