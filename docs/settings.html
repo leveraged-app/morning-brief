@@ -3,85 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0A0D12">
+<meta name="theme-color" content="#0B0E14">
 <title>Leveraged: Settings</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/theme.css">
 <style>
-:root{--bg:#0A0D12;--card:#131820;--card2:#1A202B;--ink:#F3F5F8;--muted:#98A1B0;--line:#232B37;--line2:#2F3846;--g:#3DDC97;--gd:#1A8A5B;--gold:#E3B341;--blue:#6EA8FF}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Geist,Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit}
-a{color:var(--g)}
-.wrap{max-width:640px;margin:0 auto;padding:14px 16px calc(110px + env(safe-area-inset-bottom))}
-.top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:4px 0 16px}
-.back{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
-h1{margin:0;text-align:center;font-size:19px;font-weight:700;letter-spacing:-.3px}
-h2{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:26px 4px 10px}
-.sub{font-size:14px;color:var(--muted);margin:-4px 4px 12px}
-.opts{display:flex;flex-direction:column;gap:10px}
-.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--line2);background:var(--card);cursor:pointer;transition:border-color .15s,background .15s}
-.opt[aria-checked="true"]{border-color:var(--g);background:rgba(61,220,151,.07)}
-.ic{width:44px;height:44px;border-radius:13px;background:var(--card2);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.ic svg{width:22px;height:22px}
-.ic.intern{color:var(--blue)}.ic.analyst{color:var(--g)}.ic.partner{color:var(--gold)}.ic.track{color:var(--g)}
-.ob{flex:1;min-width:0}.on{font-weight:800;font-size:16px}.od{font-size:13px;color:#C6CCD6}
-.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);flex-shrink:0;position:relative}
-.opt[aria-checked="true"] .radio{border-color:var(--g)}
-.opt[aria-checked="true"] .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--g)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border-bottom:0}
-.row .l{font-weight:600}.row .s{font-size:13px;color:var(--muted)}
-.sw{width:52px;height:32px;border-radius:999px;border:0;background:var(--line2);position:relative;cursor:pointer;flex-shrink:0;transition:background .2s}
-.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
-.sw[aria-checked="true"]{background:var(--g)}.sw[aria-checked="true"]::after{transform:translateX(20px)}
-.btnlink.danger{color:#FF8A8F;border-color:rgba(229,72,77,.45)}
-.btnlink{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;z-index:40;animation:rise .25s ease;max-width:90vw;text-align:center}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,13,18,.86);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
-.tabbar .in{max-width:640px;margin:0 auto;display:flex;justify-content:space-around}
-.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;min-height:48px;justify-content:center;text-decoration:none;color:#7D8594;font-size:11px;font-weight:600}
-footer{color:#6E7684;font-size:12px;margin:28px 2px 0;text-align:center}
-@keyframes rise{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* ---- shared motion (all Leveraged pages) ---- */
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:lv-vt-out .16s ease both}
-::view-transition-new(root){animation:lv-vt-in .3s cubic-bezier(.2,.8,.2,1) both}
-.tabbar{view-transition-name:lv-tabbar}
-::view-transition-group(lv-tabbar),::view-transition-old(lv-tabbar),::view-transition-new(lv-tabbar){animation:none}
-@keyframes lv-vt-out{to{opacity:0;transform:translateY(-6px)}}
-@keyframes lv-vt-in{from{opacity:0;transform:translateY(12px)}}
-@keyframes lv-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes lv-pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:scale(1)}}
-@keyframes lv-shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
-.lv-stagger>*{animation:lv-in .45s cubic-bezier(.2,.8,.2,1) backwards}
-.lv-stagger>*:nth-child(1){animation-delay:.02s}.lv-stagger>*:nth-child(2){animation-delay:.06s}
-.lv-stagger>*:nth-child(3){animation-delay:.10s}.lv-stagger>*:nth-child(4){animation-delay:.14s}
-.lv-stagger>*:nth-child(5){animation-delay:.18s}.lv-stagger>*:nth-child(6){animation-delay:.22s}
-.lv-stagger>*:nth-child(7){animation-delay:.26s}.lv-stagger>*:nth-child(8){animation-delay:.30s}
-.lv-stagger>*:nth-child(n+9){animation-delay:.34s}
-.skel{border-radius:14px;background:linear-gradient(90deg,#151B24 25%,#1F2733 50%,#151B24 75%);background-size:200% 100%;animation:lv-shimmer 1.3s linear infinite}
-.tabbar a{transition:color .2s}
-.tabbar a svg{transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
-.tabbar a:active svg{transform:scale(.85)}
-.tabbar a.on svg,.tabbar a[aria-current="page"] svg{animation:lv-pop .45s cubic-bezier(.2,1.6,.4,1)}
-@media (prefers-reduced-motion:reduce){
-  ::view-transition-old(root),::view-transition-new(root){animation:none}
-  .lv-stagger>*,.skel,.tabbar a svg{animation:none!important}
-}
-.ic.goal{color:var(--gold);font-family:'Geist Mono',monospace;font-weight:800;font-size:13px}
-.opts,.card{animation:lv-in .4s cubic-bezier(.2,.8,.2,1) backwards}
+/* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
+.back{width:44px;height:44px;margin:0 0 16px -8px;border-radius:12px;color:var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none}
+.back:active{background:var(--card2)}
+h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:48px 0 0}
+h2.first{margin-top:32px}
+.sub{font-size:14px;color:var(--muted);margin:0}
+.opts,.card,.segc{margin-top:16px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.opt:active{transform:scale(.98)}
+.opt[aria-checked="true"]{border-color:var(--accent);background:var(--tint)}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--muted)}
+.ic svg{width:24px;height:24px}
+.ic.goal{font-weight:600;font-size:14px;color:var(--ink)}
+.opt[aria-checked="true"] .ic{color:var(--accent)}
+.ob{flex:1;min-width:0}.on{font-weight:600}.od{font-size:14px;color:var(--muted)}
+.radio{width:24px;height:24px;border-radius:50%;border:2px solid var(--field);flex-shrink:0;position:relative}
+.opt[aria-checked="true"] .radio{border-color:var(--accent)}
+.opt[aria-checked="true"] .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--accent)}
+.segc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.segc button{min-height:48px;border:1px solid transparent;border-radius:999px;background:none;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer}
+.segc button:active{background:var(--card2)}
+.segc button[aria-checked="true"]{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 24px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}
+.row>div{min-width:0}
+.row .l{font-weight:600;overflow-wrap:anywhere}.row .s{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.sw{width:56px;height:32px;border-radius:999px;border:1px solid var(--field);background:none;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s}
+.sw::before{content:"";position:absolute;inset:-8px}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--muted);transition:transform .2s}
+.sw[aria-checked="true"]{background:var(--btn);border-color:var(--btn)}.sw[aria-checked="true"]::after{transform:translateX(24px);background:var(--on-btn)}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;flex:none}
+.btnlink:active{background:var(--card2)}
+.btnlink.danger{border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--card2);border:1px solid var(--line2);border-radius:16px;padding:12px 16px;font-weight:600;font-size:14px;z-index:40;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <a class="back" href="index.html" id="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
-    <h1>Settings</h1><span></span>
-  </div>
+  <a class="back" href="index.html" id="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+  <h1 class="hl">Settings</h1>
+
+  <h2 id="thm-h" class="first">Theme</h2>
+  <p class="sub">Dark for focus, light for study sessions. Match phone follows your phone's setting.</p>
+  <div class="segc" role="radiogroup" aria-labelledby="thm-h" id="theme"></div>
 
   <h2 id="lvl-h">Your level</h2>
   <p class="sub">Changes how your daily brief is written and which lessons you see.</p>
@@ -95,7 +72,7 @@ footer{color:#6E7684;font-size:12px;margin:28px 2px 0;text-align:center}
   <p class="sub">Hit it in Learn to keep your streak going. Every 7-day streak earns a streak freeze.</p>
   <div class="opts" role="radiogroup" aria-labelledby="goal-h" id="goals"></div>
 
-  <h2>App</h2>
+  <h2>Sound</h2>
   <div class="card">
     <div class="row"><div><div class="l" id="snd-l">Sound effects</div><div class="s">Tones in lessons</div></div>
       <button class="sw" id="sound" type="button" role="switch" aria-labelledby="snd-l" aria-checked="true"></button></div>
@@ -193,6 +170,10 @@ function render(){
   radioGroup("goals", G, String(s.goal || 60), () => "goal", (k) => {
     const st = state(); st.goal = Number(k); saveState(st); toast("Daily goal set to " + k + " XP");
   });
+  const box = document.getElementById("theme"), names = {dark:"Dark", light:"Light", auto:"Match phone"};
+  const draw = () => box.replaceChildren(...Object.entries(names).map(([k, n]) => el("button", {type:"button", role:"radio", "aria-checked": window.LevTheme && LevTheme.get() === k ? "true" : "false",
+    onclick: () => { if (!window.LevTheme) return; LevTheme.set(k); draw(); box.querySelector('[aria-checked="true"]').focus(); }}, n)));
+  draw();
   const snd = document.getElementById("sound");
   snd.setAttribute("aria-checked", s.sound === false ? "false" : "true");
   snd.onclick = () => { const st = state(); st.sound = !(st.sound !== false); saveState(st); snd.setAttribute("aria-checked", st.sound ? "true" : "false"); };
