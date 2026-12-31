@@ -146,12 +146,8 @@ body{overflow-x:hidden}
 .prog{flex:1;height:8px;border-radius:999px;background:var(--line2);overflow:hidden}
 .prog>div{height:100%;background:var(--soft);border-radius:999px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
 .combo{font-weight:600;color:var(--accent);display:flex;align-items:center;gap:4px;min-width:40px;justify-content:flex-end;font-variant-numeric:tabular-nums}
-.combo svg,.hrt svg{width:20px;height:20px}
+.combo svg{width:20px;height:20px}
 .combo.hot{animation:lv-pop .3s}
-.combo:empty{display:none}
-.hrt{display:flex;align-items:center;gap:4px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
-.hrt.lost{color:var(--bad);animation:lost .4s}
-@keyframes lost{30%{transform:scale(1.24)}60%{transform:scale(.92)}}
 .ques{animation:lv-side .28s cubic-bezier(.2,.8,.2,1)}
 .q{font-size:24px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:8px 0 32px;text-wrap:pretty}
 .q.long{font-size:20px;letter-spacing:-.02em}
@@ -199,9 +195,6 @@ label.lbl{display:block;font-size:14px;color:var(--muted);margin:0 0 8px}
 .intro .is,.intro .itip{font-size:14px;color:var(--muted)}
 .intro .itip{margin-top:32px}
 
-/* out of hearts */
-.hearts{display:flex;gap:8px;margin:0 0 24px;color:var(--line2)}
-.hearts svg{width:32px;height:32px}.hearts .on{color:var(--soft)}
 .stack{display:flex;flex-direction:column;gap:8px}
 
 /* finish and celebrations */
@@ -433,23 +426,6 @@ function bumpStreak(){
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-// ---------- hearts: 5 a day. A wrong answer costs one, one comes back every 3 hours, and practice earns one ----------
-// S.hearts: n = left, t = when the next one started refilling (ms), d = the day they were last topped up
-const HEARTS=5, HEART_MS=3*36e5;
-function hearts(){
-  const h=S.hearts, d=todayStr(); if(!h||h.d!==d){ S.hearts={n:HEARTS,t:0,d}; return HEARTS; }
-  const got=Math.max(0,Math.floor((Date.now()-h.t)/HEART_MS));
-  if(h.n<HEARTS&&got){ h.n=Math.min(HEARTS,h.n+got); h.t+=got*HEART_MS; }
-  return h.n;
-}
-function addHeart(k){ const n=hearts(); if(k<0&&n===HEARTS) S.hearts.t=Date.now(); S.hearts.n=Math.min(HEARTS,Math.max(0,n+k)); save(); }
-function nextHeart(){
-  const night=new Date(); night.setHours(24,0,0,0); const m=Math.max(1,Math.ceil((Math.min(S.hearts.t+HEART_MS,+night)-Date.now())/6e4));
-  return m<60?m+" min":Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":"");
-}
-// Practice (lessons already finished) is always free, and so is the very first lesson
-function usesHearts(l){ return !S.done[l.id] && Object.keys(S.done).length>0; }
-
 // ---------- sound (tiny synth, no files) ----------
 let AC=null;
 function tone(freqs,dur,type,gain){ if(!S.sound) return; try{
@@ -476,7 +452,6 @@ const ICON={
   star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
-  heart:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.500C7 16.500 3 13.200 3 8.900A4.900 4.900 0 0 1 12 6.200a4.900 4.900 0 0 1 9 2.700c0 4.300-4 7.600-9 11.600z"/></svg>',
   lock:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>',
   x:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   sound:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></g><g class="off"><path d="m22 9-6 6M16 9l6 6"/></g></svg>'
@@ -805,8 +780,7 @@ function dayCard(){
       el("div",{class:"dc-t"},t), el("div",{class:"dc-s"},sub),
       el("div",{class:"dc-n"},heroNum(el("div",{class:"hero-n"},num(d)),"of "+G+" XP today"),el("button",{type:"button",onclick:()=>{sfx.tap();goalPicker();}},"Change goal")),
       el("div",{class:"dc-bar",role:"progressbar","aria-label":"Daily goal","aria-valuemin":"0","aria-valuemax":String(G),"aria-valuenow":String(Math.min(d,G))},bar),
-      el("div",{class:"dc-row"},el("span",{class:"frz"},svg(ICON.heart),hearts()+(hearts()===1?" heart":" hearts")),
-        S.freezes?el("span",{class:"frz"},svg(SNOW),S.freezes+" streak freeze"+(S.freezes>1?"s":"")):null));
+      S.freezes?el("div",{class:"dc-row"},el("span",{class:"frz"},svg(SNOW),S.freezes+" streak freeze"+(S.freezes>1?"s":""))):null);
 }
 function renderUnit(u,ctx,review){
   const n=u.lessons.length, done=u.lessons.filter(l=>S.done[l.id]).length;
@@ -857,12 +831,11 @@ const TIPS=["Questions you miss come back at the end.","First-try answers earn 1
 let inLesson=false;
 function lessonIntro(u,l,from){
   if(document.querySelector(".intro")) return;
-  if(usesHearts(l)&&!hearts()){ noHearts(); return; }
-  const n=l.questions.length, mins=Math.max(2,Math.round(n*0.6)), resume=paused&&paused.l===l;
+  const n=l.questions.length, mins=Math.max(2,Math.round(n*0.6));
   const ov=el("div",{class:"intro",role:"status","aria-live":"polite"},el("div",{},
     el("div",{class:"eyebrow"},(u.label||("Unit "+u.unit))),
     el("div",{class:"hl"},l.title),
-    el("div",{class:"is"},resume?"Picking up where you left off":S.done[l.id]?n+" questions · practice, no hearts used":n+" questions · about "+mins+" min"),
+    el("div",{class:"is"},S.done[l.id]?n+" questions · practice":n+" questions · about "+mins+" min"),
     el("div",{class:"itip"},TIPS[Math.floor(Math.random()*TIPS.length)])));
   let gone=false;
   const go=()=>{ if(gone) return; gone=true; startLesson(u,l); if(reduceMotion){ ov.remove(); return; }
@@ -872,24 +845,6 @@ function lessonIntro(u,l,from){
   setTimeout(go, 1100);
 }
 
-// ---------- out of hearts ----------
-let paused=null;   // a lesson waiting for a heart: {…L, at: when it stopped}
-function noHearts(){
-  const all=unitsFor(S.track).flatMap(u=>u.lessons.filter(l=>S.done[l.id]).map(l=>({u,l}))), pick=all[Math.floor(Math.random()*all.length)];
-  const sub=el("p",{class:"pk-sub"}), row=el("div",{class:"hearts","aria-hidden":"true"}), acts=el("div",{class:"stack"});
-  const back=()=>{ sfx.tap(); home(); };
-  const draw=()=>{
-    const n=hearts();
-    row.replaceChildren(...Array.from({length:HEARTS},(_,i)=>el("span",{class:i<n?"on":"",html:ICON.heart})));
-    sub.textContent=n?"You have a heart again. Ready when you are.":"The next one is back in "+nextHeart()+"."+(pick?" Or practise a lesson you've finished to earn one now.":"")+(paused?" Your place in “"+paused.l.title+"” is saved.":"");
-    acts.replaceChildren(...(n?[el("button",{class:"btn",type:"button",onclick:back},"Keep learning")]:
-      [pick&&el("button",{class:"btn",type:"button",onclick:e=>{sfx.tap();lessonIntro(pick.u,pick.l,e.currentTarget);}},"Practise"),el("button",{class:"btn ghost",type:"button",onclick:back},"Back to path")]).filter(Boolean));
-  };
-  app.classList.remove("lesson-pad"); inLesson=false; L=null; draw();
-  app.replaceChildren(header(),el("div",{class:"picker"},el("div",{class:"pk-m"},bull("coffee")),el("h1",{class:"hl"},"Out of hearts for now"),sub,row,acts),tabbar());
-  window.scrollTo(0,0);
-  const t=setInterval(()=>{ if(!sub.isConnected){ clearInterval(t); return; } const n=hearts(); if(n||!S.hearts.n) draw(); if(n) clearInterval(t); },20000);
-}
 function confirmQuit(){
   if(document.querySelector(".modal-bg")) return;
   const close=()=>closeSheet(bg);
@@ -906,8 +861,7 @@ function confirmQuit(){
 window.addEventListener("popstate",()=>{ if(inLesson){ history.pushState({lesson:1},""); confirmQuit(); } });
 function startLesson(u,l){
   if(!inLesson){ inLesson=true; history.pushState({lesson:1},""); }
-  if(paused&&paused.l===l){ L=paused; L.t0+=Date.now()-L.at; paused=null; }
-  else L={u,l,queue:l.questions.map(q=>({q,tries:0})),total:l.questions.length,doneCount:0,firstTry:0,xp:0,combo:0,best:0,picked:null,checked:false,t0:Date.now(),risk:usesHearts(l)};
+  L={u,l,queue:l.questions.map(q=>({q,tries:0})),total:l.questions.length,doneCount:0,firstTry:0,xp:0,combo:0,best:0,picked:null,checked:false,t0:Date.now()};
   renderQ();
 }
 function renderQ(){
@@ -916,11 +870,10 @@ function renderQ(){
   if(q.options && !item.order) item.order=shuffle(q.options.map((t,i)=>i));
   const combo=el("div",{class:"combo"+(L.combo>=3?" hot":""),"aria-live":"polite"}, L.combo>=2?[svg(ICON.flame),String(L.combo)]:"");
   const bar=el("div",{style:`width:${Math.max(4,Math.round(L.doneCount/L.total*100))}%`});
-  const hrt=L.risk?el("div",{class:"hrt",role:"img","aria-label":hearts()+" hearts left"},svg(ICON.heart),el("span",{},String(hearts()))):null;
   app.replaceChildren(el("div",{class:"top"},
     el("button",{class:"x",type:"button","aria-label":"Quit lesson",onclick:()=>confirmQuit(),html:ICON.x}),
     el("div",{class:"prog",role:"progressbar","aria-label":"Lesson progress","aria-valuemin":"0","aria-valuemax":String(L.total),"aria-valuenow":String(L.doneCount)},
-      bar), combo, hrt));
+      bar), combo));
   app.append(el("div",{class:"ques"},el("div",{class:"eyebrow"},(item.tries?"Try again · ":"")+q.step),
     el("h1",{class:"q"+(q.q.length>140?" long":"")},q.q)));
   const say=el("div",{}), foot=el("div",{class:"foot"}), fin=el("div",{class:"in"},el("div",{class:"fb","aria-live":"polite"},say)); foot.append(fin);
@@ -949,8 +902,7 @@ function renderQ(){
         if(right){ gained=item.tries===0?10:5; L.xp+=gained; if(item.tries===0)L.firstTry++; L.combo++; L.best=Math.max(L.best,L.combo);
           sfx.right(); buzz(12); bar.style.width=Math.round((L.doneCount+1)/L.total*100)+"%"; floatXP(gained,list.querySelector(".opt.right")); sparks(list.querySelector(".opt.right"));
           if(L.combo===3||L.combo===5||L.combo===8||L.combo===12){ const run=L.combo; setTimeout(()=>{sfx.combo();burst(run+" in a row!")},250); }
-        } else { L.combo=0; sfx.wrong(); buzz([30,50,30]);
-          if(L.risk){ const n=hearts(); addHeart(-1); roll(hrt.lastChild,hearts(),{from:n}); hrt.classList.add("lost"); hrt.setAttribute("aria-label",hearts()+" hearts left"); } }
+        } else { L.combo=0; sfx.wrong(); buzz([30,50,30]); }
         const praise=["Nice!","Great job!","Exactly!","You got it!","Nailed it!"];
         say.replaceChildren(el("div",{class:"verdict"},el("span",{class:"badge",html:right?ICON.check:ICON.x}),
             right?(item.tries===0?praise[Math.floor(Math.random()*praise.length)]:"Got it this time!"):"Not quite"),
@@ -983,12 +935,11 @@ function next(right){
   if(!L) return;
   const item=L.queue.shift(); L.moving=false;
   if(right) L.doneCount++; else { item.tries++; L.queue.push(item); }
-  if(L.risk&&L.queue.length&&!hearts()){ paused=Object.assign(L,{at:Date.now()}); noHearts(); return; }
   if(L.queue.length) renderQ(); else finish();
 }
 function finish(){
   app.classList.remove('lesson-pad'); inLesson=false;
-  const bonus=20, practice=!!S.done[L.l.id], gotHeart=practice&&hearts()<HEARTS; L.xp+=bonus; if(gotHeart) addHeart(1); if(!practice) justDone=L.l.id;
+  const bonus=20, practice=!!S.done[L.l.id]; L.xp+=bonus; if(!practice) justDone=L.l.id;
   const before=dailyXP(), xpFrom=S.xp; addXP(L.xp); shownXP=S.xp; S.done[L.l.id]=true; const sr=bumpStreak(), newDay=sr.newDay; save();
   const won=localBadges().filter(b=>!(S.badgesSeen||[]).includes(b)); S.badgesSeen=(S.badgesSeen||[]).concat(won); save();
   const goalHit=before<goalXP() && dailyXP()>=goalXP();
@@ -1007,7 +958,6 @@ function finish(){
     el("div",{class:"fin-hero"},heroNum(xpV,"XP earned")),
     el("div",{class:"chips"},
       el("div",{class:"chip"},heroNum(el("div",{class:"dial"},ring,accV),"First-try accuracy")), el("div",{class:"chip"},heroNum(el("div",{class:"dial"},timeV),"Time"))),
-    gotHeart ? el("p",{class:"fin-note"},"You earned a heart back. You have "+hearts()+".") : null,
     sbUser&&sbProfile ? el("p",{class:"fin-note"},"Added to this week's league.")
                       : el("a",{href:"network.html",class:"fin-note"},"Join the Network to count this XP in weekly leagues")),
     el("button",{class:"btn",type:"button",onclick:()=>{

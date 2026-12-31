@@ -167,6 +167,7 @@ Add Leveraged Premium with a paywall. Use plan mode first: explain the payment s
 me, and anything I must set up by hand. Follow the "Paywall rules" in CLAUDE.md.
 - Free: [daily brief, Intern lessons, Network]. Premium: [Analyst and Partner lessons, all tracks, unlimited practice,
   streak repair]. (Edit this split before running.)
+- Future idea: a daily hearts limit for free users, with unlimited hearts as a paid feature. The app has no hearts today
 - Prices: [$X/month] and [$Y/year]. Show the yearly plan as the default with its real per-month price and "save Z%"
 - Outcome-focused headline ("Walk into interviews ready"), then a short list of features as benefits
 - Social proof using real numbers only (students, schools, lessons completed), pulled live from the database
