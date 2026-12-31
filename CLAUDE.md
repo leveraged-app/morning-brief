@@ -72,6 +72,7 @@ This comes before every other design note in this file.
   `is_admin()` inside its database functions.
 - **supabase-js** is self-hosted in `docs/vendor/` with the version in the file name. Dependabot can't see it: to
   update, copy `dist/umd/supabase.js` from the npm package and change the `<script>` tag in all three pages.
+- **Sign-in emails** are in `emails/` (subjects and rules in its README). Jack pastes them into Supabase by hand, so say so whenever they change.
 - **Sign-in bot check**: `TURNSTILE_SITE_KEY` in `network.html` (public site key; empty = off).
 - **Device storage:** `localStorage["leveraged-learn-v1"]` holds `xp, streak, last, freezes,
   best, done, daily, goal, track, level, sound, badgesSeen, chests, owedXP, joined`. `chests` = opened chests by the lesson id they

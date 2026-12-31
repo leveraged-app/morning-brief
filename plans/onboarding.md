@@ -117,7 +117,7 @@ resumes at the same step.
 3. Authentication → Email provider: code length 6, expiry 600 seconds
    ([the default is one hour](https://supabase.com/docs/guides/auth/auth-email-passwordless)).
 4. Email templates: edit **both** "Magic Link" and "Confirm signup". New users get the second one.
-   - **For step 1:** add `Your code is {{ .Token }}` and keep the link as a fallback.
+   - **For step 1:** paste in `emails/magic-link.html` and `emails/confirm-signup.html`. They keep the link as a fallback.
    - **After step 2 is live:** remove `{{ .ConfirmationURL }}`. Some school email scanners open links automatically, which can use up
      the code.
 5. Rate Limits: raise email sending before any class demo.

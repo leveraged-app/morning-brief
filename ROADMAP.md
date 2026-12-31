@@ -95,7 +95,7 @@ Before step 1:
       session; never put it in the repo
 - [ ] **Web addresses**: Authentication → URL Configuration → set the Site URL and both redirect URLs from the plan
 - [ ] **Code settings**: Authentication → Email provider → 6 digits, expires after 600 seconds
-- [ ] **Email templates**: add `{{ .Token }}` to **both** Magic Link and Confirm signup, and keep the link for now
+- [ ] **Email templates**: paste both files from `emails/` into Supabase, with the subjects in `emails/README.md`
 - [ ] **Email limit**: Authentication → Rate Limits → raise it before any class demo
 - [ ] **Bot check**: create Cloudflare Turnstile keys. Give Claude Code the site key; the secret key goes only in Supabase, after
       the page is live
