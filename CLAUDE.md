@@ -75,7 +75,8 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
   - The pages must keep working before that file is run: `ask()` in `network.html` checks once for `league_room` and hides the
     new parts if it's missing.
   - The Daily check on Today is built by `daily_check()` in `brief.py` from the brief itself, with no AI. It pays 5 XP plus 5 per right
-    answer, once per brief, and is saved on the device as `check: {day, right, xp}` in `leveraged-learn-v1`.
+    answer, once per brief, and is saved on the device as `check: {day, right, xp}` in `leveraged-learn-v1`. Only Today pays: the brief
+    must be at most 4 days old and newer than the last check done (`finish_daily_check` enforces both). Archive day pages show it as practice.
   - Each story has an `interview` line. Older days without one show "Why it matters" there instead.
 - **Levels:** `intern`, `analyst`, `partner`. **Tracks:** `ib`, `consulting`, `accounting`,
   `markets` (Equity Research & Markets), plus shared `core` units.

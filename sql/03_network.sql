@@ -371,14 +371,17 @@ begin
 end $$;
 
 -- XP for the Today page's Daily check: once per brief, whatever the device. 5 XP for finishing and 5 for each right answer.
+-- Only a recent brief pays (4 days back covers a long weekend), and never one older than the last check they did.
 create or replace function public.finish_daily_check(p_day date, p_right integer) returns jsonb
 language plpgsql security definer set search_path = '' as $$
-declare v_me uuid := public.lev_me(); v_new integer; v_profile jsonb;
+declare v_me uuid := public.lev_me(); v_new integer; v_last date; v_profile jsonb;
 begin
-  if p_right is null or p_right not between 0 and 3 or p_day is null or p_day > public.lev_today() or p_day < public.lev_today() - 14 then
-    raise exception 'That check isn''t open.';
+  if p_right is null or p_right not between 0 and 3 or p_day is null or p_day > public.lev_today() or p_day < public.lev_today() - 4 then
+    raise exception 'That check isn''t open.' using errcode = 'LV001';   -- the page looks for this code
   end if;
   perform 1 from public.profiles where id = v_me for update;   -- one at a time per person
+  select max(day) into v_last from public.daily_checks where user_id = v_me;
+  if p_day < v_last then raise exception 'You''ve already done a newer check.' using errcode = 'LV001'; end if;
   if not exists (select 1 from public.daily_checks where user_id = v_me and day >= p_day) then
     insert into public.daily_checks (user_id, day, correct) values (v_me, p_day, p_right) on conflict do nothing;
     get diagnostics v_new = row_count;

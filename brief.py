@@ -1136,7 +1136,7 @@ SITE_JS = r"""
   document.querySelectorAll('.lvlv:not([hidden]) .watch .chg[data-n],.watch.solo .chg[data-n]').forEach(function(c){
     UI.roll(c, +c.getAttribute('data-n'), {pre:c.getAttribute('data-pre'), suf:c.getAttribute('data-suf'), dp:+c.getAttribute('data-dp')}); });
 
-  // Daily check: three questions on today's brief, with XP once per brief
+  // Daily check: three questions on the brief. On Today it gives XP once per brief; older briefs are practice, with no XP
   var SB_URL="https://dhgkaxebqwqoqdjmrkqi.supabase.co", SB_KEY="sb_publishable_vXGHGR5nhC8sl6qeEr0rKw_339O-zOh";
   function make(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
   function button(cls, text, fn){ var b=make('button', cls, text); b.type='button'; b.addEventListener('click', fn); return b; }
@@ -1157,11 +1157,12 @@ SITE_JS = r"""
     return account().then(function(a){ if(!a) return; if(a.error) return {error:true};
       return a.sb.rpc('finish_daily_check', {p_day:day, p_right:right}).then(function(r){
         if(!r.error) return r.data;
+        if(r.error.code==='LV001') return {closed:true};   // the database only pays for a recent brief
         if(r.error.code!=='PGRST202') return {error:true};   // sql/03 hasn't been run yet: use the function Learn uses
         return a.sb.rpc('award_xp', {p_amount:xp, p_source:'daily-check'}).then(function(q){ return q.error?{error:true}:{profile:q.data}; }); });
     }).catch(function(){ return {error:true}; }).then(function(r){ if(!r) return;
       var st=getState();
-      if(r.already){ st.xp=Math.max(0,(st.xp||0)-xp); if(st.daily) st.daily.xp=Math.max(0,st.daily.xp-xp); }
+      if(r.already||r.closed){ st.xp=Math.max(0,(st.xp||0)-xp); if(st.daily) st.daily.xp=Math.max(0,st.daily.xp-xp); if(r.closed&&st.check) st.check.xp=0; }
       else if(r.error) st.owedXP=(st.owedXP||0)+xp;   // goes to the account with the next lesson
       else if(r.profile) UI.applyProfile(st, r.profile);
       saveState(st); drawNudge(); return r; });
@@ -1170,9 +1171,10 @@ SITE_JS = r"""
   document.querySelectorAll('.dcheck').forEach(function(sec){
     var qs; try{ qs=JSON.parse(sec.querySelector('script').textContent); }catch(e){ return; }
     var iso=sec.getAttribute("data-brief"), box=sec.querySelector('.chk'), side=sec.querySelector('.sech span'), i=0, right=0;
-    if((Date.now()-new Date(iso+'T12:00:00'))/864e5>14) return;   // too old to count
+    // the database counts days in Toronto time, and stops paying after 4
+    var practice=sec.hasAttribute('data-practice') || (Date.parse(new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'}))-Date.parse(iso))/864e5>4;
     function put(){ var d=make('div','chk-step'); [].forEach.call(arguments, function(x){ if(x) d.append(x); }); box.replaceChildren(d); return d; }
-    function intro(){ side.textContent='3 questions'; put(make('p','','See what stuck from today\u2019s brief. Earn up to 20 XP.'), button('btn','Start',function(){ i=right=0; ask(); })); }
+    function intro(){ side.textContent=practice?'Practice':'3 questions'; put(make('p','',practice?'Practise with 3 questions from this brief. Practice doesn\u2019t earn XP.':'See what stuck from today\u2019s brief. Earn up to 20 XP.'), button('btn','Start',function(){ i=right=0; ask(); })); }
     function finished(c){ side.textContent='Done'; put(make('p','',c.right+' of 3 right and '+c.xp+' XP earned. The next check comes with the next brief.')); }
     function ask(){
       var q=qs[i], bar=make('div','chk-bar'), h=make('h3','chk-q',q.q), list=make('div'), out=make('div','chk-e'); bar.setAttribute('aria-hidden','true');
@@ -1192,16 +1194,18 @@ SITE_JS = r"""
       var top=sec.getBoundingClientRect().top; if(top<0||top>innerHeight*.6) sec.scrollIntoView({block:'start', behavior:UI.still?'auto':'smooth'});
     }
     function finish(){
+      if(practice){ side.textContent='Practice'; var p=put(make('h3','',right===3?'All 3 right':right+' of 3 right'), make('p','','This was practice, so no XP.'), button('btn ghost','Try again',function(){ i=right=0; ask(); })); p.tabIndex=-1; p.style.outline='none'; p.focus({preventScroll:true}); return; }
       var st=getState(), xp=5+5*right; if(st.check&&st.check.day>=iso) return finished(st.check);   // finished in another tab
       UI.addXP(st, xp); var s=UI.bumpStreak(st); st.check={day:iso, right:right, xp:xp}; saveState(st); drawNudge();
       var n=make('div','hero-n'), days=UI.liveStreak(st), note=make('p','',s.newDay?(days===1?'Your streak starts today.':'Your streak is now '+days+' days.'):'Added to today\u2019s goal.'), go=make('a','btn ghost','Next lesson'); go.href='learn.html';
       side.textContent='Done'; put(n, make('div','hero-l','XP earned'), make('h3','',right===3?'All 3 right':right+' of 3 right'), note, go).tabIndex=-1;
       UI.roll(n, xp, {pre:'+'}); box.firstChild.style.outline='none'; box.firstChild.focus({preventScroll:true});
       pay(iso, right, xp).then(function(r){ if(!r) return; if(r.already) note.textContent='You already did this check on another device, so its XP is counted once.';
+        else if(r.closed){ n.textContent='0'; note.textContent='This check has closed, so it counted as practice with no XP.'; }
         else if(r.error) note.textContent='Saved on this device. The XP joins your account with your next lesson.';
         else { var d=UI.liveStreak(getState()); if(s.newDay&&d>1) note.textContent='Your streak is now '+d+' days.'; } });
     }
-    function draw(){ var c=getState().check; if(c&&c.day>=iso) finished(c); else intro(); }
+    function draw(){ var c=getState().check; if(!practice&&c&&c.day>=iso) finished(c); else intro(); }
     draw(); sec.hidden=false; checks.push(draw);
   });
   window.addEventListener('pageshow', function(e){ if(e.persisted){ drawNudge(); checks.forEach(function(f){ f(); }); } });
@@ -1458,13 +1462,13 @@ def daily_check(rec, d, level="analyst"):
     return picked if len(picked) == 3 else []
 
 
-def check_html(rec, d, level):
+def check_html(rec, d, level, practice=False):
     import json
     qs = daily_check(rec, d, level)
     if not qs:
         return ""
     data = json.dumps(qs, ensure_ascii=False).replace("<", "\\u003c")  # can't close the script tag early
-    return (f'<section class="sec dcheck" data-brief="{html.escape(rec.get("iso", ""))}" aria-label="Daily check" hidden>'
+    return (f'<section class="sec dcheck" data-brief="{html.escape(rec.get("iso", ""))}" {" data-practice" if practice else ""} aria-label="Daily check" hidden>'
             f'<div class="sech"><h2>Daily check</h2><span></span></div><div class="chk"></div>'
             f'<script type="application/json">{data}</script></section>')
 
@@ -1483,7 +1487,7 @@ def _day_variant(rec, root, level="analyst"):
         plain = re.sub(r' style="[^"]*"', "", md_to_html(text))  # those styles are for the email
         rest = (f'<p class="note">{e(text.strip("_"))}</p>' if "\n" not in text else
                 f'<section class="sec"><div class="card md">{plain}</div></section>')
-        check = check_html(rec, {}, "analyst") if not root else ""
+        check = check_html(rec, {}, "analyst", practice=bool(root))
         return (f'<section class="hero"><div class="eyebrow">Morning brief</div><h1 class="hl">{weekday}\'s markets</h1>'
                 f'</section>{note}{markets_html(rec["nums"], rec.get("hist"))}{rest}{check}')
 
@@ -1669,7 +1673,7 @@ def _day_variant(rec, root, level="analyst"):
 
     grid = (f'<section class="sec" aria-label="Sections"><div class="sech"><h2>More from today</h2></div>'
             f'<div class="sums">{"".join(_even_tiles(tiles))}</div>{src_link}</section>')
-    check = check_html(rec, d, level) if not root else ""  # only on the Today page
+    check = check_html(rec, d, level, practice=bool(root))  # XP only on the Today page
     return hero + note + markets + moved + grid + check + "".join(sheets)
 
 
@@ -1783,7 +1787,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2026-12-31f"
+BRIEF_VERSION = "2026-12-31g"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."
