@@ -27,6 +27,18 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
     Question fields: `id, step, q, exp, hint, options (4), answer (index)`; "Say it out loud"
     questions have no options. Every answer must be factually correct, and every calculation
     double-checked.
+  - **Question types.** Every question has `id, step, q, exp, hint`. No `type` means multiple choice (above). The others:
+    - `tf` (true or false): `q` is the statement, `answer` is `true` or `false`, `exp` is one short sentence saying why.
+    - `fill` (tap the missing word or number): `text` with one `___` per blank, `answer` = the right words in order,
+      `bank` = those words plus 2–3 wrong ones, no repeats. Word it so only one order is right.
+    - `match` (pairs): `pairs: [[term, meaning], …]`, 3–4 pairs, meanings under about 40 characters.
+    - `order` (drag into order): `items` listed in the right order, 3–5 of them, with only one correct order.
+    - `sort` (drag into groups): `buckets: [name, …]` (2–3) and `items: [[text, bucket index], …]`, up to 6 short items that
+      each fit only one group.
+    - The app shuffles everything. Each type is one "board" function in `learn.html` (see `BOARDS`). Anything that can be dragged
+      must also work by tapping and with a keyboard.
+  - **Sources.** New questions carry `source: {url: "https://…", fact: "the fact this question tests"}` so any answer can be traced
+    back. It isn't shown to users. Questions written before this field existed leave it out.
   - `const GUIDE` in `learn.html` holds one key idea per lesson id (the "Guidebook" button). Add one for every new lesson.
   - Each track's "tiny world" is a name and one small flat icon in `WORLDS`. A treasure chest follows every 5th lesson of a level.
   - `network.html` has `const LESSONS = {lessonId: {t: title, u: unitTitle}}`. When lessons are
