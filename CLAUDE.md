@@ -22,7 +22,7 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
     questions have no options. Every answer must be factually correct, and every calculation
     double-checked.
   - `const GUIDE` in `learn.html` holds one key idea per lesson id (the "Guidebook" button). Add one for every new lesson.
-  - Each track's "tiny world" art is in `WORLD_ART` / `DOODLES`. A treasure chest follows every 5th lesson of a level.
+  - Each track's "tiny world" is a name and one small flat icon in `WORLDS`. A treasure chest follows every 5th lesson of a level.
   - `network.html` has `const LESSONS = {lessonId: {t: title, u: unitTitle}}`. When lessons are
     added or renamed in `learn.html`, update this map too.
 - **Supabase** (accounts and social): URL `https://dhgkaxebqwqoqdjmrkqi.supabase.co`, with the
@@ -61,6 +61,16 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
   commercial use) before charging money.
 
 ## Design system (keep it consistent)
+- **Calm, premium, not busy (this rule wins over any other design note here or in `PROMPTS.md`).** Aim for
+  Robinhood/Apple polish with Duolingo's clarity:
+  - Before adding anything visual, ask "does this help the user?" If it's only decoration, leave it out.
+  - No scenes, patterns, grain or moving/parallax backgrounds. Backgrounds are flat `#0A0D12`.
+  - Mint is the one accent. Other colours only where they mean something (gold = XP and goals, orange = streaks,
+    red = wrong or destructive). Never colour units, cards or tracks just for variety.
+  - Generous whitespace: at least 24 px around groups and 48 px between sections. Prefer space over boxes and borders.
+  - One subtle ambient glow per screen at most. Same-kind elements share one size and even spacing.
+  - Lev is small and appears once per screen, only where he helps (on the path: beside the current lesson, standing still).
+  - Rewards are short and small (about half a second, a handful of particles).
 - Premium dark UI, mobile-first (test at 390 px wide), Geist and Geist Mono fonts.
 - Colours: background `#0A0D12`, cards `#131820` / `#1A202B`, lines `#232B37` / `#2F3846`,
   text `#F3F5F8`, muted `#98A1B0`, brand green `#3DDC97`, gold `#E3B341` (XP, goals),
@@ -71,9 +81,8 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
 - Growth: people arrive from TikTok/Reels/Shorts ("link in bio"), so first-visit screens should explain the app in
   seconds and get someone into their first lesson fast.
 - Duolingo feel: big rounded cards, chunky buttons, celebrations for progress, short friendly copy.
-- Visual direction: flat 2D, doodle-style SVG illustrations, soft shadows, parallax layers, particles
-  for rewards, subtle grain on dark backgrounds. Planned "tiny world" theme per track (IB city,
-  Consulting island, Accounting vault, Markets trading floor). Don't use heavy 3D libraries or
+- Visual direction: flat 2D and quiet. Each track has a small line icon and a world name (Bank City, Boardroom Island,
+  The Vault, Trading Floor), not an illustrated scene. Don't use heavy 3D libraries or
   realistic 3D effects (HDRI, reflections, volumetric light, motion blur): they're slow on phones and off-brand.
 - Motion: use the shared classes (`lv-in`, `lv-pop`, `lv-stagger`, `skel`, view transitions).
   Always respect `prefers-reduced-motion`. Animations should feel quick (under 0.5 s), never block taps.
@@ -95,7 +104,7 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
 7. Equal spacing on an **8-point grid**: 8, 16, 24, 32, 48 px (4 px only for tight gaps like icon-to-label).
 8. Fewer lines: avoid stacking borders and dividers; separate with spacing.
 9. Names wrap or truncate cleanly and never break a layout (test long names and school names).
-10. No decorative gradients; flat colours (subtle grain is fine). Replace existing gradients when you touch a page.
+10. No decorative gradients; flat colours. Replace existing gradients when you touch a page.
     One exception: a soft **ambient light** glow behind a single focal element (the current lesson, Lev on a
     celebration screen, the main hero). Never more than one per screen.
 11. One card style (same radius, padding, background and border) across all pages.
@@ -111,7 +120,7 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
 20. **Type scale** (Geist), use only these sizes: 12 (captions), 14 (secondary), 16 (body), 20 (card titles),
     24 (section titles), 32 (screen titles), 44 (hero/celebration numbers). Weights 400, 600 and 800 only.
     Numbers (XP, prices, stats) in Geist Mono.
-21. **Full-bleed hero** only where it earns it: the landing page, the top of each track's "tiny world" in Learn
+21. **Full-bleed hero** only where it earns it: the landing page
     and the Today headline. Everywhere else, use normal padded content.
 22. **Layered glass** (frosted blur) only on things that float above content: the tab bar, sticky headers and
     bottom sheets. Never on regular cards. Keep text contrast at least 4.5:1 on glass.
