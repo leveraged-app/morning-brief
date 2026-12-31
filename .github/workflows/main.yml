@@ -65,7 +65,11 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
         if: steps.gate.outputs.go == 'yes'
-      - run: python brief.py $FLAGS
+      # Fails (red X, and GitHub emails) if the written brief is missing or a Claude call failed.
+      # The steps after it still publish whatever was built, so the market numbers go out first.
+      - name: Make the brief
+        id: brief
+        run: python brief.py $FLAGS
         if: steps.gate.outputs.go == 'yes'
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
@@ -78,7 +82,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           FLAGS: ${{ github.event.inputs.mode == 'site-only' && '--rebuild-site' || (github.event.inputs.mode == 'no-email' && '--no-email' || '') }}
       - name: Publish website
-        if: steps.gate.outputs.go == 'yes'
+        if: ${{ !cancelled() && steps.brief.outputs.publish == 'yes' }}
         run: |
           git config user.name "morning-brief-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -86,7 +90,7 @@ jobs:
           git commit -m "Brief for $(date -u +%F)" || echo "Nothing new to publish"
           git push
       - uses: actions/upload-artifact@v4
-        if: steps.gate.outputs.go == 'yes'
+        if: ${{ !cancelled() && steps.gate.outputs.go == 'yes' }}
         with:
           name: brief
           path: briefs/

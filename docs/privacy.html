@@ -27,7 +27,7 @@ footer{color:#6E7684;font-size:12px;margin-top:36px;text-align:center}
 </head>
 <body><div class="wrap">
 <div class="top"><a class="back" href="settings.html" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><h1>Privacy Policy</h1><span></span></div>
-<p class="eff">Effective December 17, 2026</p>
+<p class="eff">Effective December 31, 2026</p>
 <div class="sum"><b>The short version:</b> We collect only what the app needs: your email to sign you in, plus the
 profile and progress you choose to add. Some of it shows on leaderboards. We don't sell your data or show ads. You
 can delete your account at any time in Settings.</div>
@@ -38,13 +38,14 @@ can delete your account at any time in Settings.</div>
 
 <h2>2. What we collect</h2>
 <ul>
-<li><strong>If you only read or listen:</strong> no account is needed. Your lesson progress, level, track and
+<li><strong>If you only read:</strong> no account is needed. Your lesson progress, level, track and
 settings are saved in your own browser on your device.</li>
 <li><strong>If you create an account:</strong> your email address, then the display name, username, school, track
 and level you enter, plus your XP, streak, lesson progress, badges, follows, club memberships, market calls, and the
 cheers you give on posts.</li>
 <li><strong>Technical information:</strong> our hosting and font providers receive standard information such as your
-IP address and browser type when pages load.</li>
+IP address and browser type when pages load. When the sign-in bot check is on, Cloudflare receives similar
+information on the sign-in page to tell people from bots.</li>
 </ul>
 
 <h2>3. Why we use it</h2>
@@ -69,7 +70,8 @@ Your email address is never shown to other users.</p>
 <li><strong>Supabase</strong>: accounts and database (servers may be in the United States)</li>
 <li><strong>Google (Gmail)</strong>: sends sign-in emails</li>
 <li><strong>GitHub Pages</strong>: hosts the website</li>
-<li><strong>Google Fonts and jsDelivr</strong>: deliver fonts and code files</li>
+<li><strong>Google Fonts</strong>: delivers fonts</li>
+<li><strong>Cloudflare Turnstile</strong>: the bot check on the sign-in form, when it's turned on</li>
 </ul>
 <p>Your information may be stored and processed outside Canada, including in the United States, where it may be
 subject to that country's laws. We may also disclose information if the law requires it.</p>

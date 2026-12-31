@@ -81,7 +81,7 @@ SAMPLE = {
 
 # Claude settings
 MODEL = os.getenv("BRIEF_MODEL", "claude-sonnet-5-5")          # research + writing (uses web search)
-FAST_MODEL = os.getenv("BRIEF_FAST_MODEL", "claude-haiku-5-5")  # formatting, level rewrites, podcast scripts (cheaper)
+FAST_MODEL = os.getenv("BRIEF_FAST_MODEL", "claude-haiku-5-5")  # formatting and level rewrites (cheaper)
 WEB_SEARCH_TOOL = os.getenv("BRIEF_SEARCH_TOOL", "web_search_20250305")
 
 TIMEOUT = 20
@@ -90,6 +90,11 @@ TIMEOUT = 20
 # ---------------------------------------------------------------------------
 # 2. FETCHING THE NUMBERS
 # ---------------------------------------------------------------------------
+def safe_err(e, n=400):
+    """Error text for the log, with API keys in web addresses hidden."""
+    return re.sub(r"(api_?key=)[^&\s'\")]+", r"\1***", str(e), flags=re.I)[:n]
+
+
 def fred_latest_two(series_id, key):
     r = requests.get(
         "https://api.stlouisfed.org/fred/series/observations",
@@ -155,7 +160,7 @@ def get_numbers(demo=False):
             v, p, d = fred_latest_two(sid, fred_key)
             out[name] = {"value": v, "prev": p, "kind": kind, "asof": d}
         except Exception as e:
-            print(f"  ! {name}: {e}", file=sys.stderr)
+            print(f"  ! {name}: {safe_err(e)}", file=sys.stderr)
             out[name] = None
 
     for name, (sid, kind) in BOC_SERIES.items():
@@ -163,7 +168,7 @@ def get_numbers(demo=False):
             v, p, d = boc_latest_two(sid)
             out[name] = {"value": v, "prev": p, "kind": kind, "asof": d}
         except Exception as e:
-            print(f"  ! {name}: {e}", file=sys.stderr)
+            print(f"  ! {name}: {safe_err(e)}", file=sys.stderr)
             out[name] = None
 
     for name, (choices, kind) in FMP_SYMBOLS.items():
@@ -177,7 +182,7 @@ def get_numbers(demo=False):
                 out[name] = {"value": v, "prev": p, "kind": kind, "asof": d, "label": label}
                 break
             except Exception as e:
-                print(f"  ! {name} ({sym}): {e}", file=sys.stderr)
+                print(f"  ! {name} ({sym}): {safe_err(e)}", file=sys.stderr)
 
     # Live quotes (as of the run time) replace the daily closes where the FMP plan allows.
     if fmp_key:
@@ -191,7 +196,7 @@ def get_numbers(demo=False):
                     out[name] = {"value": v, "prev": p, "kind": kind, "asof": d, "label": label, "live": True}
                     break
                 except Exception as e:
-                    print(f"  (live {name} via {sym} unavailable: {str(e)[:80]})", file=sys.stderr)
+                    print(f"  (live {name} via {sym} unavailable: {safe_err(e, 80)})", file=sys.stderr)
     # The TSX, gold and Bitcoin quotes from FMP above are live too
     for name in FMP_SYMBOLS:
         if out.get(name):
@@ -676,14 +681,12 @@ def parse_markdown_brief(md):
     return d if (d["stories"] or d["mood"]) else None
 
 
-def brief_markdown(d, full=False):
-    """Turn the structured brief into Markdown (full=True adds the long-form stories, for the podcast)."""
+def brief_markdown(d):
+    """Turn the structured brief into Markdown."""
     out = ["## 1. The numbers", d.get("mood", ""), "", "## 2. What moved and why"]
     for st in d["stories"]:
         out += [f"**{st.get('title','')}**", f"Why it happened: {st.get('why_happened','')}",
                 f"Why it matters: {st.get('why_matters','')}"]
-        if full and st.get("full"):
-            out += [f"Full story: {st['full']}"]
         out.append("")
     if d["deals"]:
         out += ["## Deals"]
@@ -692,8 +695,6 @@ def brief_markdown(d, full=False):
             if x.get("target"):
                 who += f" → {x['target']}"
             out += [f"- **{x.get('type', 'Deal')}: {who}** ({x.get('value', 'Undisclosed')}). {x.get('why', '')}"]
-            if full and x.get("full"):
-                out += [f"  Full story: {x['full']}"]
         out.append("")
     if d.get("results"):
         out += ["## Already out today"]
@@ -726,212 +727,6 @@ def brief_markdown(d, full=False):
         out += ["", "## Sources"] + [f"{i}. [{x.get('title','Source')}]({x.get('url','')})"
                                       for i, x in enumerate(d["sources"], 1)]
     return "\n".join(out)
-
-
-# ---------------------------------------------------------------------------
-# 4b. THE PODCAST: turned off (Dec 2026). The code stays so it can come back:
-#     set the GitHub secret/env BRIEF_PODCAST=1 to switch it on again.
-PODCAST_ON = os.getenv("BRIEF_PODCAST", "0") == "1"
-# ---------------------------------------------------------------------------
-HOSTS = {  # one host. "ash" was the deeper of the two voices.
-    "ALEX": os.getenv("VOICE_ALEX", "ash"),
-}
-FALLBACK_VOICES = {"ALEX": "onyx"}  # used only if the newer model fails
-TTS_MODEL = os.getenv("TTS_MODEL", "gpt-4o-mini-tts")
-# Speeds up the finished episode without changing pitch (1.0 = normal, 1.2 = 20% faster)
-PODCAST_SPEED = float(os.getenv("PODCAST_SPEED", "1.18"))
-
-# Acting direction for the host (how he should sound, not what he says)
-HOST_STYLE = {
-    "ALEX": ("You are ALEX, the solo host of a daily markets podcast. Deep, calm, confident "
-             "voice with quiet authority, like a senior analyst delivering the morning call to "
-             "the trading floor. Natural and conversational, never like an announcer or a "
-             "radio ad. Brisk pace with no long pauses; pick up speed in the quick market "
-             "rundown, slow down slightly for the big stories. Emphasize key numbers and "
-             "names. Never sound flat or like you're reading."),
-}
-
-PODCAST_PROMPT = """Write the script for today's episode of "The Morning Brief", a daily
-markets podcast with one host, ALEX. Audience: finance students and young
-professionals in Canada recruiting for IB, consulting and equity research.
-
-The feel: a sharp analyst giving the morning call. Authentic, direct and
-informed. It's about what's going on in markets and why, not a list of prices.
-
-Structure, in this order:
-1. Open (2 sentences): "Morning, it's [day and date]." Then the headline story
-   in one line.
-2. The tape (rapid fire, about 20% of the episode): go through the markets
-   that matter quickly, one short line each: the move plus a few words on why.
-   e.g. "Oil, down about three percent, as supply worries fade." Group them
-   naturally (stocks, then rates, then commodities and currencies). Skip
-   anything that barely moved. Keep it fast.
-3. The big stories (the heart of the episode, about 45%): the 2-3 stories
-   actually driving markets. For each: what happened, why it happened, who
-   wins and loses, and what it means next. Connect the dots between stories
-   where they're linked.
-4. Deals (about 15%): the M&A and capital markets deals in the brief. Who's
-   buying whom, for how much, the strategic logic, and what it signals about
-   the deal market. If there are no deals in the brief, skip this section
-   without mentioning it.
-5. Canada (short): what's moving the TSX, banks, energy, the Bank of Canada
-   or the loonie, if not already covered.
-6. Data and what's next (short): any data already out today, with the actual
-   number versus what was expected, then the key events still ahead and why
-   they matter.
-7. The interview angle: from the brief's takeaway, one quick line each for
-   IB and markets candidates, consulting candidates and accounting candidates.
-8. Sign-off: one plain line, then "This show is written and voiced by AI, so
-   double-check anything important. It's for education only, not investment
-   advice."
-
-How ALEX talks:
-- Like a person, not a script: contractions, everyday words, a mix of short and
-  longer sentences. Use smooth spoken transitions ("Now, the bigger story...",
-  "On the deal front...", "Closer to home...").
-- Say numbers the way people speak ("down about three percent", "the ten-year
-  at four-eighteen", "a two-point-one billion dollar deal").
-- Do NOT use: jokes, "wild", "crazy", "buckle up", "let's dive in", "folks",
-  "you heard that right", "without further ado", rhetorical questions to the
-  listener, or over-the-top excitement.
-
-Rules:
-- About 900-1,000 words.
-- Use only facts and numbers from the brief. Do not add new facts.
-- No sound effects, stage directions, music cues, headings or markdown.
-- Write it as paragraphs. Every paragraph must start with "ALEX:". Nothing else
-  in the output.
-
-THE BRIEF:
-{brief}
-"""
-
-
-def claude_plain(prompt, max_tokens=3000):
-    key = os.getenv("ANTHROPIC_API_KEY")
-    r = requests.post(
-        "https://api.anthropic.com/v1/messages",
-        headers={"x-api-key": key, "anthropic-version": "2023-06-01",
-                 "content-type": "application/json"},
-        json={"model": FAST_MODEL, "max_tokens": max_tokens,
-              "messages": [{"role": "user", "content": prompt}]},
-        timeout=180,
-    )
-    if r.status_code != 200:
-        raise RuntimeError(f"Claude API error {r.status_code}: {r.text[:500]}")
-    return "".join(b.get("text", "") for b in r.json().get("content", [])
-                   if b.get("type") == "text").strip()
-
-
-def parse_script(script):
-    lines = []
-    for raw in script.splitlines():
-        m = re.match(r"^\s*\**\s*(ALEX)\s*\**\s*:\s*(.+)$", raw.strip(), re.I)
-        if m:
-            lines.append((m.group(1).upper(), m.group(2).strip()))
-    return lines
-
-
-TTS_STATS = {"main": 0, "fallback": 0}
-
-
-def tts(text, who, key):
-    headers = {"Authorization": f"Bearer {key}"}
-    body = {"model": TTS_MODEL, "voice": HOSTS[who], "input": text[:4000],
-            "response_format": "mp3", "instructions": HOST_STYLE[who]}
-    r = requests.post("https://api.openai.com/v1/audio/speech", headers=headers,
-                      json=body, timeout=120)
-    if r.status_code == 200:
-        TTS_STATS["main"] += 1
-        return r.content
-    # Fallback: older, flatter model with classic voices
-    print(f"  ! {TTS_MODEL} failed ({r.status_code}): {r.text[:200]}", file=sys.stderr)
-    body = {"model": "tts-1", "voice": FALLBACK_VOICES[who], "input": text[:4000],
-            "response_format": "mp3", "speed": 1.08}
-    r = requests.post("https://api.openai.com/v1/audio/speech", headers=headers,
-                      json=body, timeout=120)
-    if r.status_code != 200:
-        raise RuntimeError(f"OpenAI TTS error {r.status_code}: {r.text[:300]}")
-    TTS_STATS["fallback"] += 1
-    return r.content
-
-
-def find_ffmpeg():
-    import shutil
-    import subprocess
-    exe = shutil.which("ffmpeg")
-    if exe:
-        return exe
-    try:
-        import imageio_ffmpeg
-    except ImportError:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "imageio-ffmpeg"],
-                       check=False)
-        try:
-            import imageio_ffmpeg
-        except ImportError:
-            return None
-    return imageio_ffmpeg.get_ffmpeg_exe()
-
-
-def speed_up(mp3_path, speed):
-    """Re-encode the joined MP3 at a faster tempo (pitch stays the same)."""
-    import subprocess
-    if abs(speed - 1.0) < 0.01:
-        return
-    exe = find_ffmpeg()
-    if not exe:
-        print("  (speed-up skipped: ffmpeg not available)")
-        return
-    tmp = mp3_path.with_name(mp3_path.stem + "-fast.mp3")
-    res = subprocess.run([exe, "-y", "-loglevel", "error", "-i", str(mp3_path),
-                          "-filter:a", f"atempo={speed}", "-b:a", "128k", str(tmp)],
-                         capture_output=True, text=True)
-    if res.returncode == 0 and tmp.exists():
-        tmp.replace(mp3_path)
-        print(f"  sped up to {speed}x")
-    else:
-        print(f"  ! speed-up failed: {res.stderr[:200]}", file=sys.stderr)
-
-
-LEVEL_PODCAST = {
-    "intern": ("\n\nAUDIENCE: this is the 'Intern' edition for complete beginners. Explain every finance "
-               "term in simple words the first time it comes up, use everyday comparisons, go a little "
-               "slower, and focus on what happened and why it matters. Skip technical detail like "
-               "valuation multiples. About 800-900 words."),
-    "analyst": "",
-    "partner": ("\n\nAUDIENCE: this is the 'Partner' edition for experienced finance professionals. Don't "
-                "explain basic terms. Be dense and analytical: spend more time on second-order effects for "
-                "valuations, rates, credit spreads, sector positioning and deal activity, and on what to "
-                "watch. About 1,000-1,100 words."),
-}
-
-
-def make_podcast(brief, out_dir, stem, level="analyst"):
-    """Returns the path to the MP3, or None if skipped/failed."""
-    key = os.getenv("OPENAI_API_KEY")
-    if not key or not os.getenv("ANTHROPIC_API_KEY"):
-        print("  (podcast skipped: needs OPENAI_API_KEY and ANTHROPIC_API_KEY)")
-        return None
-    try:
-        script = claude_plain(PODCAST_PROMPT.format(brief=brief) + LEVEL_PODCAST.get(level, ""))
-        lines = parse_script(script)
-        if not lines:
-            raise RuntimeError("script had no ALEX: lines")
-        (out_dir / f"{stem}-{level}-script.txt").write_text(script, encoding="utf-8")
-        from concurrent.futures import ThreadPoolExecutor
-        with ThreadPoolExecutor(max_workers=4) as pool:  # record several lines at once, keep order
-            audio = b"".join(pool.map(lambda wt: tts(wt[1], wt[0], key), lines))
-        print(f"  voices: {TTS_STATS['main']} lines on {TTS_MODEL}, "
-              f"{TTS_STATS['fallback']} on the older fallback model")
-        mp3 = out_dir / f"{stem}-{level}-podcast.mp3"
-        mp3.write_bytes(audio)
-        speed_up(mp3, PODCAST_SPEED)
-        print(f"  {level} podcast saved {mp3.name} ({len(lines)} lines, {len(audio)//1024} KB)")
-        return mp3
-    except Exception as e:
-        print(f"  ! {level} podcast: {e}", file=sys.stderr)
-        return None
 
 
 # ---------------------------------------------------------------------------
@@ -1033,7 +828,7 @@ def build_html(today, nums, written, demo):
 </div></div></body></html>"""
 
 
-def send_email(subject, text, html_body=None, attachment=None):
+def send_email(subject, text, html_body=None):
     user = os.getenv("GMAIL_ADDRESS")
     pw = os.getenv("GMAIL_APP_PASSWORD")
     to = os.getenv("BRIEF_TO") or user
@@ -1047,9 +842,6 @@ def send_email(subject, text, html_body=None, attachment=None):
     msg.set_content(text)
     if html_body:
         msg.add_alternative(html_body, subtype="html")
-    if attachment:
-        msg.add_attachment(Path(attachment).read_bytes(), maintype="audio",
-                           subtype="mpeg", filename=Path(attachment).name)
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context()) as s:
         s.login(user, pw)
         s.send_message(msg)
@@ -1060,7 +852,6 @@ def send_email(subject, text, html_body=None, attachment=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
-KEEP_AUDIO_DAYS = 30  # older MP3s are deleted so the project doesn't get too big
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -1090,17 +881,6 @@ button{font:inherit;color:inherit}
 .eyebrow{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--g)}
 .hero h1{font-family:Geist,Inter,sans-serif;font-size:29px;line-height:1.12;letter-spacing:-1px;margin:8px 0 10px;font-weight:700}
 .hero .mood{color:#B9C0CC;font-size:15px;margin:0 0 18px}
-.player{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;align-items:center;gap:12px}
-.pbtn{width:52px;height:52px;border-radius:50%;border:0;background:var(--g);color:#06140E;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:transform .15s;box-shadow:0 0 0 6px rgba(61,220,151,.12)}
-.pbtn:active{transform:scale(.93)}
-.pmeta{flex:1;min-width:0}
-.ptitle{font-size:14px;font-weight:600;margin:0 0 6px}
-.bar{position:relative;height:6px;border-radius:999px;background:var(--card2);cursor:pointer}
-.bar>.pfill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--g);width:0}
-.bar input{position:absolute;inset:-10px 0;width:100%;opacity:0;cursor:pointer;margin:0}
-.ptime{font-family:'Geist Mono',Geist,monospace;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
-.speed{min-width:52px;height:36px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
-.noaudio{font-size:13px;color:var(--muted)}
 .sec{margin:28px 0 0}
 .sech{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 12px}
 .sech h2{font-family:Geist,Inter,sans-serif;font-size:19px;letter-spacing:-.3px;margin:0}
@@ -1241,7 +1021,7 @@ details.src li{margin:0 0 6px}
 h1.page{font-family:Geist,Inter,sans-serif;font-size:30px;letter-spacing:-.6px;margin:4px 2px 16px}
 footer{color:#6E7684;font-size:12px;margin:26px 2px 0;text-align:center;line-height:1.6}
 footer a{color:#98A1B0}
-.aitag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid var(--line2);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);vertical-align:2px}
+
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,13,18,.86);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
 .tabbar .in{max-width:640px;margin:0 auto;display:flex;justify-content:space-around}
 .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;min-height:48px;justify-content:center;text-decoration:none;color:#7D8594;font-size:11px;font-weight:600}
@@ -1327,16 +1107,6 @@ SITE_JS = r"""
     tabs.forEach(function(o){ o.setAttribute('aria-selected','false'); var p=document.getElementById(o.getAttribute('aria-controls')); p.hidden=true; p.classList.remove('show'); });
     t.setAttribute('aria-selected','true'); var p=document.getElementById(t.getAttribute('aria-controls')); p.hidden=false; void p.offsetWidth; p.classList.add('show');
   }); });
-  // story cards: expand + dots
-  document.querySelectorAll('.more').forEach(function(b){ b.addEventListener('click', function(){
-    var w=document.getElementById(b.getAttribute('aria-controls')); var open=!w.classList.contains('open');
-    w.classList.toggle('open',open); b.setAttribute('aria-expanded',open?'true':'false'); b.textContent=open?'Show less':'Why it happened';
-  }); });
-  var cards=document.querySelector('.cards'), dots=document.querySelectorAll('.dots span');
-  if(cards && dots.length){ cards.addEventListener('scroll', function(){
-    var w=cards.firstElementChild.getBoundingClientRect().width+12; var i=Math.round(cards.scrollLeft/w);
-    dots.forEach(function(d,k){d.classList.toggle('on',k===i)});
-  }, {passive:true}); }
   // section sheets: tap a tile to open, back button or arrow to close
   function openSheet(id, push){ var sh=document.getElementById(id); if(!sh) return;
     document.querySelectorAll('.sheet').forEach(function(x){x.hidden=true});
@@ -1405,29 +1175,11 @@ SITE_JS = r"""
     var ok=false; vs.forEach(function(v){ if(v.getAttribute('data-level')===l) ok=true; }); if(!ok) l='analyst';
     vs.forEach(function(v){ v.hidden=v.getAttribute('data-level')!==l; });
     document.querySelectorAll('.lvlbtn').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-lvl')===l?'true':'false'); });
-    document.querySelectorAll('.player audio').forEach(function(x){ if(!x.closest('.lvlv:not([hidden])')) x.pause(); });
     if(save){ try{ var st=getState(); st.level=l; localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
   }
   document.querySelectorAll('.lvlbtn').forEach(function(b){ b.addEventListener('click', function(){ setLevel(b.getAttribute('data-lvl'), true); }); });
   setLevel(getState().level || 'analyst', false);
   if(location.hash){ var t=document.getElementById(location.hash.slice(1)); if(t && t.closest('.lvlv')) setLevel(t.closest('.lvlv').getAttribute('data-level'), false); }
-  // audio players
-  var PLAY='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
-      PAUSE='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
-  function fmt(s){ if(!isFinite(s)) return '0:00'; s=Math.floor(s); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
-  document.querySelectorAll('.player').forEach(function(pl){
-    var a=pl.querySelector('audio'); if(!a) return;
-    var btn=pl.querySelector('.pbtn'), fill=pl.querySelector('.pfill'), seek=pl.querySelector('.pseek'),
-        cur=pl.querySelector('.pcur'), dur=pl.querySelector('.pdur'), sp=pl.querySelector('.speed');
-    btn.addEventListener('click', function(){ if(a.paused){a.play()}else{a.pause()} });
-    a.addEventListener('play', function(){btn.innerHTML=PAUSE;btn.setAttribute('aria-label','Pause episode')});
-    a.addEventListener('pause', function(){btn.innerHTML=PLAY;btn.setAttribute('aria-label','Play episode')});
-    a.addEventListener('loadedmetadata', function(){dur.textContent=fmt(a.duration)});
-    a.addEventListener('timeupdate', function(){ var p=a.duration?a.currentTime/a.duration*100:0; fill.style.width=p+'%'; seek.value=p; cur.textContent=fmt(a.currentTime); });
-    seek.addEventListener('input', function(){ if(a.duration) a.currentTime=seek.value/100*a.duration; });
-    var speeds=[1,1.25,1.5,2], si=0;
-    sp.addEventListener('click', function(){ si=(si+1)%speeds.length; a.playbackRate=speeds[si]; sp.textContent=speeds[si]+'×'; });
-  });
 })();
 """
 
@@ -1489,20 +1241,6 @@ def markets_html(nums):
             f'<div class="tabs" role="tablist" aria-label="Market groups">{"".join(tabs)}</div>{"".join(panels)}</section>')
 
 
-def player_html(rec, root):
-    if not PODCAST_ON:
-        return ""
-    if not rec.get("audio"):
-        return '<div class="player"><span class="noaudio">No episode for this day.</span></div>'
-    return (f'<div class="player"><button class="pbtn" type="button" aria-label="Play episode">'
-            f'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>'
-            f'<div class="pmeta"><div class="ptitle">Today\'s episode <span class="aitag">AI voice</span></div>'
-            f'<div class="bar"><div class="pfill"></div><input class="pseek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek"></div>'
-            f'<div class="ptime"><span class="pcur">0:00</span><span class="pdur">–:––</span></div></div>'
-            f'<button class="speed" type="button" aria-label="Playback speed">1×</button>'
-            f'<audio preload="metadata" src="{root}audio/{rec["audio"]}"></audio></div>')
-
-
 def _first_sentence(t, n=140):
     t = (t or "").strip()
     m = re.match(r"(.+?[.!?])(\s|$)", t)
@@ -1557,14 +1295,16 @@ def _day_variant(rec, root):
     d = rec.get("data") or parse_brief(rec.get("written", "")) or parse_markdown_brief(rec.get("written", ""))
     if not d and looks_like_json(rec.get("written", "")):
         rec = dict(rec, written="_This day's written brief couldn't be formatted._")
+    if not d and rec.get("written", "").startswith("_AI sections not generated"):  # days saved before Dec 31, 2026
+        rec = dict(rec, written=NO_BRIEF)
     if not d:  # older days saved before the redesign
         return (f'{note}<section class="hero"><div class="eyebrow">Morning brief</div><h1>Today\'s markets</h1>'
-                f'{player_html(rec, root)}</section>{markets_html(rec["nums"])}'
+                f'</section>{markets_html(rec["nums"])}'
                 f'<section class="sec"><div class="card md">{md_to_html(rec["written"])}</div></section>')
 
     nums = rec["nums"]
     hero = (f'<section class="hero"><div class="eyebrow">Morning brief</div><h1>{e(d.get("headline", ""))}</h1>'
-            f'<p class="mood">{e(d.get("mood", ""))}</p>{player_html(rec, root)}</section>')
+            f'<p class="mood">{e(d.get("mood", ""))}</p></section>')
 
     tiles, sheets = [], []
     srcs_list = [x for x in d.get("sources", []) if str(x.get("url", "")).startswith("http")]
@@ -1740,11 +1480,6 @@ def _day_variant(rec, root):
     return note + hero + grid + "".join(sheets)
 
 
-LEVEL_BLURB = {"intern": "New to markets: everything explained simply",
-               "analyst": "Knows the basics: interview-level detail",
-               "partner": "Deep and technical: second-order effects"}
-
-
 def _prefix_ids(markup, pre):
     return re.sub(r'\b(id|aria-controls|aria-labelledby|data-open|for)="([^"]+)"',
                   lambda m: f'{m.group(1)}="{pre}{m.group(2)}"', markup)
@@ -1754,74 +1489,31 @@ def day_body(rec, root):
     levels = rec.get("levels") or {}
     if not levels:
         return _day_variant(rec, root)
-    audios = rec.get("audios") or {}
-    switch = ""
     parts = []
     for l in LEVELS:
         d = levels.get(l) or levels.get("analyst")
-        r2 = dict(rec, data=d, audio=audios.get(l) or rec.get("audio"))
+        r2 = dict(rec, data=d)
         inner = _prefix_ids(_day_variant(r2, root), f"{l}-").replace(
             '<div class="eyebrow">Morning brief</div>',
             f'<div class="eyebrow">Morning brief · {LEVEL_NAMES[l]} edition <a class="edlink" href="{root}settings.html">Change</a></div>', 1)
         parts.append(f'<div class="lvlv" data-level="{l}"{"" if l == "analyst" else " hidden"}>{inner}</div>')
-    return switch + "".join(parts)
+    return "".join(parts)
 
 
 def short_date(iso):
     return dt.date.fromisoformat(iso).strftime("%a, %b %-d")
 
 
-NETWORK_BODY = """
-<section class="hero"><div class="eyebrow">Network</div><h1>Compete, compare and keep each other going</h1>
-<p class="mood">Leagues, school and club rankings, friend streaks and a daily market call. Arriving with accounts.</p></section>
-<section class="sec reveal"><div class="sech"><h2>What's coming</h2></div>
-<div class="netlist">
-<div class="net"><span class="ni">1</span><div><h3>Weekly leagues</h3><p>Earn XP from lessons and climb a weekly leaderboard. Top finishers move up a division.</p></div></div>
-<div class="net"><span class="ni">2</span><div><h3>School and club rankings</h3><p>See how your school and your club stack up, from Laurier vs. Ivey to your case team vs. the accounting association.</p></div></div>
-<div class="net"><span class="ni">3</span><div><h3>Daily market call</h3><p>Ten seconds a day: will the S&amp;P or oil close up or down? Build your accuracy score.</p></div></div>
-<div class="net"><span class="ni">4</span><div><h3>Friend streaks</h3><p>Keep a learning streak going with friends and see who's falling behind.</p></div></div>
-<div class="net"><span class="ni">5</span><div><h3>Clubs</h3><p>Club leaders can create a group, run challenges and track members' progress.</p></div></div>
-</div></section>
-"""
-
-def build_site(site_dir, iso, today, nums, written, mp3, demo, data=None, levels=None, mp3s=None):
+def build_site(site_dir, iso, today, nums, written, demo, data=None, levels=None):
     import json
-    import shutil
     days = site_dir / "days"
-    audio = site_dir / "audio"
     days.mkdir(parents=True, exist_ok=True)
-    audio.mkdir(parents=True, exist_ok=True)
     (site_dir / ".nojekyll").write_text("")
 
-    audio_name = None
-    if mp3 and Path(mp3).exists():
-        audio_name = f"{iso}.mp3"
-        shutil.copyfile(mp3, audio / audio_name)
-
-    audios = {}
-    for lvl, m in (mp3s or {}).items():
-        if m and Path(m).exists():
-            audios[lvl] = f"{iso}-{lvl}.mp3"
-            shutil.copyfile(m, audio / audios[lvl])
-    if audios.get("analyst"):
-        audio_name = audios["analyst"]
-    prev_path = days / f"{iso}.json"
-    if not audios and not audio_name and prev_path.exists():
-        # a run without podcasts (e.g. a test) keeps the episodes already made today
-        try:
-            prev = json.loads(prev_path.read_text(encoding="utf-8"))
-            audios = {k: v for k, v in (prev.get("audios") or {}).items() if (audio / v).exists()}
-            audio_name = prev.get("audio") if prev.get("audio") and (audio / prev["audio"]).exists() else audios.get("analyst")
-        except Exception:
-            pass
     rec = {"iso": iso, "today": today, "nums": nums, "written": written,
-           "audio": audio_name, "demo": demo, "data": data, "levels": levels, "audios": audios}
+           "demo": demo, "data": data, "levels": levels}
     (days / f"{iso}.json").write_text(json.dumps(rec), encoding="utf-8")
 
-    cutoff = (dt.date.fromisoformat(iso) - dt.timedelta(days=KEEP_AUDIO_DAYS)).isoformat()
-    for f in audio.glob("*.mp3"):
-        if f.stem[:10] < cutoff:
-            f.unlink()
     render_site(site_dir)
 
 
@@ -1829,7 +1521,6 @@ def render_site(site_dir):
     """Rebuild every page from the saved days. Costs nothing: no AI or data calls."""
     import json
     days = site_dir / "days"
-    audio = site_dir / "audio"
     (site_dir / ".nojekyll").write_text("")
 
     def pill(text):
@@ -1838,9 +1529,6 @@ def render_site(site_dir):
     records = []
     for f in sorted(days.glob("*.json"), reverse=True):
         r = json.loads(f.read_text(encoding="utf-8"))
-        if r.get("audio") and not (audio / r["audio"]).exists():
-            r["audio"] = None
-        r["audios"] = {k: v for k, v in (r.get("audios") or {}).items() if (audio / v).exists()}
         records.append(r)
         (days / f"{r['iso']}.html").write_text(
             page(f"{SITE_NAME}: {r['today']}", day_body(r, "../"), "../", "archive")
@@ -1856,9 +1544,8 @@ def render_site(site_dir):
     items = []
     for r in records:
         head = (r.get("data") or {}).get("headline") or "Morning brief"
-        chips = '<span class="c">Podcast</span>' if (PODCAST_ON and r.get("audio")) else ""
         items.append(f'<a href="days/{r["iso"]}.html"><div class="d">{html.escape(short_date(r["iso"]))}</div>'
-                     f'<div class="h">{html.escape(head)}</div>{chips}</a>')
+                     f'<div class="h">{html.escape(head)}</div></a>')
     (site_dir / "archive.html").write_text(
         page(f"{SITE_NAME}: Archive", f'<h1 class="page">Archive</h1><div class="list">{"".join(items)}</div>',
              "", "archive").replace("{datepill}", pill(f"{len(records)} day{'' if len(records) == 1 else 's'}")), encoding="utf-8")
@@ -1874,7 +1561,7 @@ def resolve_market_calls(nums):
             v, p, d = fred_latest_two("SP500", os.getenv("FRED_API_KEY"))
             spx = {"value": v, "prev": p, "asof": d}
         except Exception as e:
-            print(f"  ! S&P 500 close for market calls: {e}", file=sys.stderr)
+            print(f"  ! S&P 500 close for market calls: {safe_err(e)}", file=sys.stderr)
     if not (url and key):
         print("  (market calls not scored: SUPABASE_URL / SUPABASE_SERVICE_KEY not set)")
         return
@@ -1896,7 +1583,33 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2026-12-18a"
+BRIEF_VERSION = "2026-12-31a"
+
+# Shown on the site and in the email when there's no written brief that day
+NO_BRIEF = "Only the market numbers are available for this day."
+
+
+def step_output(name, value):
+    """Pass a value to the later steps of the GitHub Actions run."""
+    if os.getenv("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"{name}={value}\n")
+
+
+def report_problems(problems):
+    """Print what went wrong. Returns the exit code: 1 turns the Actions run red, so GitHub emails about it."""
+    if not problems:
+        return 0
+    if any("credit balance is too low" in p for p in problems):
+        problems = ["The Anthropic account is out of credits. Add credits in the Anthropic Console "
+                    "(Plans & Billing), then run the workflow again."] + problems
+    print("The brief has problems:", file=sys.stderr)
+    for p in problems:
+        p = " ".join(p.split())
+        print(f"  ! {p}", file=sys.stderr)
+        if os.getenv("GITHUB_ACTIONS"):
+            print("::error title=Morning brief::" + p.replace("%", "%25"))
+    return 1
 
 
 def main():
@@ -1904,7 +1617,6 @@ def main():
     ap.add_argument("--site", action="store_true", help="also build the website in demo mode")
     ap.add_argument("--demo", action="store_true", help="use sample numbers")
     ap.add_argument("--no-email", action="store_true")
-    ap.add_argument("--no-podcast", action="store_true")
     ap.add_argument("--rebuild-site", action="store_true",
                     help="only rebuild the website from saved days (no AI, data or email; costs nothing)")
     args = ap.parse_args()
@@ -1913,8 +1625,9 @@ def main():
         print(f"brief.py version {BRIEF_VERSION}")
         site_dir = Path(os.getenv("SITE_DIR") or Path(__file__).parent / "docs")
         render_site(site_dir)
+        step_output("publish", "yes")
         print("  site-only rebuild done (no AI, no email)")
-        return
+        return 0
 
     today = dt.date.today().strftime("%A, %B %d, %Y")
     print(f"brief.py version {BRIEF_VERSION}")
@@ -1925,10 +1638,14 @@ def main():
         resolve_market_calls(nums)
 
     print("Writing brief...")
+    problems = []  # anything here makes the run fail at the end, after the numbers are out
     try:
         written = write_with_claude(table, today)
+        if not written and not args.demo:
+            problems.append("No written brief: " + ("Claude sent back an empty reply." if os.getenv("ANTHROPIC_API_KEY")
+                                                    else "the ANTHROPIC_API_KEY secret is missing."))
     except Exception as e:
-        print(f"  ! {e}", file=sys.stderr)
+        problems.append(f"No written brief: {safe_err(e)}")
         written = None
     data = None
     research = None
@@ -1939,7 +1656,7 @@ def main():
         try:
             data = structure_brief(written, "analyst")
         except Exception as e:
-            print(f"  ! formatting step failed: {str(e)[:400]}", file=sys.stderr)
+            problems.append(f"The formatting step failed: {safe_err(e)}")
         if not data:
             data = parse_brief(written)  # in case the reply was already structured
         if not data:
@@ -1958,18 +1675,17 @@ def main():
                 else:
                     raise RuntimeError("empty")
             except Exception as e:
-                print(f"  ! {lvl} version failed ({str(e)[:200]}); using the Analyst version", file=sys.stderr)
+                problems.append(f"The {LEVEL_NAMES[lvl]} version failed, so it shows the Analyst text: {safe_err(e)}")
                 levels[lvl] = data
     if data:
         written = brief_markdown(data)
         print(f"  formatted OK: {len(data['stories'])} stories, {len(data['deals'])} deals")
     elif written:
-        print("  ! couldn't format the brief; the site will show it as plain text", file=sys.stderr)
+        problems.append("The written brief couldn't be formatted, so the site shows it as plain text.")
         if looks_like_json(written):
             written = "_Today's written brief couldn't be formatted. The numbers above are still current._"
     else:
-        written = ("_AI sections not generated. Set ANTHROPIC_API_KEY to have Claude "
-                   "write sections 1-5._")
+        written = NO_BRIEF
 
     demo_note = "\n\n> Sample numbers (demo mode), not real market data.\n" if args.demo else ""
     brief = (f"# Morning Brief: {today}{demo_note}\n\n{table}\n\n{written}\n\n"
@@ -1984,28 +1700,19 @@ def main():
     html_body = build_html(today, nums, written, args.demo)
     (out_dir / path.name.replace(".md", ".html")).write_text(html_body, encoding="utf-8")
 
-    mp3s = {}
-    if not args.no_podcast and PODCAST_ON:
-        print("Making podcasts...")
-        for lvl in (LEVELS if levels else ["analyst"]):
-            d_l = levels.get(lvl)
-            pod_input = f"# Morning Brief: {today}\n\n{table}\n\n{brief_markdown(d_l, full=True)}" if d_l else brief
-            m = make_podcast(pod_input, out_dir, path.stem, lvl)
-            if m:
-                mp3s[lvl] = m
-    mp3 = mp3s.get("analyst")
-
     if not args.demo or args.site:
         site_dir = Path(os.getenv("SITE_DIR") or Path(__file__).parent / "docs")
         try:
-            build_site(site_dir, dt.date.today().isoformat(), today, nums, written, mp3, args.demo, data,
-                       levels=levels or None, mp3s=mp3s)
+            build_site(site_dir, dt.date.today().isoformat(), today, nums, written, args.demo, data,
+                       levels=levels or None)
+            step_output("publish", "yes")
         except Exception as e:
-            print(f"  ! website: {e}", file=sys.stderr)
+            problems.append(f"The website wasn't updated: {safe_err(e)}")
 
     if not args.no_email:
-        send_email(f"Morning Brief: {today}", brief, html_body, mp3)
+        send_email(f"Morning Brief: {today}", brief, html_body)
+    return report_problems(problems)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -33,6 +33,12 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
   - You can't run SQL. For any database change, write a new file in `sql/` (safe to run twice),
     then tell Jack exactly how to run it: Supabase → SQL Editor → Run SQL → paste → Run.
     Never weaken security rules.
+- **Database SQL** is in `sql/`: `01_security_hardening.sql` (safe to run twice) and `02_security_audit.sql`
+  (read-only report). After any database change, Jack runs the audit again. A future admin page must check
+  `is_admin()` inside its database functions.
+- **supabase-js** is self-hosted in `docs/vendor/` with the version in the file name. Dependabot can't see it: to
+  update, copy `dist/umd/supabase.js` from the npm package and change the `<script>` tag in all three pages.
+- **Sign-in bot check**: `TURNSTILE_SITE_KEY` in `network.html` (public site key; empty = off).
 - **Device storage:** `localStorage["leveraged-learn-v1"]` holds `xp, streak, last, freezes,
   best, done, daily, goal, track, level, sound, badgesSeen`. Pages share it, so keep the shape
   backward compatible.
