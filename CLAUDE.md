@@ -21,6 +21,8 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
     Question fields: `id, step, q, exp, hint, options (4), answer (index)`; "Say it out loud"
     questions have no options. Every answer must be factually correct, and every calculation
     double-checked.
+  - `const GUIDE` in `learn.html` holds one key idea per lesson id (the "Guidebook" button). Add one for every new lesson.
+  - Each track's "tiny world" art is in `WORLD_ART` / `DOODLES`. A treasure chest follows every 5th lesson of a level.
   - `network.html` has `const LESSONS = {lessonId: {t: title, u: unitTitle}}`. When lessons are
     added or renamed in `learn.html`, update this map too.
 - **Supabase** (accounts and social): URL `https://dhgkaxebqwqoqdjmrkqi.supabase.co`, with the
@@ -40,7 +42,8 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
   update, copy `dist/umd/supabase.js` from the npm package and change the `<script>` tag in all three pages.
 - **Sign-in bot check**: `TURNSTILE_SITE_KEY` in `network.html` (public site key; empty = off).
 - **Device storage:** `localStorage["leveraged-learn-v1"]` holds `xp, streak, last, freezes,
-  best, done, daily, goal, track, level, sound, badgesSeen`. Pages share it, so keep the shape
+  best, done, daily, goal, track, level, sound, badgesSeen, chests, owedXP`. `chests` = opened chests (by the lesson id
+  they follow); `owedXP` = chest XP a signed-in user gets on their account with the next finished lesson. Pages share it, so keep the shape
   backward compatible.
 - **Levels:** `intern`, `analyst`, `partner`. **Tracks:** `ib`, `consulting`, `accounting`,
   `markets` (Equity Research & Markets), plus shared `core` units.
