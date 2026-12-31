@@ -77,6 +77,46 @@ Do these before inviting anyone beyond friends.
 - [x] **#5 Better Today page** (sparkline tickers, expanding stories, 3-question daily check)
 - [ ] Skim new lessons yourself for anything that reads wrong to a finance student
 
+## Phase 4.5: Onboarding, sign-in and verification (Claude Code + you)
+The full plan and your decisions are in `plans/onboarding.md`, with click-by-click setup in its section 2.
+**Don't start until the design pass (PR 12) is merged.** One pull request per step, in this order.
+
+**Build steps (Claude Code)**
+- [ ] **Step 1: Email codes** on the current sign-in page, instead of links
+- [ ] **Step 2: Onboarding** (`start.html`), saved progress and the 14-day notice for people without accounts
+- [ ] **Step 3: Google sign-in**, then Apple when you're ready
+- [ ] **Step 4: School verification** with a code sent to a school email
+- [ ] **Step 5: Clubs, titles and your admin screen**
+
+**Your setup checklist**
+
+Before step 1:
+- [ ] **Export the audit**: Supabase → SQL Editor → run `sql/02_security_audit.sql` → Export → CSV. Attach it to the build
+      session; never put it in the repo
+- [ ] **Web addresses**: Authentication → URL Configuration → set the Site URL and both redirect URLs from the plan
+- [ ] **Code settings**: Authentication → Email provider → 6 digits, expires after 600 seconds
+- [ ] **Email templates**: add `{{ .Token }}` to **both** Magic Link and Confirm signup, and keep the link for now
+- [ ] **Email limit**: Authentication → Rate Limits → raise it before any class demo
+- [ ] **Bot check**: create Cloudflare Turnstile keys. Give Claude Code the site key; the secret key goes only in Supabase, after
+      the page is live
+
+After step 1 is live:
+- [ ] **Remove the link** (`{{ .ConfirmationURL }}`) from both email templates
+
+Before step 3:
+- [ ] **Google (free)**: create the Google Cloud project and web client, publish it, then paste the ID and secret into Supabase
+- [ ] **Apple (later, US$99/year)**: membership, App ID, Services ID and key, then a reminder to remake the secret every 6 months
+
+Before step 4:
+- [ ] **School email sending**: test Gmail with Claude Code first. If it doesn't work, you'll need your domain and a Resend account
+
+Before step 5:
+- [ ] **Authenticator app** on your phone, for your admin screen
+- [ ] **Make yourself an admin**: run the line at the bottom of `sql/01_security_hardening.sql` with your sign-in email
+
+Before a public launch:
+- [ ] **Supabase Pro** (about US$25/month), so the app can't pause and block new sign-ups
+
 ## Phase 5: Soft launch (Claude Code + you, weeks 3–4)
 - [ ] **Buy a domain** (you, about 15 minutes, about $12–20/year): check names on Namecheap (e.g. getleveraged.com,
       leveraged.app). Do a quick CIPO trademark search on the name first
