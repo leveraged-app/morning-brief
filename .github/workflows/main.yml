@@ -30,7 +30,7 @@ jobs:
   brief:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Latest version of the branch, so a run that waited sees a brief just published.
           ref: ${{ github.ref_name }}
