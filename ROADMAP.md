@@ -79,10 +79,10 @@ Do these before inviting anyone beyond friends.
 
 ## Phase 4.5: Onboarding, sign-in and verification (Claude Code + you)
 The full plan and your decisions are in `plans/onboarding.md`, with click-by-click setup in its section 2.
-**Don't start until the design pass (PR 12) is merged.** One pull request per step, in this order.
+**Each step waits for your go-ahead.** One pull request per step, in this order.
 
 **Build steps (Claude Code)**
-- [ ] **Step 1: Email codes** on the current sign-in page, instead of links
+- [x] **Step 1: Email codes** on the current sign-in page. The email link still works as a fallback
 - [ ] **Step 2: Onboarding** (`start.html`), saved progress and the 14-day notice for people without accounts
 - [ ] **Step 3: Google sign-in**, then Apple when you're ready
 - [ ] **Step 4: School verification** with a code sent to a school email
@@ -100,7 +100,7 @@ Before step 1:
 - [ ] **Bot check**: create Cloudflare Turnstile keys. Give Claude Code the site key; the secret key goes only in Supabase, after
       the page is live
 
-After step 1 is live:
+After step 2 is live:
 - [ ] **Remove the link** (`{{ .ConfirmationURL }}`) from both email templates
 
 Before step 3:

@@ -1,7 +1,6 @@
 # Plan: onboarding, sign-in, school and club verification
 
-**Status:** approved December 31, 2026. Not started. Building waits until Jack says the design pass
-([PR 12](https://github.com/leveraged-app/morning-brief/pull/12)) is merged, because both change the same pages.
+**Status:** approved December 31, 2026. Step 1 (email codes) is built. Steps 2 to 5 wait for Jack's go-ahead.
 The setup checklist and build steps are also in `ROADMAP.md`, Phase 4.5.
 
 **Goal:** new users never wonder what to do. Every screen has one obvious next action, for people who are distracted,
@@ -118,8 +117,8 @@ resumes at the same step.
 3. Authentication → Email provider: code length 6, expiry 600 seconds
    ([the default is one hour](https://supabase.com/docs/guides/auth/auth-email-passwordless)).
 4. Email templates: edit **both** "Magic Link" and "Confirm signup". New users get the second one.
-   - **Before launch:** add `Your code is {{ .Token }}` and keep the link.
-   - **After launch:** remove `{{ .ConfirmationURL }}`. Some school email scanners open links automatically, which can use up
+   - **For step 1:** add `Your code is {{ .Token }}` and keep the link as a fallback.
+   - **After step 2 is live:** remove `{{ .ConfirmationURL }}`. Some school email scanners open links automatically, which can use up
      the code.
 5. Rate Limits: raise email sending before any class demo.
 6. Turn on the Cloudflare Turnstile bot check. The site key goes in the page first, then the secret key goes in Supabase only.
