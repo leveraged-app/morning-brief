@@ -4,6 +4,19 @@ Leveraged is "Duolingo for finance plus a social network" for university student
 recruiting for, or new to, investment banking, equity research, consulting and accounting.
 The owner (Jack) is a finance student, not a programmer. Write for him in plain English.
 
+## Top rule: design as if users are distracted, stressed or in a rush
+This comes before every other design note in this file.
+- **One obvious next action per screen.** Someone glancing for one second should know what to tap.
+- **Big tap targets:** 44 pt or more, with space around them.
+- **Short, plain words.** If a label, count or caption doesn't help someone decide, remove it.
+- **Never more than one thing asking for attention.** Everything else stays quiet.
+- **Colour, following Apple's guidance:** neutral greys by default, the accent for the primary action, and semantic colours (green,
+  red) only for meaning and in the smallest amount that works. AA contrast in both themes, and never colour alone.
+  - Answers: a small red x only on what the person got wrong, a quiet green check and a grey highlight on the right one. The answer
+    panel is always neutral. No red or green panels, borders, fills or sentences. In match, order and sort, only wrong pieces are
+    marked, with where they go in words ("Goes 3rd"); if everything is right, one check sits in the panel.
+  - Markets: only the small arrow, and the end dot of the lead chart, are green or red. The numbers stay plain.
+
 ## How the app is built
 - **Static site on GitHub Pages**, published from the `docs/` folder:
   https://leveraged-app.github.io/morning-brief/
@@ -118,10 +131,10 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 | Right, market up | `--ok` | Emerald `#10B981` | `#047857` |
 | Wrong, market down | `--bad` | Crimson `#EF4444` | `#B91C1C` |
 
-- **Gold only for** the one main button per screen, active tabs and choices, progress (bars, XP, badges, league places) and
-  streaks. Market numbers and deal values are plain ink. Links, progress bars, icons and card labels are alabaster or slate.
+- **Gold only for** the one main button per screen, the active tab in the bottom bar, progress (bars, XP, badges, league places) and
+  streaks. Tabs and choices inside a page use a neutral pill. Market numbers and deal values are plain ink. Links, progress bars, icons and card labels are alabaster or slate.
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
-  Bull/bear cases, errors and delete buttons stay neutral.
+  Small icons only, never fills, borders or text (see the top rule). Bull/bear cases, errors and delete buttons stay neutral.
 
 **The redesign (in progress, one screen at a time).** Today and Learn are done. Network, then the rest follow. Redesigned screens use
 the shared parts in `theme.css`; screens not done yet still use `.hl` and `.eyebrow`.
@@ -129,7 +142,7 @@ the shared parts in `theme.css`; screens not done yet still use `.hl` and `.eyeb
 - `.lv-title` the one headline, in solid ink (no fade). `.lv-card` the one card. `.lv-list` rows on the page split by a hairline:
   try it before adding another card. `.lv-state` loading, empty and error messages: what happened, then one thing to do.
 - No capital labels, no middle dots between facts, and no arrows added to buttons. Labels are sentence case.
-- The lead market chart (`lead_chart()` in `brief.py`): slate line, dotted last close (the same dots sit next to "Last close" as its legend), and a green or red bar for today's move.
+- The lead market chart (`lead_chart()` in `brief.py`): slate line, dotted last close (the same dots sit next to "Last close" as its legend), and a slate bar for today's move ending in a green or red dot.
 - **The light** (`.glow` in `theme.css`) is the signature moment: it lands on a thin horizon and the gold number stands under it, in
   the clear. In Learn it appears only on a finished lesson and a streak (`glow:true` in `celebrate()`), never on goals, badges or
   chests. The older `.beam` is only still used on Network's sign-in until that page is redesigned.

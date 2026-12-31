@@ -1,7 +1,7 @@
 /* Leveraged design system, "Modern Institutional": every colour in the app, plus the parts all pages share.
    Change colours here only. 60% background, 30% cards, 10% gold.
    Gold: main buttons, active tabs, streaks, league places and hero numbers.
-   Emerald and crimson: right/wrong answers and market up/down, nothing else. */
+   Emerald and crimson: one small icon for right/wrong answers and market up/down, nothing else. Never a fill, a border or a sentence. */
 /* The only two fonts in the app, served from our own site. "block" keeps text hidden for a moment instead of
    flashing a system font. inter.woff2 includes the arrows and ticks we use; the -ext files cover rarer accents. */
 @font-face{font-family:"Inter";font-weight:400 600;font-display:block;src:url(fonts/inter.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-201F,U+2021-206F,U+20AC,U+2122,U+2190-2193,U+2197,U+2212,U+2215,U+2248,U+2260,U+2264-2265,U+25B2,U+25BC,U+2713,U+2717,U+FEFF,U+FFFD}
@@ -23,8 +23,8 @@
   --gold:#D4AF37;                                /* champagne gold: fills and sparks */
   --accent:#D4AF37; --tint:rgba(212,175,55,.1);  /* gold for text, icons and outlines */
   --btn:#D4AF37; --on-btn:#0B0E14;               /* the main action */
-  --ok:#10B981; --on-ok:#0B0E14; --ok-bg:#0F2422;
-  --bad:#EF4444; --on-bad:#0B0E14; --bad-bg:#1F1219;
+  --ok:#10B981;
+  --bad:#EF4444;
   --glass:rgba(11,14,20,.88); --scrim:rgba(4,6,10,.72);
   --beam-core:rgba(255,236,180,.1); --beam:rgba(212,175,55,.16); --beam-wide:rgba(212,175,55,.08);
   --glow-h:calc(56px + 22vh); --glow-core:rgba(255,238,204,.95); --glow:rgba(232,184,92,.5); --glow-wide:rgba(222,164,72,.2);
@@ -37,8 +37,8 @@
   --ink:#0A2540; --soft:#30465E; --muted:#526378; --fade:#64748B;
   --accent:#7A5C0A; --tint:rgba(212,175,55,.14);
   --btn:#0A2540; --on-btn:#FFFFFF;
-  --ok:#047857; --on-ok:#FFFFFF; --ok-bg:#E8F7F1;
-  --bad:#B91C1C; --on-bad:#FFFFFF; --bad-bg:#FDEEEE;
+  --ok:#047857;
+  --bad:#B91C1C;
   --glass:rgba(255,255,255,.9); --scrim:rgba(10,37,64,.45);
   --lift:0 1px 2px rgba(10,37,64,.04),0 8px 24px rgba(10,37,64,.04);
   --beam-core:rgba(212,175,55,.1); --beam:rgba(212,175,55,.18); --beam-wide:rgba(212,175,55,.1);
@@ -130,12 +130,12 @@ footer a{color:var(--muted)}
 /* ---- tabs inside a page: plain labels, one pill that slides under the chosen one (LevUI.pill) ---- */
 .has-ind{position:relative}
 .has-ind>*{position:relative}
-.has-ind>.ind{position:absolute;left:0;top:0;border:1px solid var(--accent);border-radius:999px;background:var(--tint);pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+.has-ind>.ind{position:absolute;left:0;top:0;border:1px solid var(--line2);border-radius:999px;background:var(--card2);pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
 .tabrow{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
 .tabrow::-webkit-scrollbar{display:none}
 .tabrow button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:color .2s,transform .1s}
 .tabrow button:active{transform:scale(.96);color:var(--ink)}
-.tabrow button[aria-selected="true"],.tabrow button[aria-pressed="true"]{color:var(--accent)}
+.tabrow button[aria-selected="true"],.tabrow button[aria-pressed="true"]{color:var(--ink)}
 
 /* ---- a part that opens in place: .fold wraps one child, and .open shows it ---- */
 .fold{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s .28s}
