@@ -27,7 +27,8 @@ with tables as (
     and has_column_privilege('authenticated', format('public.%I', c.table_name), c.column_name, 'insert, update')
   union all
   select 'FIX', 'People can write to a functions-only table', name, '' from tables
-  where name in ('xp_events','clubs','club_members','activities','reactions','admins')
+  where name in ('xp_events','clubs','club_members','activities','reactions','admins','league_weeks','league_tiers','league_seats',
+                 'friend_streaks','nudges','profile_looks','daily_checks','action_counts')
     and (has_any_column_privilege('authenticated', oid, 'insert, update') or has_table_privilege('authenticated', oid, 'delete'))
   union all
   select 'FIX', 'Signed-out visitors can run this privileged function', sig, '' from functions
@@ -39,7 +40,7 @@ with tables as (
   select 'FIX', 'Privileged function without a fixed search path', sig, '' from functions where definer and not fixed_path
   union all
   select 'REVIEW', 'Privileged function never checks who is calling', sig, '' from functions
-  where definer and not is_trigger and src !~* 'auth\.uid' and has_function_privilege('authenticated', oid, 'execute')
+  where definer and not is_trigger and src !~* 'auth\.uid|lev_me\(\)' and has_function_privilege('authenticated', oid, 'execute')
   union all
   select 'REVIEW', 'Column may hold contact details', table_name || '.' || column_name, 'Check who can read it'
   from information_schema.columns where table_schema = 'public' and column_name ~* 'mail|phone'

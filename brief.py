@@ -14,6 +14,7 @@ import argparse
 import datetime as dt
 import html
 import os
+import random
 import re
 import smtplib
 import ssl
@@ -272,7 +273,9 @@ One or two sentences on the overall tone (risk-on / risk-off, what led).
 Up to 3 stories. For each: a bold one-line title, a tag in brackets (one of
 Stocks, Rates, Energy, Commodities, FX, Macro, Earnings, Canada, Crypto), then
 "Why it happened:" and "Why it matters:" lines, one or two sentences each, then
-a "Full story:" line followed by 3-4 short paragraphs (about 150-200 words in
+an "In an interview:" line (one or two sentences a candidate could say out loud to
+show they understand it: the driver, the link to valuation, deals or strategy, or
+what to watch; never a recommendation to buy or sell), then a "Full story:" line followed by 3-4 short paragraphs (about 150-200 words in
 total) for readers who want every detail: the background, what exactly happened
 with the key numbers, who wins and loses, and what to watch next.
 
@@ -440,6 +443,7 @@ BRIEF_SCHEMA = {
         "stories": {"type": "array", "items": {"type": "object", "properties": {
             "tag": {"type": "string"}, "title": {"type": "string"},
             "why_happened": {"type": "string"}, "why_matters": {"type": "string"},
+            "interview": {"type": "string", "description": "The 'In an interview' line: 1-2 sentences to say out loud"},
             "full": {"type": "string", "description": "The full story: 3-4 paragraphs separated by blank lines"}},
             "required": ["title", "why_matters"]}},
         "deals": {"type": "array", "items": {"type": "object", "properties": {
@@ -568,6 +572,8 @@ def parse_markdown_brief(md):
             if st: st["why_happened"] = plain(line).split(":", 1)[-1].strip()
         elif low.startswith("why it matters"):
             if st: st["why_matters"] = plain(line).split(":", 1)[-1].strip()
+        elif low.startswith("in an interview"):
+            if st: st["interview"] = plain(line).split(":", 1)[-1].strip()
         elif line.startswith("**") or line[:1] in "-*•" or not st:
             tag = re.search(r"\[([A-Za-z &]+)\]", line)
             title = plain(re.sub(r"\[[A-Za-z &]+\]", "", line)).rstrip(" -–—:")
@@ -852,7 +858,7 @@ def send_email(subject, text, html_body=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
-ASSETS_VERSION = "20261231e"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20261231f"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -879,11 +885,11 @@ html{scroll-behavior:smooth}
 .sech h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0}
 .sech span{font-size:14px;color:var(--muted)}
 /* one card style */
-.sum,.tile,.story-full,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.rows{background:var(--card);border:1px solid var(--line);border-radius:16px}
-.story-full,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card{padding:24px}
+.sum,.tile,.watch,.story,.chk,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.rows{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.chk,.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card{padding:24px}
 .deals,.world,.gloss,.rdesk,.rd-cases{display:flex;flex-direction:column;gap:8px}
 /* small capital labels */
-.sum-l,.story-full .tag,.longread .tag,.deal .dtype,.rd-h,.wrow .wr,.lbl,.tile .close{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sum-l,.story .tag,.longread .tag,.deal .dtype,.rd-h,.wrow .wr,.lbl,.tile .close{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 /* section tiles */
 .sums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sum{display:flex;flex-direction:column;gap:8px;text-align:left;padding:16px;min-height:168px;cursor:pointer;transition:transform .1s,border-color .15s;animation:lv-in .4s cubic-bezier(.2,.8,.2,1) backwards}
@@ -896,17 +902,27 @@ html{scroll-behavior:smooth}
 .sum.wide .sum-t:not(.sm){font-size:20px;letter-spacing:-.02em}
 .sum-t.sm{font-size:14px;font-weight:400;letter-spacing:0;color:var(--soft)}
 .sum-m{margin-top:auto;font-size:12px;color:var(--muted)}
-.sum .tag,.dtype,.count,.when{font-size:12px;color:var(--muted)}
-.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0}
-.mini{display:flex;flex-direction:column}
-.mini b{font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mini .chg{font-size:20px;letter-spacing:-.02em}
+.sum .tag,.dtype,.when{font-size:12px;color:var(--muted)}
 .chg{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chg.up{color:var(--ok)}.chg.down{color:var(--bad)}.chg.na{color:var(--muted)}
 .rd-tile{display:flex;align-items:center;gap:8px}
 .tick{flex:none;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);color:var(--soft)}
 .srcbtn{background:none;border:0;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;min-height:48px;padding:0;text-decoration:underline;text-underline-offset:3px}
-/* markets */
+/* markets: a short list on the page, every number in the sheet. The line is the last few briefs, the dot is today */
+.watch{display:block;width:100%;padding:8px 16px;text-align:left;cursor:pointer;transition:transform .1s,border-color .15s}
+.watch:active{transform:scale(.98);border-color:var(--line2)}
+.wl{display:flex;align-items:center;gap:16px;min-height:56px}
+.wl-n{flex:1;min-width:0;display:flex;flex-direction:column}
+.wl-n b,.wl-n span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-n b{font-weight:600;letter-spacing:-.01em}
+.wl-n span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wl .chg{min-width:80px;font-size:16px;text-align:right}
+.spark{flex:none;display:block;width:80px;height:24px;overflow:visible;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.spark path{stroke-dasharray:1;animation:draw .5s cubic-bezier(.2,.8,.2,1) backwards}
+.spark circle{stroke:none;fill:var(--muted);animation:lv-pop .2s .4s backwards;transform-box:fill-box;transform-origin:center}
+.spark.up circle{fill:var(--ok)}.spark.down circle{fill:var(--bad)}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.tile .spark{margin-top:16px}
 .tabs{margin-bottom:16px}
 .panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .panel.show{animation:lv-side .28s cubic-bezier(.2,.8,.2,1)}
@@ -916,11 +932,24 @@ html{scroll-behavior:smooth}
 .tile .close{flex:none}
 .tile .v{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:8px 0 0;font-variant-numeric:tabular-nums}
 /* stories, deals and events */
-.story-full{margin:0 0 8px}
-.story-full .top,.deal .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 8px}
-.story-full h3,.parties{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:0 0 8px}
+.story+.story{margin-top:8px}
+.story h3{margin:0;font-size:inherit}
+.st-h{display:flex;align-items:center;gap:16px;width:100%;padding:16px 24px;border:0;background:none;text-align:left;cursor:pointer;transition:opacity .1s}
+.st-h:active{opacity:.7}
+.st-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.st-t{font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.st-h .go{flex:none;transform:rotate(90deg);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.st-h[aria-expanded="true"] .go{transform:rotate(-90deg)}
+.st-b{padding:0 24px}
+.st-b .lbl:first-child{margin-top:8px}
+.st-b>:last-child{margin-bottom:24px}
+.say{margin-top:24px;padding:16px;border-radius:12px;background:var(--card2)}
+.say .lbl{margin:0 0 8px;color:var(--soft)}
+.say p{color:var(--ink)}
+.deal .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 8px}
+.parties{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:0 0 8px}
 .lbl{margin:24px 0 8px}
-.story-full p,.deal p,.rd-box p,.wrow p,.gterm p{margin:0;color:var(--soft)}
+.story p,.deal p,.rd-box p,.wrow p,.gterm p{margin:0;color:var(--soft)}
 .dval{font-family:var(--serif);font-size:24px;line-height:1.15;color:var(--accent)}
 .arrow{color:var(--muted);font-weight:400;margin:0 8px}
 .readfull{margin-top:24px;display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line2);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
@@ -949,6 +978,26 @@ html{scroll-behavior:smooth}
 .line blockquote{margin:0 0 24px;font-size:20px;line-height:1.4;letter-spacing:-.02em}
 .line .acts{display:flex;gap:8px}
 .line .btn{flex:1;min-height:48px;padding:0 16px;font-size:14px}
+/* daily check: three questions on today's brief */
+.chk p{margin:0;color:var(--soft)}
+.chk .btn{margin-top:24px}
+.chk-n{font-size:12px;color:var(--muted)}
+.chk-bar{display:flex;gap:4px;margin:0 0 16px}
+.chk-bar i{flex:1;height:4px;border-radius:999px;background:var(--line2)}.chk-bar i.on{background:var(--ink)}
+.chk .chk-q{margin:8px 0 24px;font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.02em;text-wrap:pretty;outline:none}
+.opt{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:12px 16px;border:1px solid var(--line2);border-radius:12px;background:none;font-size:14px;text-align:left;cursor:pointer;transition:transform .1s,border-color .15s,opacity .2s}
+.opt+.opt{margin-top:8px}
+.opt:not(:disabled):active{transform:scale(.98);background:var(--card2)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt span{flex:1;min-width:0;overflow-wrap:anywhere}
+.opt svg{flex:none;width:20px;height:20px}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}.opt.right svg{color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}.opt.wrong svg{color:var(--bad)}
+.opt.dim{opacity:.6}
+.chk-e{margin-top:24px}
+.chk-e b{display:block;margin:0 0 4px;font-weight:600}.chk-e b.r{color:var(--ok)}.chk-e b.w{color:var(--bad)}
+.chk-step{animation:lv-side .28s cubic-bezier(.2,.8,.2,1)}
+.chk h3{margin:16px 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
 /* full-screen section sheets: each one grows out of the tile that opened it (LevUI.morph) */
 .sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
 .sheet-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 8px}
@@ -994,6 +1043,9 @@ TAB_ICONS = {
 SITE_JS = r"""
 (function(){
   var UI=window.LevUI;
+  // stories open in place
+  document.querySelectorAll('.st-h').forEach(function(b){ b.addEventListener('click', function(){ var on=b.getAttribute('aria-expanded')!=='true';
+    b.setAttribute('aria-expanded', on?'true':'false'); document.getElementById(b.getAttribute('aria-controls')).classList.toggle('open', on); }); });
   // market tabs: the pill slides, and the numbers come in from that side
   document.querySelectorAll('.tabs').forEach(function(row){ var tabs=[].slice.call(row.querySelectorAll('.tab')), put=UI.pill(row,'[aria-selected="true"]');
     tabs.forEach(function(t,i){ t.addEventListener('click', function(){
@@ -1019,7 +1071,7 @@ SITE_JS = r"""
   // dates in words: Today, Yesterday
   document.querySelectorAll('[data-day]').forEach(function(x){ x.textContent=UI.day(x.getAttribute('data-day')); });
   // Learn nudge: streak and daily goal, from this device's Learn progress
-  (function(){ var n=document.getElementById('nudge'); if(!n) return;
+  function drawNudge(){ var n=document.getElementById('nudge'); if(!n) return;
     try{ var st=JSON.parse(localStorage.getItem('leveraged-learn-v1')||'{}'); if(!st.track) return;
       var d=new Date(), t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       var gap=st.last?Math.round((new Date(t+'T12:00:00')-new Date(st.last+'T12:00:00'))/864e5):99;
@@ -1032,7 +1084,8 @@ SITE_JS = r"""
       n.hidden=false; n.classList.toggle('ok',ok);
       n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>')+'</span><span><div class="nt"></div><div class="ns"></div></span><span class="ng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
       n.querySelector('.nt').textContent=title; n.querySelector('.ns').textContent=sub;
-    }catch(e){} })();
+    }catch(e){} }
+  drawNudge();
   // interview line: one per track, defaults to the track picked in Learn
   var puts=[].map.call(document.querySelectorAll('.lsegs'),function(b){ return UI.pill(b,'[aria-pressed="true"]'); });
   var segs=document.querySelectorAll('.lseg'), qs=document.querySelectorAll('.lq');
@@ -1079,6 +1132,79 @@ SITE_JS = r"""
   }
   document.querySelectorAll('.lvlbtn').forEach(function(b){ b.addEventListener('click', function(){ setLevel(b.getAttribute('data-lvl'), true); }); });
   setLevel(getState().level || 'analyst', false);
+  // the changes on the market list count up once
+  document.querySelectorAll('.lvlv:not([hidden]) .watch .chg[data-n],.watch.solo .chg[data-n]').forEach(function(c){
+    UI.roll(c, +c.getAttribute('data-n'), {pre:c.getAttribute('data-pre'), suf:c.getAttribute('data-suf'), dp:+c.getAttribute('data-dp')}); });
+
+  // Daily check: three questions on today's brief, with XP once per brief
+  var SB_URL="https://dhgkaxebqwqoqdjmrkqi.supabase.co", SB_KEY="sb_publishable_vXGHGR5nhC8sl6qeEr0rKw_339O-zOh";
+  function make(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
+  function button(cls, text, fn){ var b=make('button', cls, text); b.type='button'; b.addEventListener('click', fn); return b; }
+  function icon(d){ var t=document.createElement('template'); t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'; return t.content.firstChild; }
+  function saveState(st){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+  // The account: loaded only for signed-in people, after the last question. The XP is already saved on this device
+  function account(){
+    var signedIn=false; try{ signedIn=!!localStorage.getItem('sb-'+SB_URL.split('/')[2].split('.')[0]+'-auth-token'); }catch(e){}
+    if(!signedIn) return Promise.resolve(null);
+    return new Promise(function(ok){ if(window.supabase) return ok(); var s=make('script'); s.src='vendor/supabase-js-2.121.0.js'; s.onload=s.onerror=function(){ ok(); }; document.head.append(s); }).then(function(){
+      if(!window.supabase) return {error:true};
+      var sb=window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+      return sb.auth.getSession().then(function(r){ var u=r.data&&r.data.session&&r.data.session.user; if(!u) return null;
+        return sb.from('profiles').select('id').eq('id', u.id).maybeSingle().then(function(p){ return p.error?{error:true}:p.data?{sb:sb}:null; }); });
+    }).catch(function(){ return {error:true}; });
+  }
+  function pay(day, right, xp){
+    return account().then(function(a){ if(!a) return; if(a.error) return {error:true};
+      return a.sb.rpc('finish_daily_check', {p_day:day, p_right:right}).then(function(r){
+        if(!r.error) return r.data;
+        if(r.error.code!=='PGRST202') return {error:true};   // sql/03 hasn't been run yet: use the function Learn uses
+        return a.sb.rpc('award_xp', {p_amount:xp, p_source:'daily-check'}).then(function(q){ return q.error?{error:true}:{profile:q.data}; }); });
+    }).catch(function(){ return {error:true}; }).then(function(r){ if(!r) return;
+      var st=getState();
+      if(r.already){ st.xp=Math.max(0,(st.xp||0)-xp); if(st.daily) st.daily.xp=Math.max(0,st.daily.xp-xp); }
+      else if(r.error) st.owedXP=(st.owedXP||0)+xp;   // goes to the account with the next lesson
+      else if(r.profile) UI.applyProfile(st, r.profile);
+      saveState(st); drawNudge(); return r; });
+  }
+  var checks=[];
+  document.querySelectorAll('.dcheck').forEach(function(sec){
+    var qs; try{ qs=JSON.parse(sec.querySelector('script').textContent); }catch(e){ return; }
+    var iso=sec.getAttribute("data-brief"), box=sec.querySelector('.chk'), side=sec.querySelector('.sech span'), i=0, right=0;
+    if((Date.now()-new Date(iso+'T12:00:00'))/864e5>14) return;   // too old to count
+    function put(){ var d=make('div','chk-step'); [].forEach.call(arguments, function(x){ if(x) d.append(x); }); box.replaceChildren(d); return d; }
+    function intro(){ side.textContent='3 questions'; put(make('p','','See what stuck from today\u2019s brief. Earn up to 20 XP.'), button('btn','Start',function(){ i=right=0; ask(); })); }
+    function finished(c){ side.textContent='Done'; put(make('p','',c.right+' of 3 right and '+c.xp+' XP earned. The next check comes with the next brief.')); }
+    function ask(){
+      var q=qs[i], bar=make('div','chk-bar'), h=make('h3','chk-q',q.q), list=make('div'), out=make('div','chk-e'); bar.setAttribute('aria-hidden','true');
+      qs.forEach(function(_,k){ bar.append(make('i', k<=i?'on':'')); }); h.tabIndex=-1; out.setAttribute('role','status');
+      side.textContent='Question '+(i+1)+' of 3';
+      q.options.forEach(function(o,k){ list.append(button('opt','',function(){
+        var good=k===q.answer; if(good) right++;
+        [].forEach.call(list.children, function(b,n){ b.disabled=true;
+          if(n===q.answer){ b.classList.add('right'); b.append(icon('M5 12.5l4.5 4.5L19 7.5')); }
+          else if(n===k){ b.classList.add('wrong'); b.append(icon('M6 6l12 12M18 6L6 18')); }
+          else b.classList.add('dim'); });
+        out.append(make('b', good?'r':'w', good?'Right':'Not quite'), make('p','',q.exp));
+        var next=button('btn', i<2?'Next':'See result', function(){ if(++i<3) ask(); else finish(); }); step.append(next); next.focus({preventScroll:true});
+        next.scrollIntoView({block:'nearest', behavior:UI.still?'auto':'smooth'});
+      })); list.lastChild.append(make('span','',o)); });
+      var step=put(bar, h, list, out); h.focus({preventScroll:true});
+      var top=sec.getBoundingClientRect().top; if(top<0||top>innerHeight*.6) sec.scrollIntoView({block:'start', behavior:UI.still?'auto':'smooth'});
+    }
+    function finish(){
+      var st=getState(), xp=5+5*right; if(st.check&&st.check.day>=iso) return finished(st.check);   // finished in another tab
+      UI.addXP(st, xp); var s=UI.bumpStreak(st); st.check={day:iso, right:right, xp:xp}; saveState(st); drawNudge();
+      var n=make('div','hero-n'), days=UI.liveStreak(st), note=make('p','',s.newDay?(days===1?'Your streak starts today.':'Your streak is now '+days+' days.'):'Added to today\u2019s goal.'), go=make('a','btn ghost','Next lesson'); go.href='learn.html';
+      side.textContent='Done'; put(n, make('div','hero-l','XP earned'), make('h3','',right===3?'All 3 right':right+' of 3 right'), note, go).tabIndex=-1;
+      UI.roll(n, xp, {pre:'+'}); box.firstChild.style.outline='none'; box.firstChild.focus({preventScroll:true});
+      pay(iso, right, xp).then(function(r){ if(!r) return; if(r.already) note.textContent='You already did this check on another device, so its XP is counted once.';
+        else if(r.error) note.textContent='Saved on this device. The XP joins your account with your next lesson.';
+        else { var d=UI.liveStreak(getState()); if(s.newDay&&d>1) note.textContent='Your streak is now '+d+' days.'; } });
+    }
+    function draw(){ var c=getState().check; if(c&&c.day>=iso) finished(c); else intro(); }
+    draw(); sec.hidden=false; checks.push(draw);
+  });
+  window.addEventListener('pageshow', function(e){ if(e.persisted){ drawNudge(); checks.forEach(function(f){ f(); }); } });
   if(location.hash){ var t=document.getElementById(location.hash.slice(1)); if(t && t.closest('.lvlv')) setLevel(t.closest('.lvlv').getAttribute('data-level'), false); show(byId(location.hash.slice(1))); }
 })();
 """
@@ -1121,7 +1247,38 @@ def _chg(d):
     cls = "up" if chg.startswith("▲") else "down"
     if not re.search(r"[1-9]", chg):  # no change: no arrow and no colour
         cls, chg = "na", chg[1:].strip()
-    return fmt_value(d["value"], d["kind"]), f'<span class="chg {cls}">{chg}</span>'
+    m = re.fullmatch(r"([▲▼] )([\d.]+)(%| bps)", chg)  # lets the page count the number up
+    roll = (f' data-pre="{m.group(1)}" data-n="{m.group(2)}" data-suf="{m.group(3)}" '
+            f'data-dp="{len(m.group(2).partition(".")[2])}"') if m else ""
+    return fmt_value(d["value"], d["kind"]), f'<span class="chg {cls}"{roll}>{chg}</span>'
+
+
+def spark(points, chip):
+    """A tiny line of the last few briefs' readings, ending on today's. Left out until there are three."""
+    if len(points) < 3 or max(points) == min(points):
+        return ""
+    lo, hi, n = min(points), max(points), len(points) - 1
+    xy = [(round(2 + i * 76 / n, 1), round(21 - (v - lo) / (hi - lo) * 18, 1)) for i, v in enumerate(points)]
+    side = "up" if 'class="chg up' in chip else "down" if 'class="chg down' in chip else ""
+    path = "M" + "L".join(f"{x} {y}" for x, y in xy)
+    return (f'<svg class="spark {side}" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="{path}"/>'
+            f'<circle cx="{xy[-1][0]}" cy="{xy[-1][1]}" r="2.5"/></svg>')
+
+
+def add_history(records, keep=12):
+    """Give each day the readings from its last few briefs, oldest first. records: newest first."""
+    for i, r in enumerate(records):
+        r["hist"] = {}
+        for name, d in r["nums"].items():
+            if not d:
+                continue
+            seen = [d["value"]]
+            for old in records[i + 1:]:
+                o = old["nums"].get(name)
+                # Skip sample days, and days that used another source (an ETF price isn't on the index's scale)
+                if o and len(seen) < keep and old.get("demo") == r.get("demo") and o.get("label", name) == d.get("label", name):
+                    seen.append(o["value"])
+            r["hist"][name] = seen[::-1]
 
 
 def as_of_label(nums):
@@ -1129,7 +1286,7 @@ def as_of_label(nums):
     return "Morning vs. last close" if live else "At the last close"
 
 
-def markets_html(nums):
+def markets_html(nums, hist=None):
     tabs, panels = [], []
     live = any(d and d.get("live") for d in nums.values())
     for i, (label, names) in enumerate([t for t in MARKET_TABS if any(nums.get(n) for n in t[1])]):
@@ -1143,7 +1300,7 @@ def markets_html(nums):
             lab = d.get("label", name)
             tag = '<span class="close">Close</span>' if live and not d.get("live") else ""
             tiles.append(f'<div class="tile"><div class="n"><span>{html.escape(lab)}</span></div>'
-                         f'<div class="v">{val}</div><div class="n">{chip}{tag}</div></div>')
+                         f'<div class="v">{val}</div><div class="n">{chip}{tag}</div>{spark((hist or {}).get(name, []), chip)}</div>')
         panels.append(f'<div class="panel{" show" if i == 0 else ""}" id="{pid}" role="tabpanel" '
                       f'aria-labelledby="t{pid}"{"" if i == 0 else " hidden"}>{"".join(tiles)}</div>')
     return (f'<section class="sec" aria-label="Markets"><div class="sech"><h2>Markets</h2><span>{as_of_label(nums)}</span></div>'
@@ -1198,7 +1355,121 @@ def tile_btn(sid, label, meta, body, wide=False):
             f'<div class="sum-m">{meta}</div></button>')
 
 
-def _day_variant(rec, root):
+# ---------------------------------------------------------------------------
+# DAILY CHECK: three questions built from the day's own numbers and text. No AI call, so it costs nothing,
+# and each right answer is either worked out from the numbers or copied from the brief.
+# ---------------------------------------------------------------------------
+def _ask(rng, q, right, wrong, exp):
+    """One question, or None if two options would read the same."""
+    options = [right] + wrong
+    if len({o.strip().lower() for o in options}) != len(options) or not all(o.strip() for o in options):
+        return None
+    rng.shuffle(options)
+    return {"q": q, "options": options, "answer": options.index(right), "exp": exp}
+
+
+def _from_text(rng, d, level):
+    out = []
+    terms = [g for g in d.get("glossary", []) if g.get("term") and 0 < len(g.get("meaning", "")) <= 110]
+    if level == "intern" and len(terms) >= 4:
+        g = rng.choice(terms)
+        out.append(_ask(rng, f"What does \u201c{g['term']}\u201d mean?", g["meaning"],
+                        [x["meaning"] for x in rng.sample([x for x in terms if x is not g], 3)], "From Words to know in today's brief."))
+    why = [(st, _first_sentence(st.get("why_happened", ""), 130)) for st in d.get("stories", []) if st.get("title")]
+    why = [(st, w) for st, w in why if w and not w.endswith("…")]
+    if len(why) >= 3:
+        st, w = rng.choice(why)
+        out.append(_ask(rng, f"What was behind this story? \u201c{st['title']}\u201d", w, [x for s2, x in why if s2 is not st][:3],
+                        st.get("why_matters") or "From What moved in today's brief."))
+    deals = [x for x in d.get("deals", []) if x.get("type") == "Acquisition" and x.get("buyer") and x.get("target")]
+    if len(deals) >= 2:
+        x = rng.choice(deals)
+        others = [y[k] for y in deals if y is not x for k in ("buyer", "target")]
+        out.append(_ask(rng, f"In today's deals, who is the buyer for {x['target']}?", x["buyer"], others[:3], x.get("why") or "From Deals in today's brief."))
+    return [x for x in out if x]
+
+
+def _bps(n):
+    return f"{n:g} bp{'' if n == 1 else 's'}"
+
+
+def _from_numbers(rng, nums):
+    out, moves = [], []
+    for name in ("S&P 500", "TSX", "Nasdaq", "WTI oil ($/bbl)", "Gold ($/oz)", "USD/CAD", "Bitcoin"):
+        d = nums.get(name)
+        if d and d["prev"]:
+            lab = {"WTI oil ($/bbl)": "WTI oil", "Gold ($/oz)": "Gold"}.get(name, d.get("label", name))
+            moves.append((round((d["value"] - d["prev"]) / d["prev"] * 100, 2), lab, d))
+    for pct, lab, d in moves[:1]:
+        if abs(pct) >= 0.05:
+            way, other, size = ("Up", "Down", abs(pct)) if pct > 0 else ("Down", "Up", abs(pct))
+            out.append(_ask(rng, f"How had the {lab} moved in today's brief?", f"{way} {size:.2f}%",
+                            [f"{other} {size:.2f}%", f"{way} {size + 1.5:.2f}%", f"{other} {size + 1.5:.2f}%"],
+                            f"It was at {fmt_value(d['value'], d['kind'])}, compared with {fmt_value(d['prev'], d['kind'])} at the previous close."))
+    if len(moves) >= 4:
+        top = sorted(moves, key=lambda m: -abs(m[0]))
+        if abs(top[0][0]) - abs(top[1][0]) >= 0.1:
+            out.append(_ask(rng, "Which of these had the biggest move in today's brief, up or down?", top[0][1], [m[1] for m in top[1:4]],
+                            f"{top[0][1]} was {'up' if top[0][0] > 0 else 'down'} {abs(top[0][0]):.2f}%. Next was {top[1][1]}, "
+                            f"{'up' if top[1][0] > 0 else 'down'} {abs(top[1][0]):.2f}%."))
+    return [x for x in out if x]
+
+
+def _from_ideas(rng, nums, level):
+    out = []
+    for name in ("US 10Y yield", "Canada 10Y yield"):
+        d = nums.get(name)
+        bps = round((d["value"] - d["prev"]) * 100) if d else 0
+        if not bps or round(d["value"] * 100) - round(d["prev"] * 100) != bps:  # must match the two rounded levels we show
+            continue
+        lab, n = name.replace("10Y", "10-year"), abs(bps)
+        right, wrong = ("They fell", "They rose") if bps > 0 else ("They rose", "They fell")
+        out.append(_ask(rng, f"The {lab} {'rose' if bps > 0 else 'fell'} {_bps(n)}. What does that say about the prices of those bonds?",
+                        right, [wrong, "They didn't change"], "Bond prices and yields move in opposite directions, because the payments on an existing bond are fixed."))
+        if level != "intern":
+            out.append(_ask(rng, f"The {lab} went from {d['prev']:.2f}% to {d['value']:.2f}%. How many basis points is that?",
+                            _bps(n), [_bps(n / 10), _bps(n * 10), _bps(n * 100)],
+                            f"One basis point is 0.01 of a percentage point, so a move of {n / 100:.2f} points is {_bps(n)}."))
+        break
+    d = nums.get("USD/CAD")
+    if d and f"{d['value']:.4f}" != f"{d['prev']:.4f}":
+        up = d["value"] > d["prev"]
+        out.append(_ask(rng, f"USD/CAD went from {d['prev']:.4f} to {d['value']:.4f}. What happened to the loonie?",
+                        "It weakened against the US dollar" if up else "It strengthened against the US dollar",
+                        ["It strengthened against the US dollar" if up else "It weakened against the US dollar", "It didn't change against the US dollar"],
+                        "USD/CAD is the price of one US dollar in Canadian dollars. " + ("A higher number means the loonie buys less." if up else "A lower number means the loonie buys more.")))
+    d = nums.get("VIX")
+    if d and level != "partner":
+        out.append(_ask(rng, f"The VIX was at {d['value']:.2f} in today's brief. What does it measure?", "How much investors expect the S&P 500 to swing",
+                        ["How many S&P 500 stocks are rising", "The interest rate on US government bonds", "How many shares were traded that day"],
+                        "The VIX comes from S&P 500 option prices and looks at the next 30 days."))
+    return [x for x in out if x]
+
+
+def daily_check(rec, d, level="analyst"):
+    """Three questions: one from the text, one from the numbers, one idea behind them. The same day always gives the same ones."""
+    rng = random.Random(f"{rec.get('iso')}-{level}")
+    pools = [_from_text(rng, d, level), _from_numbers(rng, rec["nums"]), _from_ideas(rng, rec["nums"], level)]
+    picked = []
+    while len(picked) < 3 and any(pools):
+        for pool in pools:
+            if pool and len(picked) < 3:
+                picked.append(pool.pop(rng.randrange(len(pool))))
+    return picked if len(picked) == 3 else []
+
+
+def check_html(rec, d, level):
+    import json
+    qs = daily_check(rec, d, level)
+    if not qs:
+        return ""
+    data = json.dumps(qs, ensure_ascii=False).replace("<", "\\u003c")  # can't close the script tag early
+    return (f'<section class="sec dcheck" data-brief="{html.escape(rec.get("iso", ""))}" aria-label="Daily check" hidden>'
+            f'<div class="sech"><h2>Daily check</h2><span></span></div><div class="chk"></div>'
+            f'<script type="application/json">{data}</script></section>')
+
+
+def _day_variant(rec, root, level="analyst"):
     e = html.escape
     note = '<p class="note">Sample numbers (demo mode), not real market data.</p>' if rec.get("demo") else ""
     d = rec.get("data") or parse_brief(rec.get("written", "")) or parse_markdown_brief(rec.get("written", ""))
@@ -1212,8 +1483,9 @@ def _day_variant(rec, root):
         plain = re.sub(r' style="[^"]*"', "", md_to_html(text))  # those styles are for the email
         rest = (f'<p class="note">{e(text.strip("_"))}</p>' if "\n" not in text else
                 f'<section class="sec"><div class="card md">{plain}</div></section>')
+        check = check_html(rec, {}, "analyst") if not root else ""
         return (f'<section class="hero"><div class="eyebrow">Morning brief</div><h1 class="hl">{weekday}\'s markets</h1>'
-                f'</section>{note}{markets_html(rec["nums"])}{rest}')
+                f'</section>{note}{markets_html(rec["nums"], rec.get("hist"))}{rest}{check}')
 
     nums = rec["nums"]
     hero = (f'<section class="hero"><div class="eyebrow">Morning brief</div><h1 class="hl">{e(d.get("headline", ""))}</h1>'
@@ -1222,37 +1494,44 @@ def _day_variant(rec, root):
     tiles, sheets = [], []
     srcs_list = [x for x in d.get("sources", []) if str(x.get("url", "")).startswith("http")]
 
-    # Markets: three headline numbers on the tile, every number in the sheet
-    chips = []
-    for name in ["S&P 500", "TSX", "WTI oil ($/bbl)", "US 10Y yield"]:
-        dd = nums.get(name)
-        if dd is None or len(chips) == 3:
-            continue
-        _, chip = _chg(dd)
-        short = {"WTI oil ($/bbl)": "Oil", "US 10Y yield": "US 10Y"}.get(name, dd.get("label", name).split(" (")[0])
-        chips.append(f'<span class="mini"><b>{e(short)}</b>{chip}</span>')
-    tiles.append(tile_btn("markets", "Markets", f"All {sum(1 for x in nums.values() if x)} markets", f'<div class="minis">{"".join(chips)}</div>', wide=True))
-    sheets.append(sheet("markets", "Markets", markets_html(nums)))
+    # Markets: a short list on the page, every number in the sheet
+    hist = rec.get("hist") or {}
+    rows = []
+    for name in [n for n in ("S&P 500", "TSX", "Nasdaq", "US 10Y yield", "WTI oil ($/bbl)", "USD/CAD") if nums.get(n)][:4]:
+        val, chip = _chg(nums[name])
+        short = {"WTI oil ($/bbl)": "Oil", "US 10Y yield": "US 10-year"}.get(name, nums[name].get("label", name).split(" (")[0])
+        rows.append(f'<span class="wl"><span class="wl-n"><b>{e(short)}</b><span>{val}</span></span>{spark(hist.get(name, []), chip)}{chip}</span>')
+    count = sum(1 for x in nums.values() if x)
+    markets = ""
+    if rows:
+        solo = "" if rec.get("levels") else " solo"
+        markets = (f'<section class="sec" aria-label="Markets"><div class="sech"><h2>Markets</h2><span>{as_of_label(nums)}</span></div>'
+                   f'<button class="watch{solo}" type="button" data-open="markets">{"".join(rows)}'
+                   f'<span class="wl more"><span class="wl-n"><span>All {count} markets</span></span>{ARROW}</span></button></section>')
+        sheets.append(sheet("markets", "Markets", markets_html(nums, hist)))
 
-    # What moved
+    # What moved: each story opens in place
     stories = d.get("stories", [])
+    moved = ""
     if stories:
-        top = stories[0]
-        tiles.append(tile_btn("moved", "What moved",
-                              f'{len(stories)} {"story" if len(stories) == 1 else "stories"}',
-                              f'<span class="tag">{e(top.get("tag", "Markets"))}</span><p class="sum-t">{e(top.get("title", ""))}</p>'))
         blocks = []
         for i, st in enumerate(stories, 1):
             more = ""
             if st.get("full"):
                 fid = f"story{i}"
-                more = f'<button class="readfull" type="button" data-open="{fid}">Read the full story {ARROW}</button>'
+                more = f'<button class="readfull" type="button" data-open="{fid}">Full story {ARROW}</button>'
                 sheets.append(sheet(fid, "Full story", full_html(st.get("tag", "Markets"), st.get("title", ""), st["full"], bool(srcs_list))))
-            blocks.append(f'<article class="story-full"><div class="top"><span class="tag">{e(st.get("tag", "Markets"))}</span>'
-                          f'<span class="count">{i} of {len(stories)}</span></div><h3>{e(st.get("title", ""))}</h3>'
-                          f'<div class="lbl">Why it happened</div><p>{e(st.get("why_happened", ""))}</p>'
-                          f'<div class="lbl">Why it matters</div><p>{e(st.get("why_matters", ""))}</p>{more}</article>')
-        sheets.insert(0, sheet("moved", "What moved", "".join(blocks)))
+            why = (f'<div class="lbl">Why it happened</div><p>{e(st["why_happened"])}</p>' if st.get("why_happened") else "")
+            if st.get("interview"):
+                why += (f'<div class="lbl">Why it matters</div><p>{e(st.get("why_matters", ""))}</p>'
+                        f'<div class="say"><div class="lbl">Why it matters for interviews</div><p>{e(st["interview"])}</p></div>')
+            else:  # days written before the interview line existed
+                why += f'<div class="say"><div class="lbl">Why it matters</div><p>{e(st.get("why_matters", ""))}</p></div>'
+            blocks.append(f'<article class="story"><h3><button class="st-h" type="button" aria-expanded="false" aria-controls="st{i}">'
+                          f'<span><span class="tag">{e(st.get("tag", "Markets"))}</span><span class="st-t">{e(st.get("title", ""))}</span></span>{ARROW}</button></h3>'
+                          f'<div class="fold" id="st{i}"><div><div class="st-b">{why}{more}</div></div></div></article>')
+        moved = (f'<section class="sec" aria-label="What moved"><div class="sech"><h2>What moved</h2>'
+                 f'<span>{len(stories)} {"story" if len(stories) == 1 else "stories"}</span></div>{"".join(blocks)}</section>')
 
     # Deals
     deals = d.get("deals", [])
@@ -1388,9 +1667,10 @@ def _day_variant(rec, root):
         src_link = f'<button class="srcbtn" type="button" data-open="sources">Sources ({srcs.count("<li>")})</button>'
         sheets.append(sheet("sources", "Sources", f'<ol class="srclist">{srcs}</ol>'))
 
-    grid = (f'<section class="sec" aria-label="Sections"><div class="sech"><h2>In this brief</h2></div>'
+    grid = (f'<section class="sec" aria-label="Sections"><div class="sech"><h2>More from today</h2></div>'
             f'<div class="sums">{"".join(_even_tiles(tiles))}</div>{src_link}</section>')
-    return hero + note + grid + "".join(sheets)
+    check = check_html(rec, d, level) if not root else ""  # only on the Today page
+    return hero + note + markets + moved + grid + check + "".join(sheets)
 
 
 def _prefix_ids(markup, pre):
@@ -1406,7 +1686,7 @@ def day_body(rec, root):
     for l in LEVELS:
         d = levels.get(l) or levels.get("analyst")
         r2 = dict(rec, data=d)
-        inner = _prefix_ids(_day_variant(r2, root), f"{l}-").replace(
+        inner = _prefix_ids(_day_variant(r2, root, l), f"{l}-").replace(
             '<div class="eyebrow">Morning brief</div>',
             f'<div class="eyebrow">Morning brief · {LEVEL_NAMES[l]} edition <a class="edlink" href="{root}settings.html">Change</a></div>', 1)
         parts.append(f'<div class="lvlv" data-level="{l}"{"" if l == "analyst" else " hidden"}>{inner}</div>')
@@ -1443,6 +1723,8 @@ def render_site(site_dir):
     for f in sorted(days.glob("*.json"), reverse=True):
         r = json.loads(f.read_text(encoding="utf-8"))
         records.append(r)
+    add_history(records)
+    for r in records:
         (days / f"{r['iso']}.html").write_text(
             page(f"{SITE_NAME}: {r['today']}", day_body(r, "../"), "../", "archive")
             .replace("{datepill}", pill(r["iso"])), encoding="utf-8")
@@ -1501,7 +1783,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2026-12-31e"
+BRIEF_VERSION = "2026-12-31f"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."

@@ -22,7 +22,8 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
   that version in all five pages and in `ASSETS_VERSION` in `brief.py`**, or phones can mix a new page with an old saved file.
   Every page except Terms and Privacy also loads `assets/ui.js` (`LevUI`): `roll` (numbers that count up), `pill` (sliding tab
   indicator), `morph` (a panel that grows out of what was tapped), `swap` (icon morph), `reorder` (rows sliding to new
-  places), `toast` (with Undo), `swipe` (drag a sheet closed), `day` and `ago` (human dates). Reuse these.
+  places), `toast` (with Undo), `swipe` (drag a sheet closed), `day` and `ago` (human dates), and
+  `liveStreak`, `addXP`, `bumpStreak` and `applyProfile` (the one place XP and streaks on the device change). Reuse these.
   - Lesson content lives in `learn.html` as `const DATA = [...]` (units → lessons → questions).
     Question fields: `id, step, q, exp, hint, options (4), answer (index)`; "Say it out loud"
     questions have no options. Every answer must be factually correct, and every calculation
@@ -46,15 +47,15 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
 - **Supabase** (accounts and social): URL `https://dhgkaxebqwqoqdjmrkqi.supabase.co`, with the
   publishable key already in the pages (it's meant to be public). Magic-link email sign-in.
   Tables: `profiles, xp_events, user_progress, follows, market_calls, clubs, club_members,
-  activities, reactions`. Row-level security is on, and the clubs/feed/badge tables are only
+  activities, reactions`, plus the ones in `03_network.sql` below. Row-level security is on, and the clubs/feed/badge tables are only
   reachable through security-definer functions (`award_xp`, `league_week`, `school_week`,
   `friends_list`, `friends_feed`, `react`, `my_cheers`, `profile_card`, `create_club`,
   `join_club`, `leave_club`, `my_clubs`, `club_leaderboard`, `delete_my_account`).
   - You can't run SQL. For any database change, write a new file in `sql/` (safe to run twice),
     then tell Jack exactly how to run it: Supabase → SQL Editor → Run SQL → paste → Run.
     Never weaken security rules.
-- **Database SQL** is in `sql/`: `01_security_hardening.sql` (safe to run twice) and `02_security_audit.sql`
-  (read-only report). After any database change, Jack runs the audit again. A future admin page must check
+- **Database SQL** is in `sql/`: `01_security_hardening.sql` (safe to run twice), `02_security_audit.sql`
+  (read-only report) and `03_network.sql` (safe to run twice; see "Network and Daily check"). After any database change, Jack runs the audit again. A future admin page must check
   `is_admin()` inside its database functions.
 - **supabase-js** is self-hosted in `docs/vendor/` with the version in the file name. Dependabot can't see it: to
   update, copy `dist/umd/supabase.js` from the npm package and change the `<script>` tag in all three pages.
@@ -65,7 +66,17 @@ The owner (Jack) is a finance student, not a programmer. Write for him in plain 
   signed-in user gets on their account with the next finished lesson; `joined` = a note from Network to Learn about lessons that
   came from the account, used to settle chests. Pages share this storage, so keep the shape backward compatible.
   - Opened chests are also saved with the sign-in (`user_metadata.chests`), so each chest pays out once across devices.
-  - Other keys: `leveraged-theme`, `lev-join`, `lev-cheers-seen`, `lev-league-seen`, `lev-leave`.
+  - Other keys: `leveraged-theme`, `lev-join`, `lev-cheers-seen`, `lev-league-seen`, `lev-league-result`, `lev-leave`.
+- **Network and Daily check** (`sql/03_network.sql`). Tables `league_weeks, league_tiers, league_seats, friend_streaks, nudges,
+  profile_looks, daily_checks, action_counts` have RLS on and no direct access. Pages use only `league_room`, `friends_today`,
+  `nudge`, `start_friend_streak`, `end_friend_streak`, `profile_look`, `save_look` and `finish_daily_check`; `lev_*` are private helpers.
+  - Tiers run Bronze, Silver, Gold, Diamond. Weeks start Monday, Toronto time, and settle when someone next opens Network. Under 40
+    players last week means one shared group; otherwise groups of 30 per tier. Nudges and friend streaks need both people to follow each other.
+  - The pages must keep working before that file is run: `ask()` in `network.html` checks once for `league_room` and hides the
+    new parts if it's missing.
+  - The Daily check on Today is built by `daily_check()` in `brief.py` from the brief itself, with no AI. It pays 5 XP plus 5 per right
+    answer, once per brief, and is saved on the device as `check: {day, right, xp}` in `leveraged-learn-v1`.
+  - Each story has an `interview` line. Older days without one show "Why it matters" there instead.
 - **Levels:** `intern`, `analyst`, `partner`. **Tracks:** `ib`, `consulting`, `accounting`,
   `markets` (Equity Research & Markets), plus shared `core` units.
 
@@ -110,6 +121,8 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
   one capital label per screen. Links, progress bars, icons and card labels are alabaster or slate.
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
   Bull/bear cases, errors and delete buttons stay neutral.
+
+**Profile covers** use the muted `--cover-*` variables in `theme.css`, and nothing else does.
 
 **Fonts.** Only these two, self-hosted in `docs/assets/fonts/` (declared in `theme.css`, preloaded in every page's head,
 `font-display:block` so a system font never flashes first). Never name another font in a page. The Inter file includes the

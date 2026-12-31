@@ -9,9 +9,9 @@
 <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20261231e"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20261231e">
-<script src="assets/ui.js?v=20261231e"></script>
+<script src="assets/theme.js?v=20261231f"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20261231f">
+<script src="assets/ui.js?v=20261231f"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 body{overflow-x:hidden}
@@ -404,7 +404,7 @@ const app = document.getElementById("app");
 const SB_URL="https://dhgkaxebqwqoqdjmrkqi.supabase.co", SB_KEY="sb_publishable_vXGHGR5nhC8sl6qeEr0rKw_339O-zOh";
 let sb=null, sbUser=null, sbProfile=null;
 try{ if(window.supabase) sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}}); }catch(e){ sb=null; }
-function applyProfile(p){ if(!p) return; sbProfile=p; S.xp=Math.max(S.xp||0,p.xp_total||0); if(p.last_active){ S.streak=p.streak; S.last=p.last_active; } if(p.freezes!=null) S.freezes=p.freezes; if(p.best_streak!=null) S.best=Math.max(S.best||0,p.best_streak); save(); }
+function applyProfile(p){ if(!p) return; sbProfile=p; LevUI.applyProfile(S,p); save(); }
 async function sbSync(){
   if(!sb) return;
   try{
@@ -460,20 +460,11 @@ function el(tag, attrs, ...kids){
 }
 function svg(markup){const t=document.createElement("template");t.innerHTML=markup.trim();return t.content.firstChild}
 function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function yesterdayStr(){const y=new Date();y.setDate(y.getDate()-1);return todayStr(y)}
-function daysBetween(a,b){return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5)}
-function liveStreak(){ if(!S.last||!S.streak) return 0; return daysBetween(S.last,todayStr())<=1+(S.freezes||0)?S.streak:0; }
+function liveStreak(){ return LevUI.liveStreak(S); }
 function streakAtRisk(){ return liveStreak()>0 && S.last!==todayStr(); }
 function dailyXP(){return S.daily&&S.daily.date===todayStr()?S.daily.xp:0}
-function addXP(n){S.xp+=n; if(!S.daily||S.daily.date!==todayStr()) S.daily={date:todayStr(),xp:0}; S.daily.xp+=n;}
-// Same rules as the database: a freeze covers each missed day; every 7-day milestone earns one (max 2)
-function bumpStreak(){
-  const t=todayStr(); if(S.last===t) return {newDay:false};
-  const old=liveStreak()?S.streak:0, g=S.last?daysBetween(S.last,t):null; let used=0, earned=false;
-  if(g!=null && g>=1 && g-1<=(S.freezes||0) && S.streak>0){ used=g-1; S.freezes=(S.freezes||0)-used; S.streak=S.streak+1; } else S.streak=1;
-  if(S.streak%7===0 && (S.freezes||0)<2){ S.freezes=(S.freezes||0)+1; earned=true; }
-  S.best=Math.max(S.best||0,S.streak); S.last=t; return {newDay:true,used,earned,old};
-}
+function addXP(n){ LevUI.addXP(S,n); }
+function bumpStreak(){ return LevUI.bumpStreak(S); }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 // ---------- sound (tiny synth, no files) ----------
