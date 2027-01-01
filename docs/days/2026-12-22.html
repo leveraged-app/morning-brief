@@ -5,213 +5,194 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Leveraged: Tuesday, December 22, 2026</title>
-<link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="The daily market brief for finance students: what moved, why it matters and one line for interviews.">
+<meta property="og:title" content="Leveraged: Tuesday, December 22, 2026">
+<meta property="og:description" content="The daily market brief for finance students: what moved, why it matters and one line for interviews.">
+<meta property="og:image" content="https://leveraged-app.github.io/morning-brief/assets/social.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preload" href="../assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<script src="../assets/theme.js?v=20261231k"></script>
-<link rel="stylesheet" href="../assets/theme.css?v=20261231k">
-<script src="../assets/ui.js?v=20261231k"></script>
+<script src="../assets/theme.js?v=20270101f"></script>
+<link rel="stylesheet" href="../assets/theme.css?v=20270101f">
+<script src="../assets/ui.js?v=20270101f"></script>
 <style>
 /* Colours, type sizes, cards, lists, messages, buttons, header, tab bar and shared motion live in docs/assets/theme.css */
 html{scroll-behavior:smooth}
 /* the day: one column on a phone. On a computer the headline runs across and the rest sits in two columns */
 .hero{margin:32px 0 0}
-.hero .mood{max-width:62ch;color:var(--soft);margin:16px 0 0;text-wrap:pretty}
+.hero .mood{max-width:62ch;margin:16px 0 0;text-wrap:pretty}
 .ed{display:flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 0;font-size:var(--t-sm);color:var(--muted)}
-.ed a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:var(--soft);text-underline-offset:3px}
+.ed a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;text-underline-offset:3px}
 .note{font-size:var(--t-sm);color:var(--muted);margin:16px 0 0}
 .sec{margin:var(--gap) 0 0;min-width:0}
 .sech{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 16px}
-.sech h2{font-size:var(--t-lg);font-weight:600;letter-spacing:-.02em;margin:0}
+.sech h2{font-size:var(--t-lg);font-weight:600;margin:0}
 .sech span{font-size:var(--t-sm);color:var(--muted)}
 @media (min-width:1000px){
-  .day{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px;row-gap:64px;align-items:start;margin:48px 0 0}
+  .day{display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px;row-gap:64px;align-items:start;margin:48px 0 0}
   .day>.full{grid-column:1/-1}
   .day .sec,.day .note,.day .hero{margin:0}
   .day>.tall{grid-row:span 2}  /* markets, with the stories and the interview line beside it */
-  .hero .lv-title{max-width:24ch}
+  .hero .lv-title{max-width:20ch;font-size:72px;line-height:1}
 }
-/* streak and daily goal: a quiet strip under the header */
-.nudge{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;transition:opacity var(--fast)}
-.nudge .nf{flex:none;display:flex;color:var(--accent)}.nudge.ok .nf{color:var(--muted)}.nudge .nf svg{width:24px;height:24px}
-.nudge .nt{font-weight:600}.nudge .ns{font-size:var(--t-sm);color:var(--muted)}
+/* streak and daily goal: one quiet line under the header */
+.nudge{display:flex;align-items:center;gap:8px;min-height:48px;color:var(--ink);text-decoration:none;transition:opacity var(--fast)}
+.nudge .nf{flex:none;display:flex;color:var(--accent)}.nudge.ok .nf{color:var(--muted)}.nudge .nf svg{width:20px;height:20px}
+.nudge .nt{font-weight:600}
 .nudge .ng{margin-left:auto;display:flex;color:var(--muted)}
 .go{flex:none;color:var(--muted)}
 /* cards inside the full-screen sheets */
-.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card{background:var(--card);border-radius:var(--r)}
 .deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.chk{padding:var(--pad)}
 .deals,.world,.gloss,.rdesk,.rd-cases{display:flex;flex-direction:column;gap:8px}
 /* small headings and captions */
 .lbl,.rd-h,.wrow .wr{font-size:var(--t-sm);font-weight:600;color:var(--ink)}
-.story .tag,.longread .tag,.dtype{font-size:var(--t-sm);color:var(--muted)}
 .chg{font-size:var(--t-sm);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chg{display:inline-block;color:var(--ink)}.chg.na{color:var(--muted)}
 /* only the little arrow carries the colour. The number stays plain */
 .chg.up::first-letter{color:var(--ok)}.chg.down::first-letter{color:var(--bad)}
-.tick{flex:none;font-size:var(--t-cap);font-weight:600;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);color:var(--soft)}
-.srcbtn{background:none;border:0;color:var(--muted);font-size:var(--t-sm);font-weight:600;cursor:pointer;min-height:48px;padding:0;text-decoration:underline;text-underline-offset:3px}
-/* the lead market: a serif number and one chart. The dotted line is the last close, the bar is today's move from it, and its end dot is green or red */
+/* the lead market: one big number and one plain line. Only its end dot is green or red */
 .lead{display:block}
 .lead-n{display:block;font-weight:600}
-.lead-v{display:block;margin:4px 0 0;font-family:var(--serif);font-size:var(--t-title);line-height:1.1;letter-spacing:-.01em}
+.lead-v{display:block;font-family:var(--font-display);font-weight:var(--w-display);font-size:min(var(--t-num),17vw);line-height:1;letter-spacing:-.01em}
 .lead-c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:4px 0 0;font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
 .lead-c .chg{font-size:var(--t-md)}
-.lead-c .pc{display:inline-flex;align-items:center;gap:8px}
-/* the same dots as the last-close line on the chart, so it reads as that line's legend */
-.lead-c .pc.key::before{content:"";width:30px;height:4px;background:radial-gradient(circle closest-side,var(--muted) 92%,transparent) 0 50%/6px 3px repeat-x}
 .lead-g{display:block;width:100%;height:auto;margin:16px 0 0;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.lead-g .ln{stroke:var(--soft);stroke-width:2;stroke-dasharray:1;animation:draw var(--slow) var(--ease) backwards}
-.lead-g .pv{stroke:var(--muted);stroke-width:2;stroke-dasharray:.1 5.9}
-.lead-g .mv{stroke:var(--muted);stroke-width:3;stroke-linecap:butt}
+.lead-g .ln{stroke:var(--ink);stroke-width:2;stroke-dasharray:1;animation:draw var(--slow) var(--ease) backwards}
 .lead-g .pt{fill:var(--muted)}
-.lead-g .mv,.lead-g .pt{animation:lv-show var(--fast) var(--slow) backwards}
+.lead-g .pt{animation:lv-show var(--fast) var(--slow) backwards}
 .lead-g.up .pt{fill:var(--ok)}.lead-g.down .pt{fill:var(--bad)}
-.lead-x{display:flex;justify-content:space-between;margin:8px 0 0;font-size:var(--t-cap);color:var(--muted)}
-.lead-x span:last-child{color:var(--ink);font-weight:600}
+.lead-x{display:flex;justify-content:space-between;margin:8px 0 0;font-size:var(--t-sm);color:var(--muted)}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes lv-show{from{opacity:0}}
-.hero.num h1{margin:0 0 24px;font-size:var(--t-lg);font-weight:600;letter-spacing:-.02em}
-.hero.num .lead-n{font-size:var(--t-sm);font-weight:400;color:var(--muted)}
-.hero.num .lead-v{margin:0;font-size:var(--t-hero);line-height:1}
-.hero.num .lead-c{margin-top:8px}
-/* every other market is a row: name, recent line, value and change */
-.watch{display:block;width:100%;padding:var(--pad) var(--pad) 8px;text-align:left;cursor:pointer;transition:transform var(--fast),border-color var(--fast)}
-.watch:active{transform:scale(.98);border-color:var(--line2)}
+.hero.num h1{margin:0 0 24px;font-size:var(--t-lg);font-weight:600}
+/* every other market is a row: name, value and change */
+.watch{display:block;width:100%;padding:var(--pad) var(--pad) 8px;text-align:left;cursor:pointer;transition:transform var(--fast)}
+.watch:active{transform:scale(.98)}
 .watch .lead{padding:0 0 16px}
-.wl{display:flex;align-items:center;gap:16px;min-height:64px;border-top:1px solid var(--line)}
+.wl{display:flex;align-items:center;gap:16px;min-height:64px}
 .wl-n{flex:1;min-width:0;display:flex;flex-direction:column}
 .wl-n b,.wl-n span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wl-n b{font-weight:600;letter-spacing:-.01em}
-.wl-n span{font-size:var(--t-cap);color:var(--muted)}
+.wl-n b{font-weight:600}
+.wl-n span{font-size:var(--t-sm);color:var(--muted)}
 .wl-v{flex:none;min-width:88px;display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
 .wl-v b{font-weight:600}
-.wl.more{min-height:56px;font-size:var(--t-sm);font-weight:600;color:var(--soft);justify-content:space-between}
-.spark{flex:none;display:block;width:64px;height:24px;overflow:visible;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.spark path{stroke-dasharray:1;animation:draw var(--slow) var(--ease) backwards}
-.spark circle{stroke:none;fill:var(--muted)}
-@media (max-width:359px){.wl .spark{display:none}}
+.wl.more{min-height:56px;font-size:var(--t-sm);font-weight:600;justify-content:space-between}
 .tabs{margin-bottom:16px}
-.panel{padding:0 var(--pad)}
-.panel .wl:first-child{border-top:0}
+.panel{padding:8px var(--pad)}
 .panel.show{animation:lv-side var(--mid) var(--ease)}
 /* stories, deals and events */
 .story h3{margin:0;font-size:inherit}
 .st-h{display:flex;align-items:center;gap:16px;width:100%;padding:16px 0;border:0;background:none;text-align:left;cursor:pointer;transition:opacity .1s}
 .st-h:active{opacity:.7}
 .st-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.st-t{font-size:var(--t-lg);font-weight:600;line-height:1.3;letter-spacing:-.02em;text-wrap:pretty}
-.story:first-of-type .st-h{padding-top:0}
+.st-t{font-weight:600;line-height:1.5;text-wrap:pretty}
+.story:first-of-type{margin-top:-8px}
 .st-h .go{transform:rotate(90deg);transition:transform var(--mid) var(--ease)}
 .st-h[aria-expanded="true"] .go{transform:rotate(-90deg)}
 .st-b .lbl:first-child{margin-top:0}
 .st-b>:last-child{margin-bottom:24px}
-.say{margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:var(--r-in);background:var(--card)}
+.say{margin-top:24px;padding:16px;border-radius:var(--r);background:var(--card)}
 .say .lbl{margin:0 0 4px}
-.say p{color:var(--ink)}
-.deal .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 8px}
-.parties{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:0 0 8px}
+.parties{margin:0;font-size:20px;font-weight:600;line-height:1.3}
 .lbl{margin:16px 0 4px}
-.story p,.deal p,.rd-box p,.wrow p,.gterm p{margin:0;color:var(--soft)}
-.dval{font-family:var(--serif);font-size:24px;line-height:1.15}
-.arrow{color:var(--muted);font-weight:400;margin:0 8px}
-.readfull{margin-top:24px;display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line2);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
-.readfull{transition:transform .1s}.readfull:active,.srcbtn:active{transform:scale(.98)}.readfull:active{background:var(--card2)}
+.story p,.deal p,.rd-box p,.wrow p,.gterm p{margin:0;color:var(--ink)}
+.dval{display:block;margin:0 0 8px;color:var(--muted)}
+.lv-text{margin-top:8px}
 .ev{display:flex;gap:16px;padding:0 0 24px}
 .ev:last-child{padding-bottom:0}
 .ev .t{flex:0 0 80px;font-size:14px;line-height:24px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .ev .e{font-weight:600}.ev .w{font-size:14px;color:var(--muted)}
 .ae{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
-.ae .act{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.ae .act{font-size:20px;font-weight:600}
 .ae .exp{font-size:14px;color:var(--muted)}
 .ev.past .t,.ev.past .e{color:var(--muted);font-weight:400}.ev.past .t::after{content:"Done";display:block}
 .empty{color:var(--muted)}
 .canada ul,.rd-bull ul,.rd-bear ul{margin:0;padding:0;list-style:none}
-.canada li,.rd-bull li,.rd-bear li{position:relative;padding-left:16px;color:var(--soft)}
+.canada li,.rd-bull li,.rd-bear li{position:relative;padding-left:16px;color:var(--ink)}
 .canada li+li{margin-top:16px}.rd-bull li+li,.rd-bear li+li{margin-top:8px}
 .canada li::before,.rd-bull li::before,.rd-bear li::before{content:"";position:absolute;left:0;top:10px;width:4px;height:4px;border-radius:50%;background:var(--muted)}
 .wrow .wr,.rd-h{margin:0 0 8px}
 .rd-head{margin:0 0 24px}
-.rd-head h3{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:16px 0 8px}.rd-head p{margin:0;color:var(--soft)}
-.rd-note{font-size:var(--t-cap);color:var(--muted);margin:16px 0 0}
-.gterm h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
-.deal .row{flex-direction:column;gap:8px}
+.rd-head h3{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.15;margin:0 0 8px}.rd-head p{margin:0;color:var(--ink)}
+.rd-note{font-size:var(--t-sm);color:var(--muted);margin:16px 0 0}
+.gterm h3{margin:0 0 4px;font-size:20px;font-weight:600}
 /* interview line: the sentence itself, big enough to rehearse */
-.quote{display:flex;align-items:flex-end;gap:24px;width:100%;padding:var(--pad);text-align:left;cursor:pointer;transition:transform var(--fast),border-color var(--fast)}
-.quote:active{transform:scale(.98);border-color:var(--line2)}
+.quote{display:flex;align-items:flex-end;gap:24px;width:100%;padding:var(--pad);text-align:left;cursor:pointer;transition:transform var(--fast)}
+.quote:active{transform:scale(.98)}
 .quote>span{flex:1;min-width:0}
-.quote .lprev{margin:0;max-width:48ch;font-family:var(--serif);font-size:var(--t-xl);line-height:1.3;text-wrap:pretty}
+.quote .lprev{margin:0;max-width:48ch;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-xl);line-height:1.3;text-wrap:pretty}
 .quote .qm{display:block;margin:16px 0 0;font-size:var(--t-sm);color:var(--muted)}
 /* everything else in the brief, one row each */
 .mrow{display:flex;align-items:center;gap:16px;width:100%;padding:16px 0;border:0;background:none;text-align:left;cursor:pointer;transition:opacity var(--fast)}
-.mrow+.mrow{border-top:1px solid var(--line)}
 .mrow:active{opacity:.7}
 .mrow:first-child{padding-top:0}
 .mr-b{flex:1;min-width:0}
-.mr-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.mr-h b{font-weight:600}
-.mr-h span{flex:none;font-size:var(--t-cap);color:var(--muted)}
-.mrow .sum-t{margin:4px 0 0;font-size:var(--t-sm);color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mr-b b{font-weight:600}
+.mrow .sum-t{margin:4px 0 0;font-size:var(--t-sm);color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mrow .when{display:block;margin:4px 0 0;font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
 .mrow .when+.sum-t{margin-top:0}
 .lsegs{margin:-8px -24px 24px;padding:0 24px}
-.line blockquote{margin:0 0 24px;font-size:20px;line-height:1.4;letter-spacing:-.02em}
+.line blockquote{margin:0 0 24px;font-size:20px;line-height:1.4}
 .line .acts{display:flex;gap:8px}
 .line .btn{flex:1;min-height:48px;padding:0 16px;font-size:14px}
 /* daily check: three questions on today's brief */
-.chk p{margin:0;color:var(--soft)}
+.chk p{margin:0;color:var(--ink)}
 .chk .btn{margin-top:24px}
-.chk-bar{display:flex;gap:4px;margin:0 0 16px}
-.chk-bar i{flex:1;height:4px;border-radius:999px;background:var(--line2)}.chk-bar i.on{background:var(--accent)}
-.chk .chk-q{margin:8px 0 24px;font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.02em;text-wrap:pretty;outline:none}
-.opt{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:12px 16px;border:1px solid var(--line2);border-radius:var(--r-in);background:none;text-align:left;cursor:pointer;transition:transform var(--fast),border-color var(--fast),opacity var(--fast)}
+.chk .chk-q{margin:0 0 24px;font-size:20px;font-weight:600;line-height:1.35;text-wrap:pretty;outline:none}
+.opt{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:12px 16px;border:1px solid transparent;border-radius:var(--r-in);background:var(--card2);text-align:left;cursor:pointer;transition:transform var(--fast),opacity var(--fast)}
 .opt+.opt{margin-top:8px}
-.opt:not(:disabled):active{transform:scale(.98);background:var(--card2)}
+.opt:not(:disabled):active{transform:scale(.98)}
 .opt:disabled{cursor:default;color:var(--muted)}
 .opt span{flex:1;min-width:0;overflow-wrap:anywhere}
 .opt svg{flex:none;width:20px;height:20px}
 .opt.right,.opt.wrong{color:var(--ink)}
-.opt.right{font-weight:600;background:var(--card2)}.opt.right svg{color:var(--ok)}
+.opt.right{font-weight:600}.opt.right svg{color:var(--ok)}
 .opt.wrong svg{color:var(--bad)}
 .chk-e{margin-top:24px}
 .chk-e b{display:block;margin:0 0 4px;font-weight:600}
 .chk-step{animation:lv-side var(--mid) var(--ease)}
-.chk h3{margin:16px 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.chk h3{margin:16px 0 4px;font-size:20px;font-weight:600}
 /* full-screen section sheets: each one grows out of the tile that opened it (LevUI.morph) */
 .sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
 .sheet-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 8px}
-.sheet-bar h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em}
-.sheet-x{width:44px;height:44px;border-radius:12px;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sheet-bar h2{margin:0;font-size:20px;font-weight:600}
+.sheet-x{width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sheet-x:active{background:var(--card2)}
 .sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px calc(48px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
 .sheet-body .sec{margin:0}
 .sheet-body .sech h2{display:none}
 .longread{padding:8px 0}
-.longread h3{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:8px 0 24px;text-wrap:balance}
-.lr-body p{line-height:1.65;color:var(--soft);margin:0 0 16px}
+.longread h3{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.15;margin:0 0 24px;text-wrap:balance}
+.lr-body p{line-height:1.65;color:var(--ink);margin:0 0 16px}
 .lr-body p:first-child{font-size:20px;line-height:1.5;color:var(--ink)}
 .srclist{margin:0;padding-left:24px}.srclist li{margin:0 0 16px;overflow-wrap:anywhere}
 body.locked{overflow:hidden}
 
 /* archive */
 .archive .lv-title{margin:32px 0 0}
+.archive .lv-title+p{margin:8px 0 0;color:var(--muted)}
 .month{margin:var(--gap) 0 0}
-.month:first-of-type{margin-top:32px}
-.month .sech{margin:0 0 8px}
-.arow{display:flex;align-items:center;gap:16px;padding:12px 0;min-height:64px;text-decoration:none;transition:opacity var(--fast)}
+.month h2{margin:0 0 8px;font-size:var(--t-lg);font-weight:600}
+.arow{display:flex;align-items:baseline;gap:16px;padding:12px 0;min-height:48px;border-radius:var(--r-in);text-decoration:none;transition:opacity var(--fast)}
 .arow>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
 .arow .d{font-size:var(--t-sm);color:var(--muted)}
-.arow .h{font-weight:600;line-height:1.35;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.arow .h{margin:0 0 4px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arow .chg{min-width:72px;text-align:right}
-.arow.bare .d{font-size:var(--t-md);color:var(--soft)}
+.arow:focus-visible{outline-offset:6px}
+/* days with no written brief, only numbers, step back */
+.arow.bare .d{font-size:var(--t-md)}.arow.bare .chg{font-weight:400}
 /* on a computer the month sits beside its days */
 @media (min-width:1000px){
-  .month{display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:64px;align-items:start}
-  .month .sech{display:block;position:sticky;top:32px;padding:16px 0}
+  .month{display:grid;grid-template-columns:minmax(0,1fr) 640px;column-gap:64px;align-items:start}
+  .month h2{position:sticky;top:32px;padding:10px 0}
 }
 /* days saved as plain text before the app existed */
-.md{overflow-wrap:anywhere;color:var(--soft)}
-.md h2{font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.02em;color:var(--ink);margin:32px 0 8px}
+.md{overflow-wrap:anywhere}
+.md h2{font-size:20px;font-weight:600;line-height:1.35;color:var(--ink);margin:32px 0 8px}
 .md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
 .md p{margin:0 0 16px}.md ul,.md ol{margin:0 0 16px;padding-left:24px}.md li{margin:0 0 8px}
 .md b{font-weight:600;color:var(--ink)}
@@ -220,7 +201,7 @@ body.locked{overflow:hidden}
 <body><div class="wrap wide">
 <div class="appbar"><div class="brand"><span class="mark" aria-hidden="true"></span>Leveraged</div>
 <div class="barr"><span class="pill" data-day="2026-12-22">Tue, Dec 22</span><a class="gear" href="../settings.html" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></div>
-<div class="day"><section class="hero num"><h1>Tuesday's markets</h1><span class="lead"><span class="lead-n">S&amp;P 500</span><span class="lead-v" data-n="7309.89" data-from="7349.16" data-dp="2">7,309.89</span><span class="lead-c"><span class="chg down" data-pre="▼ " data-n="0.53" data-suf="%" data-dp="2">▼ 0.53%</span><span class="pc key">Last close 7,349.16</span></span><svg class="lead-g down" viewBox="0 0 340 120" aria-hidden="true"><path class="pv" d="M2 23.9H332.0"/><path class="ln" pathLength="1" d="M2.0 71.0L13.8 112.0L25.6 67.5L37.4 39.5L72.7 31.2L84.5 9.1L96.3 8.7L108.1 8.0L119.9 29.9L155.2 55.4L284.9 37.7L332.0 34.2"/><path class="mv" d="M332.0 23.9V34.2"/><circle class="pt" cx="332.0" cy="34.2" r="5"/></svg><span class="lead-x"><span data-day="2026-11-24">Tue, Nov 24</span><span data-day="2026-12-22">Tue, Dec 22</span></span></span></section><section class="sec" aria-label="Markets"><div class="sech"><h2>Markets</h2><span>Compared with last close</span></div><div class="tabs tabrow" role="tablist" aria-label="Market groups"><button class="tab" type="button" role="tab" id="tmk0" aria-controls="mk0" aria-selected="true">Stocks</button><button class="tab" type="button" role="tab" id="tmk1" aria-controls="mk1" aria-selected="false">Rates</button><button class="tab" type="button" role="tab" id="tmk2" aria-controls="mk2" aria-selected="false">Commodities</button><button class="tab" type="button" role="tab" id="tmk3" aria-controls="mk3" aria-selected="false">FX & crypto</button></div><div class="panel lv-card show" id="mk0" role="tabpanel" aria-labelledby="tmk0"><span class="wl"><span class="wl-n"><b>Nasdaq</b></span><svg class="spark" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 14.2L8.9 21.0L15.8 14.1L22.7 9.9L29.6 7.5L36.5 3.6L43.5 4.4L50.4 3.0L57.3 7.9L64.2 11.9L71.1 3.2L78.0 4.0"/><circle cx="78.0" cy="4.0" r="2.5"/></svg><span class="wl-v"><b>24,707.94</b><span class="chg down" data-pre="▼ " data-n="1.24" data-suf="%" data-dp="2">▼ 1.24%</span></span></span><span class="wl"><span class="wl-n"><b>VIX</b></span><svg class="spark" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 9.2L8.9 3.0L15.8 10.4L22.7 13.2L29.6 14.7L36.5 18.3L43.5 19.5L50.4 19.7L57.3 17.8L64.2 14.1L71.1 20.7L78.0 21.0"/><circle cx="78.0" cy="21.0" r="2.5"/></svg><span class="wl-v"><b>17.41</b><span class="chg up" data-pre="▲ " data-n="2.41" data-suf="%" data-dp="2">▲ 2.41%</span></span></span></div><div class="panel lv-card" id="mk1" role="tabpanel" aria-labelledby="tmk1" hidden><span class="wl"><span class="wl-n"><b>US 10Y yield</b><span>At the close</span></span><svg class="spark" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 15.5L8.9 15.5L15.8 16.3L22.7 16.3L29.6 21.0L36.5 14.0L43.5 14.7L50.4 4.6L57.3 3.8L64.2 3.0L71.1 17.1L78.0 10.8"/><circle cx="78.0" cy="10.8" r="2.5"/></svg><span class="wl-v"><b>4.98%</b><span class="chg down" data-pre="▼ " data-n="1" data-suf=" bps" data-dp="0">▼ 1 bps</span></span></span><span class="wl"><span class="wl-n"><b>Canada 10Y yield</b><span>At the close</span></span><svg class="spark" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 14.1L8.9 14.8L15.8 16.2L22.7 16.8L29.6 13.4L36.5 12.7L43.5 6.5L50.4 3.0L57.3 3.0L64.2 7.8L71.1 21.0L78.0 9.9"/><circle cx="78.0" cy="9.9" r="2.5"/></svg><span class="wl-v"><b>3.74%</b><span class="chg up" data-pre="▲ " data-n="5" data-suf=" bps" data-dp="0">▲ 5 bps</span></span></span></div><div class="panel lv-card" id="mk2" role="tabpanel" aria-labelledby="tmk2" hidden><span class="wl"><span class="wl-n"><b>WTI oil</b><span>$/bbl, at the close</span></span><svg class="spark" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 3.0L8.9 3.0L15.8 14.1L22.7 14.1L29.6 14.1L36.5 14.1L43.5 14.1L50.4 7.3L57.3 7.3L64.2 7.3L71.1 21.0L78.0 21.0"/><circle cx="78.0" cy="21.0" r="2.5"/></svg><span class="wl-v"><b>77.73</b><span class="chg down" data-pre="▼ " data-n="1.84" data-suf="%" data-dp="2">▼ 1.84%</span></span></span><span class="wl"><span class="wl-n"><b>Gold</b><span>$/oz</span></span><svg class="spark" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 14.4L8.9 21.0L15.8 13.0L22.7 9.8L29.6 9.9L36.5 11.2L43.5 9.3L50.4 3.9L57.3 3.7L64.2 3.0L71.1 9.2L78.0 12.3"/><circle cx="78.0" cy="12.3" r="2.5"/></svg><span class="wl-v"><b>3,613.10</b><span class="chg down" data-pre="▼ " data-n="0.63" data-suf="%" data-dp="2">▼ 0.63%</span></span></span><span class="wl"><span class="wl-n"><b>Natural gas</b><span>$/MMBtu, at the close</span></span><svg class="spark" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 21.0L8.9 21.0L15.8 3.0L22.7 3.0L29.6 3.0L36.5 3.0L43.5 3.0L50.4 17.4L57.3 17.4L64.2 17.4L71.1 3.9L78.0 3.9"/><circle cx="78.0" cy="3.9" r="2.5"/></svg><span class="wl-v"><b>3.29</b><span class="chg up" data-pre="▲ " data-n="4.11" data-suf="%" data-dp="2">▲ 4.11%</span></span></span></div><div class="panel lv-card" id="mk3" role="tabpanel" aria-labelledby="tmk3" hidden><span class="wl"><span class="wl-n"><b>USD/CAD</b></span><svg class="spark" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 11.5L8.9 20.0L15.8 17.9L22.7 18.6L29.6 14.0L36.5 17.4L43.5 18.8L50.4 16.9L57.3 21.0L64.2 17.1L71.1 3.0L78.0 8.7"/><circle cx="78.0" cy="8.7" r="2.5"/></svg><span class="wl-v"><b>1.4349</b><span class="chg down" data-pre="▼ " data-n="0.16" data-suf="%" data-dp="2">▼ 0.16%</span></span></span><span class="wl"><span class="wl-n"><b>US dollar index</b><span>At the close</span></span><svg class="spark" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 21.0L8.9 21.0L15.8 21.0L22.7 21.0L29.6 21.0L36.5 17.9L43.5 17.9L50.4 17.9L57.3 17.9L64.2 17.9L71.1 8.7L78.0 3.0"/><circle cx="78.0" cy="3.0" r="2.5"/></svg><span class="wl-v"><b>125.88</b><span class="chg up" data-pre="▲ " data-n="0.08" data-suf="%" data-dp="2">▲ 0.08%</span></span></span><span class="wl"><span class="wl-n"><b>Bitcoin</b></span><svg class="spark" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="M2.0 4.5L8.9 5.9L15.8 3.4L22.7 3.8L29.6 5.4L36.5 3.0L43.5 4.2L50.4 10.9L57.3 15.0L64.2 18.9L71.1 21.0L78.0 19.8"/><circle cx="78.0" cy="19.8" r="2.5"/></svg><span class="wl-v"><b>46,601.96</b><span class="chg up" data-pre="▲ " data-n="3.60" data-suf="%" data-dp="2">▲ 3.60%</span></span></span></div></section><section class="sec"><div class="lv-state"><h2>No written brief for Tuesday</h2><p>Only the market numbers came through. The last full brief is from Fri, Nov 20.</p><a class="btn-s" href="../days/2026-11-20.html">Read that brief</a></div></section><section class="sec dcheck" data-brief="2026-12-22"  data-practice aria-label="Daily check" hidden><div class="sech"><h2>Daily check</h2><span></span></div><div class="chk lv-card"></div><script type="application/json">[{"q": "How had the S&P 500 moved in today's brief?", "options": ["Down 2.03%", "Down 0.53%", "Up 2.03%", "Up 0.53%"], "answer": 1, "exp": "It was at 7,309.89, compared with 7,349.16 at the previous close."}, {"q": "The US 10-year yield went from 4.99% to 4.98%. How many basis points is that?", "options": ["1 bp", "10 bps", "100 bps", "0.1 bps"], "answer": 0, "exp": "One basis point is 0.01 of a percentage point, so a move of 0.01 points is 1 bp."}, {"q": "Which of these had the biggest move in today's brief, up or down?", "options": ["Nasdaq", "Bitcoin", "Gold", "WTI oil"], "answer": 1, "exp": "Bitcoin was up 3.60%. Next was WTI oil, down 1.84%."}]</script></section></div>
+<div class="day"><section class="hero num"><h1>Tuesday's markets</h1><span class="lead"><span class="lead-n">S&amp;P 500</span><span class="lead-v" data-n="7309.89" data-from="7349.16" data-dp="2">7,309.89</span><span class="lead-c"><span class="chg down" data-pre="▼ " data-n="0.53" data-suf="%" data-dp="2">▼ 0.53%</span><span>Last close 7,349.16</span></span><svg class="lead-g down" viewBox="0 0 340 120" aria-hidden="true"><path class="ln" pathLength="1" d="M2.0 71.0L13.8 112.0L25.6 67.5L37.4 39.5L72.7 31.2L84.5 9.1L96.3 8.7L108.1 8.0L119.9 29.9L155.2 55.4L284.9 37.7L332.0 34.2"/><circle class="pt" cx="332.0" cy="34.2" r="5"/></svg><span class="lead-x"><span data-day="2026-11-24">Tue, Nov 24</span><span data-day="2026-12-22">Tue, Dec 22</span></span></span></section><section class="sec" aria-label="Markets"><div class="sech"><h2>Markets</h2></div><div class="tabs tabrow" role="tablist" aria-label="Market groups"><button class="tab" type="button" role="tab" id="tmk0" aria-controls="mk0" aria-selected="true">Stocks</button><button class="tab" type="button" role="tab" id="tmk1" aria-controls="mk1" aria-selected="false">Rates</button><button class="tab" type="button" role="tab" id="tmk2" aria-controls="mk2" aria-selected="false">Commodities</button><button class="tab" type="button" role="tab" id="tmk3" aria-controls="mk3" aria-selected="false">FX & crypto</button></div><div class="panel lv-card show" id="mk0" role="tabpanel" aria-labelledby="tmk0"><span class="wl"><span class="wl-n"><b>Nasdaq</b></span><span class="wl-v"><b>24,707.94</b><span class="chg down" data-pre="▼ " data-n="1.24" data-suf="%" data-dp="2">▼ 1.24%</span></span></span><span class="wl"><span class="wl-n"><b>VIX</b></span><span class="wl-v"><b>17.41</b><span class="chg up" data-pre="▲ " data-n="2.41" data-suf="%" data-dp="2">▲ 2.41%</span></span></span></div><div class="panel lv-card" id="mk1" role="tabpanel" aria-labelledby="tmk1" hidden><span class="wl"><span class="wl-n"><b>US 10Y yield</b><span>At the close</span></span><span class="wl-v"><b>4.98%</b><span class="chg down" data-pre="▼ " data-n="1" data-suf=" bps" data-dp="0">▼ 1 bps</span></span></span><span class="wl"><span class="wl-n"><b>Canada 10Y yield</b><span>At the close</span></span><span class="wl-v"><b>3.74%</b><span class="chg up" data-pre="▲ " data-n="5" data-suf=" bps" data-dp="0">▲ 5 bps</span></span></span></div><div class="panel lv-card" id="mk2" role="tabpanel" aria-labelledby="tmk2" hidden><span class="wl"><span class="wl-n"><b>WTI oil</b><span>$/bbl, at the close</span></span><span class="wl-v"><b>77.73</b><span class="chg down" data-pre="▼ " data-n="1.84" data-suf="%" data-dp="2">▼ 1.84%</span></span></span><span class="wl"><span class="wl-n"><b>Gold</b><span>$/oz</span></span><span class="wl-v"><b>3,613.10</b><span class="chg down" data-pre="▼ " data-n="0.63" data-suf="%" data-dp="2">▼ 0.63%</span></span></span><span class="wl"><span class="wl-n"><b>Natural gas</b><span>$/MMBtu, at the close</span></span><span class="wl-v"><b>3.29</b><span class="chg up" data-pre="▲ " data-n="4.11" data-suf="%" data-dp="2">▲ 4.11%</span></span></span></div><div class="panel lv-card" id="mk3" role="tabpanel" aria-labelledby="tmk3" hidden><span class="wl"><span class="wl-n"><b>USD/CAD</b></span><span class="wl-v"><b>1.4349</b><span class="chg down" data-pre="▼ " data-n="0.16" data-suf="%" data-dp="2">▼ 0.16%</span></span></span><span class="wl"><span class="wl-n"><b>US dollar index</b><span>At the close</span></span><span class="wl-v"><b>125.88</b><span class="chg up" data-pre="▲ " data-n="0.08" data-suf="%" data-dp="2">▲ 0.08%</span></span></span><span class="wl"><span class="wl-n"><b>Bitcoin</b></span><span class="wl-v"><b>46,601.96</b><span class="chg up" data-pre="▲ " data-n="3.60" data-suf="%" data-dp="2">▲ 3.60%</span></span></span></div></section><section class="sec"><div class="lv-state"><h2>No written brief for Tuesday</h2><p>Only the market numbers came through. The last full brief is from Fri, Nov 20.</p><a class="btn-s" href="../days/2026-11-20.html">Read that brief</a></div></section><section class="sec dcheck" data-brief="2026-12-22"  data-practice aria-label="Daily check" hidden><div class="sech"><h2>Daily check</h2><span></span></div><div class="chk lv-card"></div><script type="application/json">[{"q": "How had the S&P 500 moved in today's brief?", "options": ["Down 2.03%", "Down 0.53%", "Up 2.03%", "Up 0.53%"], "answer": 1, "exp": "It was at 7,309.89, compared with 7,349.16 at the previous close."}, {"q": "The US 10-year yield went from 4.99% to 4.98%. How many basis points is that?", "options": ["1 bp", "10 bps", "100 bps", "0.1 bps"], "answer": 0, "exp": "One basis point is 0.01 of a percentage point, so a move of 0.01 points is 1 bp."}, {"q": "Which of these had the biggest move in today's brief, up or down?", "options": ["Nasdaq", "Bitcoin", "Gold", "WTI oil"], "answer": 1, "exp": "Bitcoin was up 3.60%. Next was WTI oil, down 1.84%."}]</script></section></div>
 <footer>Written with AI, so it can contain errors. For education only, not investment advice.<br>Market data: Financial Modeling Prep, FRED (Federal Reserve Bank of St. Louis) and the Bank of Canada. Some numbers come from ETFs that track an index and may be delayed.<span class="flinks"><a href="../terms.html">Terms</a><a href="../privacy.html">Privacy</a><a href="mailto:leveragedbrief@gmail.com">Contact</a></span></footer>
 </div>
 <nav class="tabbar" aria-label="Main"><div class="in"><a href="../index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Today</a><a href="../learn.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg>Learn</a><a href="../network.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg>Network</a><a href="../archive.html" class="on" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg>Archive</a></div></nav>
@@ -253,7 +234,7 @@ body.locked{overflow:hidden}
   document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && cur) close(); });
   depth=(history.state&&history.state.n)||0;
   // dates in words: Today, Yesterday
-  document.querySelectorAll('[data-day]').forEach(function(x){ x.textContent=UI.day(x.getAttribute('data-day')); });
+  document.querySelectorAll('[data-day]').forEach(function(x){ x.textContent=UI.day(x.getAttribute('data-day'), x.hasAttribute('data-noyear')); });
   // the header only needs the date when the brief isn't today's
   var top=document.querySelector('.barr .pill'); if(top&&top.textContent==='Today') top.hidden=true;
   // Learn nudge: streak and daily goal, from this device's Learn progress
@@ -262,14 +243,14 @@ body.locked{overflow:hidden}
       var d=new Date(), t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       var gap=st.last?Math.round((new Date(t+'T12:00:00')-new Date(st.last+'T12:00:00'))/864e5):99;
       var streak=(st.streak&&gap<=1+(st.freezes||0))?st.streak:0, goal=st.goal||60, xp=(st.daily&&st.daily.date===t)?st.daily.xp:0;
-      var title, sub, ok=false;
-      if(xp>=goal){ ok=true; title='Daily goal done'; sub=(streak?streak+'-day streak safe. ':'')+'Nice work.'; }
-      else if(streak && st.last!==t){ title='Keep your '+streak+'-day streak'; sub='One lesson today keeps it alive.'; }
-      else if(streak){ title=streak+'-day streak'; sub=(goal-xp)+' XP to today\u2019s goal.'; }
-      else { title='Start a streak today'; sub='A 3-minute lesson on today\u2019s markets.'; }
+      var title, ok=false;
+      if(xp>=goal){ ok=true; title='Daily goal done'; }
+      else if(streak && st.last!==t){ title='Due today: one lesson for your '+streak+'-day streak'; }
+      else if(streak){ title=(goal-xp)+' XP to today\u2019s goal'; }
+      else { title='Start a streak today'; }
       n.hidden=false; n.classList.toggle('ok',ok);
-      n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>')+'</span><span><div class="nt"></div><div class="ns"></div></span><span class="ng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
-      n.querySelector('.nt').textContent=title; n.querySelector('.ns').textContent=sub;
+      n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.5 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-2.2 1-3.8 2.2-5 .3 1.7 1.1 2.6 2.2 2.8C10 8.5 10.5 5.5 12 3z"/></svg>')+'</span><span class="nt"></span><span class="ng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
+      n.querySelector('.nt').textContent=title;
     }catch(e){} }
   drawNudge();
   // interview line: one per track, defaults to the track picked in Learn
@@ -297,11 +278,10 @@ body.locked{overflow:hidden}
         evs.forEach(function(ev){ ev.classList.toggle('past', past(ev)); });
         var v=list.closest('.lvlv')||document; var tile=v.querySelector('[data-cal]'); if(!tile) return;
         var left=evs.filter(function(ev){ return !past(ev); });
-        var w=tile.querySelector('.cal-w'), t=tile.querySelector('.cal-e'), m=tile.querySelector('.cal-m');
-        if(!w||!t||!m||!evs.length) return;
-        if(left.length){ w.textContent=left[0].querySelector('.t').textContent; t.textContent=left[0].querySelector('.e').textContent;
-          m.textContent=left.length>1?('+'+(left.length-1)+' more'):(iso===now.iso?'Last one today':'Today'); }
-        else { w.textContent='All done'; t.textContent="That's everything scheduled. Results land in tomorrow's brief."; m.textContent=evs.length+(evs.length===1?' event':' events'); }
+        var w=tile.querySelector('.cal-w'), t=tile.querySelector('.cal-e');
+        if(!w||!t||!evs.length) return;
+        if(left.length){ w.textContent=left[0].querySelector('.t').textContent; t.textContent=left[0].querySelector('.e').textContent; }
+        else { w.textContent='All done'; t.textContent="Results land in tomorrow's brief."; }
       });
     }
     run(); setInterval(run, 60000);
@@ -360,11 +340,11 @@ body.locked{overflow:hidden}
     // the database counts days in Toronto time, and stops paying after 4
     var practice=sec.hasAttribute('data-practice') || (Date.parse(new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'}))-Date.parse(iso))/864e5>4;
     function put(){ var d=make('div','chk-step'); [].forEach.call(arguments, function(x){ if(x) d.append(x); }); box.replaceChildren(d); return d; }
-    function intro(){ side.textContent=practice?'Practice':'3 questions'; put(make('p','',practice?'Practise with 3 questions from this brief. Practice doesn\u2019t earn XP.':'See what stuck from today\u2019s brief. Earn up to 20 XP.'), button('btn','Start',function(){ i=right=0; ask(); })); }
-    function finished(c){ side.textContent='Done'; put(make('p','',c.right+' of 3 right and '+c.xp+' XP earned. The next check comes with the next brief.')); }
+    function intro(){ side.textContent=''; put(make('p','',practice?'3 practice questions from this brief. They don\u2019t earn XP.':'3 questions on today\u2019s brief. Up to 20\u00a0XP.'), button('btn','Start',function(){ i=right=0; ask(); })); }
+    function finished(c){ side.textContent=''; put(make('p','',c.right+' of 3 right and '+c.xp+' XP earned. The next check comes with the next brief.')); }
     function ask(){
-      var q=qs[i], bar=make('div','chk-bar'), h=make('h3','chk-q',q.q), list=make('div'), out=make('div','chk-e'); bar.setAttribute('aria-hidden','true');
-      qs.forEach(function(_,k){ bar.append(make('i', k<=i?'on':'')); }); h.tabIndex=-1; out.setAttribute('role','status');
+      var q=qs[i], h=make('h3','chk-q',q.q), list=make('div'), out=make('div','chk-e');
+      h.tabIndex=-1; out.setAttribute('role','status');
       side.textContent='Question '+(i+1)+' of 3';
       q.options.forEach(function(o,k){ list.append(button('opt','',function(){
         var good=k===q.answer; if(good) right++;
@@ -375,15 +355,15 @@ body.locked{overflow:hidden}
         var next=button('btn', i<2?'Next':'See result', function(){ if(++i<3) ask(); else finish(); }); step.append(next); next.focus({preventScroll:true});
         next.scrollIntoView({block:'nearest', behavior:UI.still?'auto':'smooth'});
       })); list.lastChild.append(make('span','',o)); });
-      var step=put(bar, h, list, out); h.focus({preventScroll:true});
+      var step=put(h, list, out); h.focus({preventScroll:true});
       var top=sec.getBoundingClientRect().top; if(top<0||top>innerHeight*.6) sec.scrollIntoView({block:'start', behavior:UI.still?'auto':'smooth'});
     }
     function finish(){
-      if(practice){ side.textContent='Practice'; var p=put(make('h3','',right===3?'All 3 right':right+' of 3 right'), make('p','','This was practice, so no XP.'), button('btn ghost','Try again',function(){ i=right=0; ask(); })); p.tabIndex=-1; p.style.outline='none'; p.focus({preventScroll:true}); return; }
+      if(practice){ side.textContent=''; var p=put(make('h3','',right===3?'All 3 right':right+' of 3 right'), make('p','','This was practice, so no XP.'), button('btn ghost','Try again',function(){ i=right=0; ask(); })); p.tabIndex=-1; p.style.outline='none'; p.focus({preventScroll:true}); return; }
       var st=getState(), xp=5+5*right; if(st.check&&st.check.day>=iso) return finished(st.check);   // finished in another tab
       UI.addXP(st, xp); var s=UI.bumpStreak(st); st.check={day:iso, right:right, xp:xp}; saveState(st); drawNudge();
       var n=make('div','hero-n'), days=UI.liveStreak(st), note=make('p','',s.newDay?(days===1?'Your streak starts today.':'Your streak is now '+days+' days.'):'Added to today\u2019s goal.'), go=make('a','btn ghost','Next lesson'); go.href='learn.html';
-      side.textContent='Done'; put(n, make('div','hero-l','XP earned'), make('h3','',right===3?'All 3 right':right+' of 3 right'), note, go).tabIndex=-1;
+      side.textContent=''; put(n, make('div','hero-l','XP earned'), make('h3','',right===3?'All 3 right':right+' of 3 right'), note, go).tabIndex=-1;
       UI.roll(n, xp, {pre:'+'}); box.firstChild.style.outline='none'; box.firstChild.focus({preventScroll:true});
       pay(iso, right, xp).then(function(r){ if(!r) return; if(r.already) note.textContent='You already did this check on another device, so its XP is counted once.';
         else if(r.closed){ n.textContent='0'; note.textContent='This check has closed, so it counted as practice with no XP.'; }
