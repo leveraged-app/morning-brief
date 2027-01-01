@@ -30,8 +30,15 @@
 .err{font-size:14px;font-weight:600;min-height:32px}
 /* sign-in: email, then the emailed code */
 .si{margin:40px 0 0}.si>p{margin:16px 0 32px;color:var(--soft);text-wrap:pretty}.si b{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
-.input.otp{min-height:64px;font-size:var(--t-xl);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:12px;padding:0 24px}
-.input[aria-invalid="true"]{border-color:var(--ink)}
+/* six boxes drawn under one real, see-through input, so paste, code autofill and the keyboard all work as usual */
+.otp{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:384px}
+.otp i{display:flex;align-items:center;justify-content:center;height:56px;border:1px solid var(--field);border-radius:var(--r-in);background:var(--card);font-size:var(--t-xl);font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
+.otp i.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.otp input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:var(--r-in);outline:none;background:none;font-size:16px;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;cursor:text}
+.otp input::selection{background:transparent}
+.otp input:-webkit-autofill{transition:background-color 99999s}
+.otp:has(input:disabled) i{border-color:var(--line2)}
+@media (max-width:359px){.otp{gap:4px}}
 .si .err{padding-bottom:16px}
 .si-more{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:24px}
 .si-more .link{min-width:44px;text-align:left}.link:disabled{text-decoration:none;cursor:default;font-variant-numeric:tabular-nums}
@@ -643,20 +650,28 @@ function renderCode(sent){
   frame(false, false);
   document.getElementById("pill").textContent = "Network";
   const expired = () => Date.now() - sent.at >= CODE_MINUTES * 60000;
-  const code = el("input", {class:"input otp", id:"otp", type:"text", inputmode:"numeric", autocomplete:"one-time-code", required:true, "aria-describedby":"si-err"});
+  const code = el("input", {id:"otp", type:"text", inputmode:"numeric", autocomplete:"one-time-code", required:true, "aria-describedby":"si-err"});
+  const cells = Array.from({length: 6}, () => el("i", {"aria-hidden":"true"})), boxes = el("div", {class:"otp"}, cells, code);
   const err = el("div", {class:"err", id:"si-err", role:"alert"});
   const btn = el("button", {class:"btn", type:"submit"});
   const again = el("button", {class:"link", type:"button", onclick: () => resend()});
   const box = el("div"), tip = el("p", {}, "Nothing there? Check spam. You can also tap the link in the email.");
   let busy = false, old = false, check = null, timer = 0;
   const say = m => { err.textContent = m; code.setAttribute("aria-invalid", m ? "true" : "false"); };
+  function paint(){
+    const from = code.selectionStart, to = Math.max(code.selectionEnd, from + 1), on = document.activeElement === code && !code.disabled;
+    cells.forEach((c, i) => { c.textContent = code.value[i] || ""; c.classList.toggle("on", on && i >= from && i < to); });
+  }
+  // Stand on box i. A box that has a digit gets it selected, so typing replaces it
+  function stand(i){ const n = code.value.length; i = Math.max(0, Math.min(i, n, 5)); code.setSelectionRange(i, Math.min(i + 1, n)); paint(); }
+  function fill(v, i){ code.value = v.replace(/\D/g, "").slice(0, 6); stand(i == null ? 5 : i); if (err.textContent) say(""); draw(); if (code.value.length === 6) verify(); }
   // Once the code has expired, the one main button sends a new one
   function draw(){
     if (!form.isConnected) { clearInterval(timer); return; }
     const wait = Math.ceil((sent.at + RESEND_SECONDS * 1000 - Date.now()) / 1000);
     if (expired() !== old && !busy) { old = !old; say(old ? "This code has expired. Get a new one to sign in." : ""); if (old) code.value = ""; }
     if (!busy) { btn.textContent = old ? "Send new code" : "Sign in"; btn.disabled = !old && code.value.length < 6; }
-    code.disabled = old;
+    code.disabled = old; paint();
     again.hidden = tip.hidden = old; again.disabled = busy || wait > 0;
     again.textContent = wait > 0 ? "Send a new code in " + Math.floor(wait / 60) + ":" + String(wait % 60).padStart(2, "0") : "Send a new code";
     if (wait <= 0 && !check) { if (TURNSTILE_SITE_KEY) box.style.minHeight = "65px"; check = botCheck(box, err); }
@@ -669,7 +684,7 @@ function renderCode(sent){
     if (!form.isConnected) return;
     busy = false;
     if (error) { draw(); say(signInError(error)); return; }
-    sent = codeSent(); old = false; code.value = ""; draw(); code.focus();
+    sent = codeSent(); old = false; code.value = ""; draw(); code.focus(); stand(0);
     toast("New code sent. Use the latest email.");
   }
   async function verify(){
@@ -683,20 +698,42 @@ function renderCode(sent){
     busy = false; code.readOnly = false; draw();
     if (old) return;
     // Supabase gives the same answer for a wrong code and one replaced by a newer email
-    say(error.status === 429 || /rate_limit/.test(error.code || "") ? "Too many tries. Wait a few minutes and try again."
-      : error.code === "otp_expired" || error.status === 403 ? "That code didn't work. Check the latest email and try again."
+    const limited = error.status === 429 || /rate_limit/.test(error.code || ""), wrong = !limited && (error.code === "otp_expired" || error.status === 403);
+    if (wrong) {
+      code.value = ""; draw();
+      if (!reduceMotion && boxes.animate) boxes.animate([0, -6, 6, -4, 4, 0].map(x => ({transform: "translateX(" + x + "px)"})), {duration: 240, easing: "ease-out"});
+    }
+    say(limited ? "Too many tries. Wait a few minutes and try again."
+      : wrong ? "That code didn't work. Check the latest email and try again."
       : "Couldn't check the code. Check your connection and try again.");
-    code.focus(); code.select();
+    code.focus(); stand(5);
   }
-  code.addEventListener("input", () => { code.value = code.value.replace(/\D/g, "").slice(0, 6); if (err.textContent) say(""); draw(); if (code.value.length === 6) verify(); });
+  code.addEventListener("input", ev => {
+    const at = code.selectionStart, back = ev.inputType === "deleteContentBackward" && at < code.value.length;
+    fill(code.value, back ? at - 1 : at);
+  });
+  code.addEventListener("paste", ev => {
+    ev.preventDefault(); if (busy) return;
+    const d = ev.clipboardData.getData("text").replace(/\D/g, ""), from = code.selectionStart; if (!d) return;
+    if (d.length >= 6) fill(d); else fill(code.value.slice(0, from) + d + code.value.slice(code.selectionEnd), from + d.length);
+  });
+  code.addEventListener("keydown", ev => {
+    const i = code.selectionStart, to = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: 5}[ev.key];
+    if (to == null || ev.shiftKey || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    ev.preventDefault(); stand(to);
+  });
+  code.addEventListener("keyup", paint);
+  code.addEventListener("blur", paint);
+  code.addEventListener("focus", paint);
+  code.addEventListener("click", ev => { const r = code.getBoundingClientRect(); stand(Math.floor((ev.clientX - r.left) / r.width * 6)); });
   const form = el("form", {novalidate:true, onsubmit: ev => { ev.preventDefault(); if (old) resend(); else verify(); }},
-    el("div", {class:"field", style:"margin-bottom:16px"}, el("label", {for:"otp"}, "6-digit code"), code), err, btn);
+    el("div", {class:"field", style:"margin-bottom:16px"}, el("label", {for:"otp"}, "6-digit code"), boxes), err, btn);
   app.replaceChildren(el("section", {class:"si"}, el("h1", {class:"lv-title"}, "Check your email"),
     el("p", {}, "We sent a code to ", el("b", {}, sent.email), "."), form,
     el("div", {class:"si-more"}, again, box,
       el("button", {class:"link", type:"button", onclick: () => renderSignIn(sent.email)}, "Change email"), tip)));
   draw(); timer = setInterval(draw, 1000);
-  if (!old) code.focus();
+  if (!old) { code.focus(); stand(0); }
 }
 
 // ---------- first-time profile ----------
