@@ -304,7 +304,8 @@ happened; that goes in "Already out today".
 
 ## Canada corner
 2-4 short bullets. Always include at least 2: the TSX, Bank of Canada, the
-loonie, Canadian data or a notable Canadian company.
+loonie, Canadian data or a notable Canadian company. If you have no figure for
+one of these, write about another.
 
 ## Research desk
 Company spotlight, written the way an equity research analyst would frame the
@@ -328,9 +329,12 @@ covering that sector watch most closely.
 Three bullets, each starting with the region or market and a colon: one for
 Europe, one for Asia, and one for another market or asset class (commodities,
 FX, emerging markets or crypto). Say what moved and why in 1-2 sentences each.
+If you can't confirm what a region's markets did, use another region or market
+that you can confirm.
 
 ## The takeaway
-Four short interview lines, one for each type of candidate, each 1-2 sentences:
+Four short interview lines, one for each type of candidate, each 1-2 sentences.
+Always write all four, based on the stories above:
 - Investment Banking: the deal, financing or valuation angle on today's biggest story.
 - Markets: start with "If someone asks you about markets today:" and give the market view.
 - Consulting: the strategic or business angle on today's biggest story, e.g. what a
@@ -343,6 +347,9 @@ A numbered list of the pages you used, as Markdown links.
 
 Rules: keep everything except the full stories under 750 words, plain language,
 no hype, no buy/sell recommendations. Do not repeat the numbers table. Don't comment on data timing.
+Readers only see the finished brief, so never write about the brief, your sources
+or what you couldn't find or confirm. Leave that point out instead. Finish every
+section: if space is tight, shorten the full stories.
 """
 
 
@@ -416,6 +423,98 @@ def looks_like_json(text):
     return bool(text) and "{" in text and ('"headline"' in text or '"stories"' in text)
 
 
+# ---- the AI sometimes describes a gap ("not included in the brief", "I could not confirm...") instead of leaving it out.
+# These find such sentences, so they're removed and never shown as news. Real lines from past days are in tests/.
+_NOT = r"(?:not|n[o']t|n\u2019t)"
+_DATA = (r"(?:levels?|figures?|numbers?|data|details?|moves?|closes?|closing|quotes?|lines?|sections?|information|estimates|sizes?|"
+         r"values?|raise|results|commentary|takeaways?)")
+META_RES = [re.compile(x, re.I) for x in (
+    # about the brief itself
+    r"\bthe brief(?=['\u2019]s\b|\s*[;,.:)]|\s*$|\s+(?:is|are|was|were|does|did|has|had|lists?|gives?|says?|mentions?|includes?|only|itself|above|below)\b)",
+    r"\blisted (?:above|below)\b|\bsee the .{0,40}\babove\W*$|\bcalendar entries\b|\bno view is offered\b",
+    # about its sources. "Sources familiar with the talks" are real news
+    r"\b(?:in|from|by) (?:my|the|any|available|these) (?:available )?sources\b(?! (?:familiar|close|said))",
+    r"\b(?:confirmed|verified|found) (?:from|in|by) (?:\w+ )?sources\b",
+    r"\b(?:my|the) sources (?:I\b|(?:did|do)(?: not|n['\u2019]t)\b)",
+    # "I could not confirm", "I didn't find". Opinions such as "I don't see the Fed cutting" stay
+    rf"\bI (?:could|can|did|do|was|have|am) ?{_NOT} (?:been |be )?(?:able to )?(?:confirm|verify|find|found|locate|access|guess|have (?:any |enough |the )?(?:data|information|figures|access))\b",
+    r"\bI(?: was|['\u2019]m| am) unable to\b|\bI won['\u2019]t guess\b|\b(?:I )?found no confirmed\b|^(?:could not|unable to) (?:confirm|verify|find)\b",
+    r"^no (?:confirmed|verified|reliable) .*\bfound\b",
+    # "The TSX level was not available this morning". With a real reason ("because of the shutdown") it's news
+    rf"\b{_DATA}\b(?:\W+\w+){{0,7}}?\W+(?:(?:was|were|is|are|could) ?)?(?:{_NOT} (?:yet |be )?(?:available|found|provided|included|supplied|specified|confirmed)|unavailable)\b(?!.*\b(?:because|due to|until|amid|after)\b)",
+)]
+EMPTY_RE = re.compile(r"[\W_]*(?:n/?a|none|null|tbd|tba|unknown|placeholder|not (?:available|included|provided|found|applicable|specified))?[\W_]*", re.I)
+SENTENCE_RE = re.compile(r"(?<=[.!?])(?<!\b[A-Z]\.)[\"')\u2019\u201d]*\s+(?=[\"'(\u2018\u201c]?[A-Z0-9])")
+
+
+def is_meta(sentence):
+    """True if a sentence is about the brief or what couldn't be found, not about the markets."""
+    return bool(EMPTY_RE.fullmatch(sentence)) or any(rx.search(sentence.strip(" \"'\u201c\u201d")) for rx in META_RES)
+
+
+def drop_meta(text):
+    """Take out the sentences that are about the brief itself. Text with none of those comes back exactly as it was."""
+    if not isinstance(text, str) or EMPTY_RE.fullmatch(text):
+        return ""
+    cuts = [0] + [m.end() for m in SENTENCE_RE.finditer(text)] + [len(text)]
+    parts = [text[a:b] for a, b in zip(cuts, cuts[1:])]
+    kept = [x for x in parts if not is_meta(x)]
+    return text if len(kept) == len(parts) else "".join(kept).strip()
+
+
+TAKEAWAYS = {"takeaway": "The Markets interview line: the market view",
+             "takeaway_ib": "The Investment Banking interview line: the deal, financing or valuation angle",
+             "takeaway_consulting": "The Consulting interview line: the strategy or business angle",
+             "takeaway_accounting": "The Accounting interview line: the accounting or audit angle"}
+
+
+def tidy_brief(d):
+    """A copy of the brief without anything that isn't news. A section with nothing left is hidden by the page."""
+    if not isinstance(d, dict):
+        return d
+    d = dict(d)
+
+    def rows(key, need, clean):
+        out = []
+        for x in d.get(key) if isinstance(d.get(key), list) else []:
+            if isinstance(x, dict):
+                x = dict(x, **{k: drop_meta(x.get(k)) for k in clean if x.get(k)})
+                if all(x.get(k) for k in need):
+                    out.append(x)
+        d[key] = out
+        return out
+
+    d["headline"] = drop_meta(d.get("headline")) or "Today's markets"
+    d["mood"] = drop_meta(d.get("mood"))
+    for st in rows("stories", ("title",), ("title", "why_happened", "why_matters", "interview", "full")):
+        if not st.get("why_matters"):  # the interview line says why it matters too
+            st["why_matters"], st["interview"] = st.get("interview") or st.get("why_happened") or "", ""
+            if st["why_matters"] == st.get("why_happened"):
+                st["why_happened"] = ""
+    d["stories"] = [st for st in d["stories"] if st["why_matters"]]
+    for x in rows("deals", ("buyer",), ("buyer", "target", "value", "why", "full")):
+        x["value"] = x.get("value") or "Undisclosed"
+    rows("results", ("event",), ("event", "actual", "expected", "why"))
+    for c in rows("calendar", ("event",), ("event", "why")):  # "(dates to confirm)" reads like a note to self
+        c["time"] = re.sub(r"\([^)]*\bconfirm(?:ed)?\)", "(expected)", c.get("time") or "")
+    note = d.get("calendar_note") or ""
+    d["calendar_note"] = note if drop_meta(note) == note else ""  # it only shows when the calendar is empty
+    d["canada"] = [t for t in map(drop_meta, d.get("canada") if isinstance(d.get("canada"), list) else []) if t]
+    rows("world", ("region", "text"), ("text",))
+    rows("glossary", ("term", "meaning"), ("meaning",))
+    rd = d.get("research") if isinstance(d.get("research"), dict) else {}
+    rd = dict(rd, **{k: [t for t in map(drop_meta, rd.get(k) or []) if t] for k in ("bull", "bear")},
+              **{k: drop_meta(rd.get(k)) for k in ("company", "ticker", "what", "metric", "question")})
+    d["research"] = rd if rd["company"] and rd["bull"] and rd["bear"] else {}  # always both sides, or nothing
+    sec = d.get("sector") if isinstance(d.get("sector"), dict) else {}
+    d["sector"] = dict(sec, read=drop_meta(sec.get("read")))
+    for k in TAKEAWAYS:
+        d[k] = drop_meta(d.get(k))
+    if not isinstance(d.get("sources"), list):
+        d["sources"] = []
+    return d
+
+
 LEVELS = ["intern", "analyst", "partner"]
 LEVEL_NAMES = {"intern": "Intern", "analyst": "Analyst", "partner": "Partner"}
 LEVEL_REWRITE = {
@@ -472,15 +571,40 @@ BRIEF_SCHEMA = {
         "sector": {"type": "object", "properties": {"name": {"type": "string"}, "read": {"type": "string"}}},
         "world": {"type": "array", "items": {"type": "object", "properties": {
             "region": {"type": "string"}, "text": {"type": "string"}}, "required": ["region", "text"]}},
-        "takeaway": {"type": "string", "description": "The Markets interview line (the market view)"},
-        "takeaway_ib": {"type": "string", "description": "The Investment Banking interview line (deal/valuation angle)"},
-        "takeaway_consulting": {"type": "string", "description": "The Consulting interview line"},
-        "takeaway_accounting": {"type": "string", "description": "The Accounting interview line"},
+        **{k: {"type": "string", "description": v + ". 1-2 sentences about the markets, never empty"} for k, v in TAKEAWAYS.items()},
         "sources": {"type": "array", "items": {"type": "object", "properties": {
             "title": {"type": "string"}, "url": {"type": "string"}}}},
     },
-    "required": ["headline", "mood", "stories", "takeaway"],
+    "required": ["headline", "mood", "stories", *TAKEAWAYS],
 }
+
+
+def fill_takeaways(d, level, key):
+    """Write any interview line that's still missing, from the stories. One short extra call, only on days it's needed."""
+    missing = [k for k in TAKEAWAYS if not d.get(k)]
+    if not missing or not d.get("stories"):
+        return
+    facts = "\n".join(f"- {st['title']}. {st.get('why_happened', '')} {st['why_matters']}" for st in d["stories"])
+    reader = {"intern": "a beginner, in plain words", "partner": "an experienced professional"}.get(level, "a finance student")
+    try:
+        r = requests.post("https://api.anthropic.com/v1/messages",
+                          headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                          json={"model": FAST_MODEL, "max_tokens": 600,
+                                "tools": [{"name": "interview_lines", "description": "Save the interview lines.", "input_schema": {
+                                    "type": "object", "required": missing,
+                                    "properties": {k: {"type": "string", "description": TAKEAWAYS[k]} for k in missing}}}],
+                                "tool_choice": {"type": "tool", "name": "interview_lines"},
+                                "messages": [{"role": "user", "content":
+                                    f"Write each interview line for {reader}: 1-2 sentences a candidate could say out loud about "
+                                    "today's markets. Use only the facts below. Never recommend buying or selling, and never "
+                                    "mention this text or what it leaves out.\n\n" + facts}]}, timeout=60)
+        if r.status_code != 200:
+            raise RuntimeError(f"Claude API error {r.status_code}")
+        new = next((b.get("input") or {} for b in r.json().get("content", []) if b.get("type") == "tool_use"), {})
+        for k in missing:
+            d[k] = drop_meta(clean_text(new.get(k)))
+    except Exception as e:  # the page hides a line that's missing, so the brief still goes out
+        print(f"  ! couldn't write the missing interview lines: {safe_err(e)}", file=sys.stderr)
 
 
 def structure_brief(md, level="analyst"):
@@ -499,8 +623,10 @@ def structure_brief(md, level="analyst"):
             LEVEL_REWRITE.get(level, LEVEL_REWRITE["analyst"]) + " "
             "Put each story's and deal's 'Full story' text in its full field (rewritten for the same "
             "audience), keeping the paragraph breaks. Use plain text only (no citation tags, HTML or markdown). "
-            "Leave deals empty if the brief says none. If nothing is scheduled today, leave "
-            "calendar empty and say so in calendar_note. Put the 'Already out today' items in results "
+            "Leave deals empty if the brief says none. If nothing is scheduled, leave calendar empty. "
+            "Always fill all four interview lines: if the brief doesn't have one, write it from its stories. "
+            "Readers never see the original, so never write about the brief, its sections or sources, or what "
+            "is missing, cut off or not confirmed. Leave that field or item out instead. Put the 'Already out today' items in results "
             "(leave it empty if none) and only future events in calendar. Fill research, sector and world from the "
             "Research desk, Sector in focus and Around the world sections (keep both bull and bear sides, no rating).\n\n" + CITE_RE.sub("", md)}],
     }
@@ -512,14 +638,8 @@ def structure_brief(md, level="analyst"):
         raise RuntimeError(f"Claude API error {r.status_code}: {r.text[:300]}")
     for blk in r.json().get("content", []):
         if blk.get("type") == "tool_use":
-            d = clean_text(blk.get("input") or {})
-            d.setdefault("headline", "Today's markets")
-            for k in ("stories", "calendar", "canada", "sources", "deals", "glossary", "results", "world"):
-                if not isinstance(d.get(k), list):
-                    d[k] = []
-            for k in ("research", "sector"):
-                if not isinstance(d.get(k), dict):
-                    d[k] = {}
+            d = tidy_brief(clean_text(blk.get("input") or {}))
+            fill_takeaways(d, level, key)
             return d
     return None
 
@@ -1547,6 +1667,7 @@ def _day_variant(rec, root, level="analyst", edition=""):
     e = html.escape
     note = '<p class="note full">Sample numbers (demo mode), not real market data.</p>' if rec.get("demo") else ""
     d = rec.get("data") or parse_brief(rec.get("written", "")) or parse_markdown_brief(rec.get("written", ""))
+    d = tidy_brief(d)
     if not d and looks_like_json(rec.get("written", "")):
         rec = dict(rec, written="_This day's written brief couldn't be formatted._")
     if not d and rec.get("written", "").startswith("_AI sections not generated"):  # days saved before Dec 31, 2026
@@ -1871,7 +1992,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2026-12-31l"
+BRIEF_VERSION = "2027-01-01n"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."
@@ -1953,6 +2074,7 @@ def main():
                 print("  used the backup formatter (no AI needed)")
     levels = {}
     if data:
+        data = tidy_brief(data)
         levels["analyst"] = data
         for lvl in ("intern", "partner"):
             try:
