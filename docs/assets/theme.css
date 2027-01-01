@@ -92,16 +92,16 @@ footer a{color:var(--muted)}
 
 /* ---- the redesigned parts. Screens move onto these one at a time ----
    .lv-title  the one headline of a screen, in solid ink
-   .lv-card   the one card: a step lighter than the page, a faint border, soft depth
+   .lv-card   the one card: a step lighter than the page, with no border
    .lv-list   rows on the page itself, split by a faint line. Use it before reaching for another card
    .lv-state  loading, empty and error messages: what happened, then one thing to do */
 .lv-title{margin:0;font-family:var(--font-display);font-size:var(--t-title);font-weight:400;line-height:1.1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
-.lv-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--lift)}
+.lv-card{background:var(--card);border:1px solid transparent;border-radius:var(--r)}
 .lv-list>*+*{border-top:1px solid var(--line)}
 /* a thin progress bar: what is done fills in gold */
 .lv-bar{height:6px;border-radius:999px;background:var(--line2);overflow:hidden}
 .lv-bar>div{height:100%;border-radius:999px;background:var(--accent);transition:width var(--slow) var(--ease)}
-.lv-state{padding:var(--pad);border:1px solid var(--line);border-radius:var(--r)}
+.lv-state{padding:var(--pad);background:var(--card);border-radius:var(--r)}
 .lv-state h2,.lv-state h3{margin:0 0 8px;font-size:var(--t-md);font-weight:600}
 .lv-state p{margin:0;font-size:var(--t-sm);color:var(--muted);text-wrap:pretty}
 .lv-state .btn-s{margin-top:16px}
@@ -190,7 +190,7 @@ body:has(.lv-beam){overflow-x:clip}
 /* ---- tabs inside a page: plain labels, one pill that slides under the chosen one (LevUI.pill) ---- */
 .has-ind{position:relative}
 .has-ind>*{position:relative}
-.has-ind>.ind{position:absolute;left:0;top:0;border:1px solid var(--line2);border-radius:999px;background:var(--card2);pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+.has-ind>.ind{position:absolute;left:0;top:0;border:1px solid transparent;border-radius:999px;background:var(--card2);pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
 .tabrow{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
 .tabrow::-webkit-scrollbar{display:none}
 .tabrow button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:color .2s,transform .1s}
