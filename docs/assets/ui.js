@@ -8,10 +8,10 @@
 
   // ---------- dates people say out loud ----------
   function isoDay(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-  function day(iso){
+  function day(iso,noYear){  // noYear: where a heading above already says the year
     var d=new Date(iso+"T12:00:00"), now=new Date(), y=new Date(); y.setDate(now.getDate()-1);
     if(iso===isoDay(now)) return "Today"; if(iso===isoDay(y)) return "Yesterday";
-    var o={weekday:"short",month:"short",day:"numeric"}; if(d.getFullYear()!==now.getFullYear()) o.year="numeric";
+    var o={weekday:"short",month:"short",day:"numeric"}; if(noYear!==true&&d.getFullYear()!==now.getFullYear()) o.year="numeric";
     return d.toLocaleDateString("en-US",o);
   }
   function ago(ts){

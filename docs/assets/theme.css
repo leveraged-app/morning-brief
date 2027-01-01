@@ -2,120 +2,196 @@
    Change colours here only. 60% background, 30% cards, 10% gold.
    Gold: main buttons, active tabs, streaks, league places and hero numbers.
    Emerald and crimson: one small icon for right/wrong answers and market up/down, nothing else. Never a fill, a border or a sentence. */
-/* The only two fonts in the app, served from our own site. "block" keeps text hidden for a moment instead of
-   flashing a system font. inter.woff2 includes the arrows and ticks we use; the -ext files cover rarer accents. */
-@font-face{font-family:"Inter";font-weight:400 600;font-display:block;src:url(fonts/inter.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-201F,U+2021-206F,U+20AC,U+2122,U+2190-2193,U+2197,U+2212,U+2215,U+2248,U+2260,U+2264-2265,U+25B2,U+25BC,U+2713,U+2717,U+FEFF,U+FFFD}
-@font-face{font-family:"Inter";font-weight:400 600;font-display:block;src:url(fonts/inter-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Instrument Serif";font-weight:400;font-display:block;src:url(fonts/instrument-serif.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-201F,U+2021-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Instrument Serif";font-weight:400;font-display:block;src:url(fonts/instrument-serif-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* The fonts. Geist is everything except headlines: served from our own site, cut down to the characters we use (licence in
+   fonts/OFL.txt). Satoshi is headlines and big numbers: its licence doesn't let us host the files, so theme.js loads it from
+   Fontshare, and headlines show in Geist until it arrives. */
+@font-face{font-family:"Geist";font-weight:400 600;font-display:block;src:url(fonts/geist.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-201F,U+2021-206F,U+20AC,U+2122,U+2190-2193,U+2197,U+2212,U+2215,U+2248,U+2260,U+2264-2265,U+25B2,U+25BC,U+FEFF,U+FFFD}
+@font-face{font-family:"Geist";font-weight:400 600;font-display:block;src:url(fonts/geist-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
   color-scheme:dark;
-  --serif:"Instrument Serif",Inter,serif;
-  /* type: Inter 13 captions, 14 secondary, 16 body, 20 headings, 24 questions. Instrument Serif 24, 40 titles, 72 the one big number */
-  --t-cap:13px; --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:24px; --t-title:40px; --t-hero:72px;
-  /* shape: 8-point spacing, one radius for cards and one for the parts inside them */
+  --font-display:Satoshi,Geist,system-ui,sans-serif;  /* headlines and big numbers, always in weight --w-display */
+  --font-body:Geist,system-ui,sans-serif;             /* everything else */
+  --w-display:500;
+  /* type: Geist 14 captions, 16 body, 20 headings, 24 questions. Satoshi 32 titles */
+  --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:24px; --t-title:32px; --t-hero:64px;
+  /* the restyle: a big tight headline, and the one number that leads a card or a big win */
+  --t-display:clamp(36px,11.5vw,48px); --t-num:72px; --t-win:clamp(80px,26vw,112px);
+  /* shape: 8-point spacing, one radius for cards (16) and one for the small parts inside them (12) */
   --pad:24px; --gap:48px; --r:16px; --r-in:12px;
   /* motion: 150 for a tap, 240 for something opening, 300 for numbers and charts */
   --ease:cubic-bezier(.2,.8,.2,1); --fast:.15s; --mid:.24s; --slow:.3s;
-  --lift:inset 0 1px 0 rgba(255,255,255,.03),0 8px 24px rgba(0,0,0,.24);  /* the soft depth under a card */
-  --bg:#0B0E14; --card:#12171F; --card2:#1C2330; --line:rgba(226,232,240,.09); --line2:rgba(226,232,240,.2); --field:#718096;
-  --ink:#F8FAFC; --soft:#CBD5E1; --muted:#94A3B8; --fade:#94A3B8;
-  --gold:#D4AF37;                                /* champagne gold: fills and sparks */
+  --lift:inset 0 1px 0 rgba(226,232,240,.03),0 8px 24px rgba(3,6,14,.32);  /* the soft depth under a card */
+  --bg:#0B0E14; --card:#141A23; --card2:#222B39; --line:#232B37; --line2:rgba(226,232,240,.2); --field:#718096;
+  --ink:#F8FAFC; --muted:#94A3B8; --fade:#94A3B8;
   --accent:#D4AF37; --tint:rgba(212,175,55,.1);  /* gold for text, icons and outlines */
   --btn:#D4AF37; --on-btn:#0B0E14;               /* the main action */
   --ok:#10B981;
   --bad:#EF4444;
   --glass:rgba(11,14,20,.88); --scrim:rgba(4,6,10,.72);
   --beam-core:rgba(255,236,180,.1); --beam:rgba(212,175,55,.16); --beam-wide:rgba(212,175,55,.08);
-  --glow-h:calc(56px + 22vh); --glow-core:rgba(255,238,204,.95); --glow:rgba(232,184,92,.5); --glow-wide:rgba(222,164,72,.2);
+  /* the light on landing and sign-in. Each list fades in many small steps, so there are no hard bands */
+  --beam-hot:rgba(255,241,212,1) 0%,rgba(255,241,212,0.738) 19%,rgba(255,241,212,0.541) 34%,rgba(255,241,212,0.382) 47%,rgba(255,241,212,0.278) 56%,rgba(255,241,212,0.194) 65%,rgba(255,241,212,0.126) 73%,rgba(255,241,212,0.075) 80%,rgba(255,241,212,0.042) 86%,rgba(255,241,212,0.021) 91%,rgba(255,241,212,0.007) 96%,rgba(255,241,212,0) 100%;
+  --beam-halo:rgba(226,178,74,0.62) 0%,rgba(226,178,74,0.458) 19%,rgba(226,178,74,0.335) 34%,rgba(226,178,74,0.237) 47%,rgba(226,178,74,0.172) 56%,rgba(226,178,74,0.12) 65%,rgba(226,178,74,0.078) 73%,rgba(226,178,74,0.046) 80%,rgba(226,178,74,0.026) 86%,rgba(226,178,74,0.013) 91%,rgba(226,178,74,0.004) 96%,rgba(226,178,74,0) 100%;
+  --beam-air:rgba(226,178,74,0.26) 0%,rgba(226,178,74,0.192) 19%,rgba(226,178,74,0.141) 34%,rgba(226,178,74,0.099) 47%,rgba(226,178,74,0.072) 56%,rgba(226,178,74,0.05) 65%,rgba(226,178,74,0.033) 73%,rgba(226,178,74,0.019) 80%,rgba(226,178,74,0.011) 86%,rgba(226,178,74,0.005) 91%,rgba(226,178,74,0.002) 96%,rgba(226,178,74,0) 100%;
+  --beam-pool:rgba(226,178,74,0.34) 0%,rgba(226,178,74,0.251) 19%,rgba(226,178,74,0.184) 34%,rgba(226,178,74,0.13) 47%,rgba(226,178,74,0.095) 56%,rgba(226,178,74,0.066) 65%,rgba(226,178,74,0.043) 73%,rgba(226,178,74,0.026) 80%,rgba(226,178,74,0.014) 86%,rgba(226,178,74,0.007) 91%,rgba(226,178,74,0.002) 96%,rgba(226,178,74,0) 100%;
   /* profile covers: quiet, and never the gold, green or red that mean something */
   --cover-slate:#2A3547; --cover-navy:#1F3560; --cover-steel:#23505F; --cover-plum:#493458; --cover-bronze:#57432F; --cover-graphite:#3A3F47;
 }
 :root[data-theme="light"]{
   color-scheme:light;
-  --bg:#FFFFFF; --card:#F8FAFC; --card2:#E9EEF5; --line:rgba(10,37,64,.1); --line2:rgba(10,37,64,.24); --field:#76869A;
-  --ink:#0A2540; --soft:#30465E; --muted:#526378; --fade:#64748B;
-  --accent:#7A5C0A; --tint:rgba(212,175,55,.14);
+  --bg:#FFFFFF; --card:#F3F6FA; --card2:#E4EAF2; --line:#DDE4EC; --line2:rgba(10,37,64,.24); --field:#76869A;
+  --ink:#0A2540; --muted:#526378; --fade:#64748B;
+  --accent:#8A6A0C; --tint:rgba(212,175,55,.14);
   --btn:#0A2540; --on-btn:#FFFFFF;
   --ok:#047857;
   --bad:#B91C1C;
   --glass:rgba(255,255,255,.9); --scrim:rgba(10,37,64,.45);
   --lift:0 1px 2px rgba(10,37,64,.04),0 8px 24px rgba(10,37,64,.04);
   --beam-core:rgba(212,175,55,.1); --beam:rgba(212,175,55,.18); --beam-wide:rgba(212,175,55,.1);
-  --glow-core:rgba(190,146,24,.8); --glow:rgba(212,175,55,.5); --glow-wide:rgba(212,175,55,.24);
+  --beam-hot:rgba(186,140,20,0.9) 0%,rgba(186,140,20,0.664) 19%,rgba(186,140,20,0.487) 34%,rgba(186,140,20,0.344) 47%,rgba(186,140,20,0.25) 56%,rgba(186,140,20,0.175) 65%,rgba(186,140,20,0.113) 73%,rgba(186,140,20,0.068) 80%,rgba(186,140,20,0.038) 86%,rgba(186,140,20,0.019) 91%,rgba(186,140,20,0.006) 96%,rgba(186,140,20,0) 100%;
+  --beam-halo:rgba(212,175,55,0.6) 0%,rgba(212,175,55,0.443) 19%,rgba(212,175,55,0.325) 34%,rgba(212,175,55,0.229) 47%,rgba(212,175,55,0.167) 56%,rgba(212,175,55,0.116) 65%,rgba(212,175,55,0.076) 73%,rgba(212,175,55,0.045) 80%,rgba(212,175,55,0.025) 86%,rgba(212,175,55,0.013) 91%,rgba(212,175,55,0.004) 96%,rgba(212,175,55,0) 100%;
+  --beam-air:rgba(212,175,55,0.26) 0%,rgba(212,175,55,0.192) 19%,rgba(212,175,55,0.141) 34%,rgba(212,175,55,0.099) 47%,rgba(212,175,55,0.072) 56%,rgba(212,175,55,0.05) 65%,rgba(212,175,55,0.033) 73%,rgba(212,175,55,0.019) 80%,rgba(212,175,55,0.011) 86%,rgba(212,175,55,0.005) 91%,rgba(212,175,55,0.002) 96%,rgba(212,175,55,0) 100%;
+  --beam-pool:rgba(212,175,55,0.34) 0%,rgba(212,175,55,0.251) 19%,rgba(212,175,55,0.184) 34%,rgba(212,175,55,0.13) 47%,rgba(212,175,55,0.095) 56%,rgba(212,175,55,0.066) 65%,rgba(212,175,55,0.043) 73%,rgba(212,175,55,0.026) 80%,rgba(212,175,55,0.014) 86%,rgba(212,175,55,0.007) 91%,rgba(212,175,55,0.002) 96%,rgba(212,175,55,0) 100%;
   --cover-slate:#C9D4E1; --cover-navy:#AEC0E0; --cover-steel:#AFD0D9; --cover-plum:#D0C0DD; --cover-bronze:#DDCBB6; --cover-graphite:#CBCFD5;
 }
 
 /* ---- base ---- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-bottom:calc(96px + var(--kb,0px))}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--ink)}
 a:active{opacity:.7}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* for people using a keyboard. Never gold, which means something else */
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .wrap{position:relative;overflow-x:clip;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom))}
-footer{color:var(--muted);font-size:var(--t-cap);line-height:1.6;margin:48px 0 0}
+footer{color:var(--muted);font-size:var(--t-sm);line-height:1.6;margin:48px 0 0}
 footer a{color:var(--muted)}
 .flinks{display:flex;gap:24px;margin:8px 0 0}.flinks a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
 
 /* ---- header ---- */
 .appbar{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin:0 0 24px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:-.02em}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}
 .mark{flex:none;display:block;width:28px;height:28px;background:var(--accent);-webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat}
 .barr{display:flex;align-items:center;gap:8px}
 .pill{font-size:14px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gear{width:44px;height:44px;margin-right:-8px;border-radius:12px;color:var(--soft);display:flex;align-items:center;justify-content:center;text-decoration:none}
+.gear{width:44px;height:44px;margin-right:-8px;border-radius:50%;color:var(--muted);display:flex;align-items:center;justify-content:center;text-decoration:none}
 .gear:active{color:var(--ink);background:var(--card2)}
 
 /* ---- type: a small capital label, then a serif title whose end fades to slate ---- */
 .eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.5;color:var(--accent)}
-.hl{width:fit-content;max-width:100%;margin:8px 0;font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;padding-bottom:.08em;text-wrap:balance;
+.hl{width:fit-content;max-width:100%;margin:8px 0;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.15;letter-spacing:-.01em;padding-bottom:.08em;text-wrap:balance;
   color:var(--ink);background:linear-gradient(90deg,var(--ink) 50%,var(--fade));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 /* hero metric: a gold serif number with a small slate label underneath */
-.hero-n{font-family:var(--serif);font-size:56px;font-weight:400;line-height:1.15;letter-spacing:-.01em;color:var(--accent)}
-.hero-l{font-size:var(--t-cap);color:var(--muted)}
+.hero-n{font-family:var(--font-display);font-weight:var(--w-display);font-size:48px;line-height:1.15;letter-spacing:-.01em;color:var(--accent)}
+.hero-l{font-size:var(--t-sm);color:var(--muted)}
 @media (forced-colors:active){.hl{background:none;-webkit-text-fill-color:currentColor}}
 
 /* ---- the redesigned parts. Screens move onto these one at a time ----
    .lv-title  the one headline of a screen, in solid ink
-   .lv-card   the one card: a step lighter than the page, a faint border, soft depth
-   .lv-list   rows on the page itself, split by a faint line. Use it before reaching for another card
+   .lv-card   the one card: a step lighter than the page, with no border
+   .lv-list   rows on the page itself, split by space. Use it before reaching for another card
    .lv-state  loading, empty and error messages: what happened, then one thing to do */
-.lv-title{margin:0;font-family:var(--serif);font-size:var(--t-title);font-weight:400;line-height:1.1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
-.lv-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--lift)}
-.lv-list>*+*{border-top:1px solid var(--line)}
+.lv-title{margin:0;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.lv-card{background:var(--card);border:1px solid transparent;border-radius:var(--r)}
 /* a thin progress bar: what is done fills in gold */
 .lv-bar{height:6px;border-radius:999px;background:var(--line2);overflow:hidden}
 .lv-bar>div{height:100%;border-radius:999px;background:var(--accent);transition:width var(--slow) var(--ease)}
-.lv-state{padding:var(--pad);border:1px solid var(--line);border-radius:var(--r)}
+.lv-state{padding:var(--pad);background:var(--card);border-radius:var(--r)}
 .lv-state h2,.lv-state h3{margin:0 0 8px;font-size:var(--t-md);font-weight:600}
 .lv-state p{margin:0;font-size:var(--t-sm);color:var(--muted);text-wrap:pretty}
 .lv-state .btn-s{margin-top:16px}
 @media (min-width:1000px){
-  .lv-title{font-size:56px}
+  .lv-title{font-size:48px}
   .wrap.wide{max-width:1120px;padding-left:24px;padding-right:24px}  /* screens with two columns */
 }
 
-/* ---- one soft light beam, only on welcome, sign-in and celebration screens. Text that crosses it uses --soft, not --muted ---- */
+/* ---- the old light, still on Network's profile set-up until onboarding replaces it. New screens use .lv-beam ---- */
 .beam{--x:80%;position:absolute;z-index:-1;top:0;left:50%;width:min(100vw,640px);height:400px;transform:translateX(-50%);pointer-events:none;background:
   radial-gradient(8px 92% at var(--x) 0,var(--beam-core),transparent),
   radial-gradient(48px 96% at var(--x) 0,var(--beam),transparent),
   radial-gradient(200px 100% at var(--x) 0,var(--beam-wide),transparent)}
 
-/* ---- the signature moment: light comes down and lands on a thin horizon, and the number stands underneath it in the clear.
-   Only for a finished lesson and a streak. Nothing people read ever sits inside it ---- */
-.glow{position:absolute;z-index:-1;top:0;left:50%;width:min(100vw,720px);height:var(--glow-h);transform:translateX(-50%);overflow:hidden;pointer-events:none;background:
-  radial-gradient(3px 100% at 50% 100%,var(--glow-core),transparent),
-  radial-gradient(20px 100% at 50% 100%,var(--glow),transparent),
-  radial-gradient(130px 92% at 50% 100%,var(--glow-wide),transparent),
-  radial-gradient(42% 2px at 50% 100%,var(--glow-core),transparent),
-  radial-gradient(48% 72px at 50% 100%,var(--glow-wide),transparent)}
+/* ---- the restyle's shared parts. Sign-in and Learn use them now, onboarding next, then the other screens one at a time ----
+   .lv-hero     landing and sign-in: .lv-display and .lv-lead, then .lv-land, which holds the light and the card it lands on
+   .lv-panel    the large rounded card
+   .lv-stat     a card's one number: .lv-num, then what it's out of
+   .lv-meter    the key progress bar: gold for what's done, grey for what's left. Set --p to the share done, 0 to 1
+   .lv-seg      progress in steps, such as questions in a check: one <i> per step, .on when it's done
+   .lv-choices  a panel of .lv-choice rows to pick from: .lv-choice-t (<b> and <span>), then a chevron
+   .lv-text     a text button, for anything that isn't the filled or the one outlined button of a screen */
+.lv-display{margin:0;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-display);line-height:1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.lv-lead{max-width:40ch;margin:16px 0 0;text-wrap:pretty}
+.lv-panel{padding:var(--pad);background:var(--card);border:1px solid transparent;border-radius:var(--r)}
+.lv-hero{margin:24px 0 0}
+.lv-land{position:relative;margin-top:40px}
+/* only on landing and sign-in. It reaches the right edge of the window, never past it, and fades in once as one layer.
+   --edge: from the card to the edge of the window. --x: where the light stands, measured from that edge */
+.lv-beam{--edge:max(16px,calc((100vw - 640px)/2 + 16px));--x:calc(var(--edge) + 24px);position:absolute;z-index:-1;bottom:100%;right:calc(-1*var(--edge));width:100vw;height:560px;pointer-events:none;animation:lv-fade var(--slow) ease-out backwards;background:
+  radial-gradient(3px 100% at calc(100% - var(--x)) 100%,var(--beam-hot)),
+  radial-gradient(30px 100% at calc(100% - var(--x)) 100%,var(--beam-halo)),
+  radial-gradient(150px 96% at calc(100% - var(--x)) 100%,var(--beam-air)),
+  radial-gradient(480px 2px at calc(100% - var(--x)) 100%,var(--beam-hot)),
+  radial-gradient(480px 30% at calc(100% - var(--x)) 100%,var(--beam-pool))}
+/* words stop short of the light */
+.lv-hero .lv-display,.lv-hero .lv-lead{max-width:calc(100% - 36px)}
+body:has(.lv-beam){overflow-x:clip}
+.wrap:has(.lv-beam){overflow-x:visible}
+.wrap:has(.lv-beam) .gear{background:var(--bg)}  /* stays clear where the light passes */
+.lv-stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lv-num{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-num);line-height:1;letter-spacing:-.01em;font-variant-numeric:normal;color:var(--ink)}
+.lv-meter{height:12px;border-radius:999px;overflow:hidden;background:var(--card2)}
+.lv-meter>div{height:100%;border-radius:999px;background:var(--accent);transform:translateX(calc((var(--p,0) - 1)*100%));transition:transform .6s var(--ease)}
+.lv-seg{display:flex;gap:4px}
+.lv-seg i{flex:1;max-width:40px;height:4px;border-radius:999px;background:var(--card2)}
+.lv-seg i.on{background:var(--ink)}
+.lv-text{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:var(--t-sm);font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}
+.lv-text:active{opacity:.7}.lv-text:disabled{color:var(--muted);text-decoration:none;cursor:default;opacity:1}
+.lv-choices{padding:8px var(--pad)}
+.lv-choice{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;padding:16px 0;border:0;background:none;text-align:left;cursor:pointer;transition:opacity var(--fast)}
+.lv-choice:active{opacity:.7}
+.lv-choice>span:not(.lv-choice-t){flex:none;display:flex;color:var(--muted)}
+.lv-choice-t{display:flex;flex-direction:column;flex:1;min-width:0;font-size:var(--t-sm);color:var(--muted)}
+.lv-choice-t b{font-size:var(--t-md);font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.lv-choice[aria-pressed="true"]>span{color:var(--ink)}
+.lv-code{font-weight:600;font-feature-settings:"ss09"}
+.lv-check{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-items:center;width:24px;height:24px;margin:0;border:1px solid var(--field);border-radius:4px;background:var(--bg);cursor:pointer}
+.lv-check::after{content:"";width:6px;height:11px;margin-top:-3px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0}
+.lv-check:checked{background:var(--ink);border-color:var(--ink)}.lv-check:checked::after{opacity:1}
+/* short phones: keep the main button in reach */
+@media (max-height:700px) and (max-width:999px){:root{--t-num:56px}.lv-hero{margin-top:8px}.lv-land{margin-top:24px}}
+@keyframes lv-fade{from{opacity:0}}
+@media (min-width:1000px){
+  :root{--t-display:80px}
+  .lv-hero{display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:96px;align-items:start;margin:0;padding-top:max(64px,22svh)}
+  .lv-hero .lv-display{max-width:none;padding-top:24px}.lv-hero .lv-lead{max-width:40ch}
+  .lv-land{margin:0}
+  .lv-beam{--edge:max(24px,calc((100vw - 1120px)/2 + 24px));--x:calc(var(--edge) + 220px);width:min(100vw,calc(var(--x) + 480px));height:640px}
+  .lv-panel{padding:32px}.lv-choices{padding:16px 32px}
+}
+
+/* ---- Terms and Privacy. On a computer the title and short version stay on the left, and the full text scrolls on the right ---- */
+.back{width:44px;height:44px;margin:0 0 16px -8px;border-radius:50%;color:var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none}
+.back:active{background:var(--card2)}
+.legal{line-height:1.6}
+.legal .eff{margin:8px 0 32px;font-size:var(--t-sm);color:var(--muted)}
+.legal .lv-card{padding:var(--pad)}
+.legal b,.legal strong{font-weight:600}
+.legal h2{margin:var(--gap) 0 8px;font-size:var(--t-lg);font-weight:600;line-height:1.35;text-wrap:balance}
+.legal p,.legal li,.legal .lv-card{text-wrap:pretty;overflow-wrap:anywhere}
+.legal p{margin:0 0 16px}
+.legal ul{margin:0 0 16px;padding-left:24px}.legal li{margin:0 0 8px}.legal li::marker{color:var(--muted)}
+.wrap:has(.legal){padding-bottom:calc(48px + env(safe-area-inset-bottom))}  /* no tab bar here */
+@media (min-width:1000px){
+  .legal{display:grid;grid-template-columns:minmax(0,1fr) 640px;column-gap:64px;align-items:start}
+  .legal-top{position:sticky;top:32px}
+  .legal-text h2:first-child{margin-top:8px}
+}
 
 /* ---- buttons ---- */
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 24px;border:1px solid transparent;border-radius:999px;background:var(--btn);color:var(--on-btn);font-size:16px;font-weight:600;letter-spacing:-.01em;cursor:pointer;text-decoration:none;transition:transform .1s,opacity .1s}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 24px;border:1px solid transparent;border-radius:999px;background:var(--btn);color:var(--on-btn);font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .1s,opacity .1s}
 .btn svg{width:20px;height:20px}
 .btn:active{transform:scale(.97);opacity:.88}
 .btn:disabled{background:var(--card2);color:var(--muted);cursor:default;transform:none;opacity:1}
@@ -123,14 +199,14 @@ footer a{color:var(--muted)}
 .btn:focus-visible{outline-offset:3px}
 
 /* a small outline button for second-best actions */
-.btn-s{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .1s,background .1s}
+.btn-s{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .1s,background .1s}
 .btn-s:active{transform:scale(.96);background:var(--card2);opacity:1}
 .btn-s svg{width:16px;height:16px}
 
 /* ---- tabs inside a page: plain labels, one pill that slides under the chosen one (LevUI.pill) ---- */
 .has-ind{position:relative}
 .has-ind>*{position:relative}
-.has-ind>.ind{position:absolute;left:0;top:0;border:1px solid var(--line2);border-radius:999px;background:var(--card2);pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+.has-ind>.ind{position:absolute;left:0;top:0;border:1px solid transparent;border-radius:999px;background:var(--card2);pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
 .tabrow{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
 .tabrow::-webkit-scrollbar{display:none}
 .tabrow button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:color .2s,transform .1s}
@@ -151,10 +227,9 @@ footer a{color:var(--muted)}
 /* ---- tab bar ---- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom));view-transition-name:lv-tabbar}
 .tabbar .in{max-width:640px;margin:0 auto;display:flex;justify-content:space-around}
-.tabbar a{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;min-height:48px;justify-content:center;text-decoration:none;color:var(--muted);font-size:var(--t-cap);font-weight:600;transition:color .2s}
-.tabbar a.on{color:var(--accent)}
+.tabbar a{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;min-height:48px;justify-content:center;text-decoration:none;color:var(--muted);font-size:var(--t-sm);transition:color .2s}
+.tabbar a.on{color:var(--accent);font-weight:600}
 .tabbar a:active{opacity:1}
-.tabbar a.on::before{content:"";position:absolute;z-index:-1;left:50%;top:-3px;width:56px;height:32px;margin-left:-28px;border-radius:999px;background:var(--tint);view-transition-name:lv-tabpill}
 .tabbar a svg{transition:transform .2s}
 .tabbar a:active svg{transform:scale(.88)}
 
@@ -171,13 +246,11 @@ footer a{color:var(--muted)}
 ::view-transition-new(root){animation:lv-vt-in .24s cubic-bezier(.2,.8,.2,1) both}
 html:active-view-transition-type(lv-fwd){--vx:32px}
 html:active-view-transition-type(lv-back){--vx:-32px}
-::view-transition-group(lv-tabpill){animation-duration:.24s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-group(lv-tabbar),::view-transition-old(lv-tabbar),::view-transition-new(lv-tabbar){animation:none}
 @keyframes lv-vt-out{to{opacity:0;transform:translateX(calc(var(--vx,0px)*-1))}}
 @keyframes lv-vt-in{from{opacity:0;transform:translateX(var(--vx,0px))}}
 @keyframes lv-side{from{opacity:0;transform:translateX(var(--from,24px))}}
 @keyframes lv-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes lv-pop{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:scale(1)}}
 @keyframes lv-pulse{50%{opacity:.5}}
 .lv-stagger>*{animation:lv-in .3s cubic-bezier(.2,.8,.2,1) backwards}
 .lv-stagger>*:nth-child(2){animation-delay:.04s}.lv-stagger>*:nth-child(3){animation-delay:.08s}

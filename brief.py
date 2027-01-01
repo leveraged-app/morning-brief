@@ -940,7 +940,7 @@ def build_html(today, nums, written, demo):
                  f'color:{DOWN};font-size:13px;">Sample numbers (demo mode), not real market data.</p>'
                  if demo else "")
     return f"""<!doctype html><html><body style="margin:0;background:#F6F5F1;">
-<div style="max-width:640px;margin:0 auto;font-family:Inter,Arial,Helvetica,sans-serif;color:{INK};font-size:15px;">
+<div style="max-width:640px;margin:0 auto;font-family:Geist,Arial,Helvetica,sans-serif;color:{INK};font-size:15px;">
 <div style="background:{INK};color:#FFFFFF;padding:20px 24px;">
 <div style="font-size:12px;letter-spacing:1px;color:#B9BEC7;">MORNING BRIEF</div>
 <div style="font-size:22px;font-weight:700;margin-top:4px;">{html.escape(today)}</div>
@@ -978,7 +978,7 @@ def send_email(subject, text, html_body=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
-ASSETS_VERSION = "20261231k"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20270101f"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -993,201 +993,176 @@ SITE_CSS = """
 html{scroll-behavior:smooth}
 /* the day: one column on a phone. On a computer the headline runs across and the rest sits in two columns */
 .hero{margin:32px 0 0}
-.hero .mood{max-width:62ch;color:var(--soft);margin:16px 0 0;text-wrap:pretty}
+.hero .mood{max-width:62ch;margin:16px 0 0;text-wrap:pretty}
 .ed{display:flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 0;font-size:var(--t-sm);color:var(--muted)}
-.ed a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:var(--soft);text-underline-offset:3px}
+.ed a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;text-underline-offset:3px}
 .note{font-size:var(--t-sm);color:var(--muted);margin:16px 0 0}
 .sec{margin:var(--gap) 0 0;min-width:0}
 .sech{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 16px}
-.sech h2{font-size:var(--t-lg);font-weight:600;letter-spacing:-.02em;margin:0}
+.sech h2{font-size:var(--t-lg);font-weight:600;margin:0}
 .sech span{font-size:var(--t-sm);color:var(--muted)}
 @media (min-width:1000px){
-  .day{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px;row-gap:64px;align-items:start;margin:48px 0 0}
+  .day{display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px;row-gap:64px;align-items:start;margin:48px 0 0}
   .day>.full{grid-column:1/-1}
   .day .sec,.day .note,.day .hero{margin:0}
   .day>.tall{grid-row:span 2}  /* markets, with the stories and the interview line beside it */
-  .hero .lv-title{max-width:24ch}
+  .hero .lv-title{max-width:20ch;font-size:72px;line-height:1}
 }
-/* streak and daily goal: a quiet strip under the header */
-.nudge{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;transition:opacity var(--fast)}
-.nudge .nf{flex:none;display:flex;color:var(--accent)}.nudge.ok .nf{color:var(--muted)}.nudge .nf svg{width:24px;height:24px}
-.nudge .nt{font-weight:600}.nudge .ns{font-size:var(--t-sm);color:var(--muted)}
+/* streak and daily goal: one quiet line under the header */
+.nudge{display:flex;align-items:center;gap:8px;min-height:48px;color:var(--ink);text-decoration:none;transition:opacity var(--fast)}
+.nudge .nf{flex:none;display:flex;color:var(--accent)}.nudge.ok .nf{color:var(--muted)}.nudge .nf svg{width:20px;height:20px}
+.nudge .nt{font-weight:600}
 .nudge .ng{margin-left:auto;display:flex;color:var(--muted)}
 .go{flex:none;color:var(--muted)}
 /* cards inside the full-screen sheets */
-.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card{background:var(--card);border-radius:var(--r)}
 .deal,.timeline,.canada,.rd-bull,.rd-bear,.rd-box,.wrow,.gterm,.line,.card,.chk{padding:var(--pad)}
 .deals,.world,.gloss,.rdesk,.rd-cases{display:flex;flex-direction:column;gap:8px}
 /* small headings and captions */
 .lbl,.rd-h,.wrow .wr{font-size:var(--t-sm);font-weight:600;color:var(--ink)}
-.story .tag,.longread .tag,.dtype{font-size:var(--t-sm);color:var(--muted)}
 .chg{font-size:var(--t-sm);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chg{display:inline-block;color:var(--ink)}.chg.na{color:var(--muted)}
 /* only the little arrow carries the colour. The number stays plain */
 .chg.up::first-letter{color:var(--ok)}.chg.down::first-letter{color:var(--bad)}
-.tick{flex:none;font-size:var(--t-cap);font-weight:600;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);color:var(--soft)}
-.srcbtn{background:none;border:0;color:var(--muted);font-size:var(--t-sm);font-weight:600;cursor:pointer;min-height:48px;padding:0;text-decoration:underline;text-underline-offset:3px}
-/* the lead market: a serif number and one chart. The dotted line is the last close, the bar is today's move from it, and its end dot is green or red */
+/* the lead market: one big number and one plain line. Only its end dot is green or red */
 .lead{display:block}
 .lead-n{display:block;font-weight:600}
-.lead-v{display:block;margin:4px 0 0;font-family:var(--serif);font-size:var(--t-title);line-height:1.1;letter-spacing:-.01em}
+.lead-v{display:block;font-family:var(--font-display);font-weight:var(--w-display);font-size:min(var(--t-num),17vw);line-height:1;letter-spacing:-.01em}
 .lead-c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:4px 0 0;font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
 .lead-c .chg{font-size:var(--t-md)}
-.lead-c .pc{display:inline-flex;align-items:center;gap:8px}
-/* the same dots as the last-close line on the chart, so it reads as that line's legend */
-.lead-c .pc.key::before{content:"";width:30px;height:4px;background:radial-gradient(circle closest-side,var(--muted) 92%,transparent) 0 50%/6px 3px repeat-x}
 .lead-g{display:block;width:100%;height:auto;margin:16px 0 0;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.lead-g .ln{stroke:var(--soft);stroke-width:2;stroke-dasharray:1;animation:draw var(--slow) var(--ease) backwards}
-.lead-g .pv{stroke:var(--muted);stroke-width:2;stroke-dasharray:.1 5.9}
-.lead-g .mv{stroke:var(--muted);stroke-width:3;stroke-linecap:butt}
+.lead-g .ln{stroke:var(--ink);stroke-width:2;stroke-dasharray:1;animation:draw var(--slow) var(--ease) backwards}
 .lead-g .pt{fill:var(--muted)}
-.lead-g .mv,.lead-g .pt{animation:lv-show var(--fast) var(--slow) backwards}
+.lead-g .pt{animation:lv-show var(--fast) var(--slow) backwards}
 .lead-g.up .pt{fill:var(--ok)}.lead-g.down .pt{fill:var(--bad)}
-.lead-x{display:flex;justify-content:space-between;margin:8px 0 0;font-size:var(--t-cap);color:var(--muted)}
-.lead-x span:last-child{color:var(--ink);font-weight:600}
+.lead-x{display:flex;justify-content:space-between;margin:8px 0 0;font-size:var(--t-sm);color:var(--muted)}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes lv-show{from{opacity:0}}
-.hero.num h1{margin:0 0 24px;font-size:var(--t-lg);font-weight:600;letter-spacing:-.02em}
-.hero.num .lead-n{font-size:var(--t-sm);font-weight:400;color:var(--muted)}
-.hero.num .lead-v{margin:0;font-size:var(--t-hero);line-height:1}
-.hero.num .lead-c{margin-top:8px}
-/* every other market is a row: name, recent line, value and change */
-.watch{display:block;width:100%;padding:var(--pad) var(--pad) 8px;text-align:left;cursor:pointer;transition:transform var(--fast),border-color var(--fast)}
-.watch:active{transform:scale(.98);border-color:var(--line2)}
+.hero.num h1{margin:0 0 24px;font-size:var(--t-lg);font-weight:600}
+/* every other market is a row: name, value and change */
+.watch{display:block;width:100%;padding:var(--pad) var(--pad) 8px;text-align:left;cursor:pointer;transition:transform var(--fast)}
+.watch:active{transform:scale(.98)}
 .watch .lead{padding:0 0 16px}
-.wl{display:flex;align-items:center;gap:16px;min-height:64px;border-top:1px solid var(--line)}
+.wl{display:flex;align-items:center;gap:16px;min-height:64px}
 .wl-n{flex:1;min-width:0;display:flex;flex-direction:column}
 .wl-n b,.wl-n span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wl-n b{font-weight:600;letter-spacing:-.01em}
-.wl-n span{font-size:var(--t-cap);color:var(--muted)}
+.wl-n b{font-weight:600}
+.wl-n span{font-size:var(--t-sm);color:var(--muted)}
 .wl-v{flex:none;min-width:88px;display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
 .wl-v b{font-weight:600}
-.wl.more{min-height:56px;font-size:var(--t-sm);font-weight:600;color:var(--soft);justify-content:space-between}
-.spark{flex:none;display:block;width:64px;height:24px;overflow:visible;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.spark path{stroke-dasharray:1;animation:draw var(--slow) var(--ease) backwards}
-.spark circle{stroke:none;fill:var(--muted)}
-@media (max-width:359px){.wl .spark{display:none}}
+.wl.more{min-height:56px;font-size:var(--t-sm);font-weight:600;justify-content:space-between}
 .tabs{margin-bottom:16px}
-.panel{padding:0 var(--pad)}
-.panel .wl:first-child{border-top:0}
+.panel{padding:8px var(--pad)}
 .panel.show{animation:lv-side var(--mid) var(--ease)}
 /* stories, deals and events */
 .story h3{margin:0;font-size:inherit}
 .st-h{display:flex;align-items:center;gap:16px;width:100%;padding:16px 0;border:0;background:none;text-align:left;cursor:pointer;transition:opacity .1s}
 .st-h:active{opacity:.7}
 .st-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.st-t{font-size:var(--t-lg);font-weight:600;line-height:1.3;letter-spacing:-.02em;text-wrap:pretty}
-.story:first-of-type .st-h{padding-top:0}
+.st-t{font-weight:600;line-height:1.5;text-wrap:pretty}
+.story:first-of-type{margin-top:-8px}
 .st-h .go{transform:rotate(90deg);transition:transform var(--mid) var(--ease)}
 .st-h[aria-expanded="true"] .go{transform:rotate(-90deg)}
 .st-b .lbl:first-child{margin-top:0}
 .st-b>:last-child{margin-bottom:24px}
-.say{margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:var(--r-in);background:var(--card)}
+.say{margin-top:24px;padding:16px;border-radius:var(--r);background:var(--card)}
 .say .lbl{margin:0 0 4px}
-.say p{color:var(--ink)}
-.deal .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 8px}
-.parties{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:0 0 8px}
+.parties{margin:0;font-size:20px;font-weight:600;line-height:1.3}
 .lbl{margin:16px 0 4px}
-.story p,.deal p,.rd-box p,.wrow p,.gterm p{margin:0;color:var(--soft)}
-.dval{font-family:var(--serif);font-size:24px;line-height:1.15}
-.arrow{color:var(--muted);font-weight:400;margin:0 8px}
-.readfull{margin-top:24px;display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line2);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
-.readfull{transition:transform .1s}.readfull:active,.srcbtn:active{transform:scale(.98)}.readfull:active{background:var(--card2)}
+.story p,.deal p,.rd-box p,.wrow p,.gterm p{margin:0;color:var(--ink)}
+.dval{display:block;margin:0 0 8px;color:var(--muted)}
+.lv-text{margin-top:8px}
 .ev{display:flex;gap:16px;padding:0 0 24px}
 .ev:last-child{padding-bottom:0}
 .ev .t{flex:0 0 80px;font-size:14px;line-height:24px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .ev .e{font-weight:600}.ev .w{font-size:14px;color:var(--muted)}
 .ae{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
-.ae .act{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.ae .act{font-size:20px;font-weight:600}
 .ae .exp{font-size:14px;color:var(--muted)}
 .ev.past .t,.ev.past .e{color:var(--muted);font-weight:400}.ev.past .t::after{content:"Done";display:block}
 .empty{color:var(--muted)}
 .canada ul,.rd-bull ul,.rd-bear ul{margin:0;padding:0;list-style:none}
-.canada li,.rd-bull li,.rd-bear li{position:relative;padding-left:16px;color:var(--soft)}
+.canada li,.rd-bull li,.rd-bear li{position:relative;padding-left:16px;color:var(--ink)}
 .canada li+li{margin-top:16px}.rd-bull li+li,.rd-bear li+li{margin-top:8px}
 .canada li::before,.rd-bull li::before,.rd-bear li::before{content:"";position:absolute;left:0;top:10px;width:4px;height:4px;border-radius:50%;background:var(--muted)}
 .wrow .wr,.rd-h{margin:0 0 8px}
 .rd-head{margin:0 0 24px}
-.rd-head h3{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:16px 0 8px}.rd-head p{margin:0;color:var(--soft)}
-.rd-note{font-size:var(--t-cap);color:var(--muted);margin:16px 0 0}
-.gterm h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
-.deal .row{flex-direction:column;gap:8px}
+.rd-head h3{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.15;margin:0 0 8px}.rd-head p{margin:0;color:var(--ink)}
+.rd-note{font-size:var(--t-sm);color:var(--muted);margin:16px 0 0}
+.gterm h3{margin:0 0 4px;font-size:20px;font-weight:600}
 /* interview line: the sentence itself, big enough to rehearse */
-.quote{display:flex;align-items:flex-end;gap:24px;width:100%;padding:var(--pad);text-align:left;cursor:pointer;transition:transform var(--fast),border-color var(--fast)}
-.quote:active{transform:scale(.98);border-color:var(--line2)}
+.quote{display:flex;align-items:flex-end;gap:24px;width:100%;padding:var(--pad);text-align:left;cursor:pointer;transition:transform var(--fast)}
+.quote:active{transform:scale(.98)}
 .quote>span{flex:1;min-width:0}
-.quote .lprev{margin:0;max-width:48ch;font-family:var(--serif);font-size:var(--t-xl);line-height:1.3;text-wrap:pretty}
+.quote .lprev{margin:0;max-width:48ch;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-xl);line-height:1.3;text-wrap:pretty}
 .quote .qm{display:block;margin:16px 0 0;font-size:var(--t-sm);color:var(--muted)}
 /* everything else in the brief, one row each */
 .mrow{display:flex;align-items:center;gap:16px;width:100%;padding:16px 0;border:0;background:none;text-align:left;cursor:pointer;transition:opacity var(--fast)}
-.mrow+.mrow{border-top:1px solid var(--line)}
 .mrow:active{opacity:.7}
 .mrow:first-child{padding-top:0}
 .mr-b{flex:1;min-width:0}
-.mr-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.mr-h b{font-weight:600}
-.mr-h span{flex:none;font-size:var(--t-cap);color:var(--muted)}
-.mrow .sum-t{margin:4px 0 0;font-size:var(--t-sm);color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mr-b b{font-weight:600}
+.mrow .sum-t{margin:4px 0 0;font-size:var(--t-sm);color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mrow .when{display:block;margin:4px 0 0;font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
 .mrow .when+.sum-t{margin-top:0}
 .lsegs{margin:-8px -24px 24px;padding:0 24px}
-.line blockquote{margin:0 0 24px;font-size:20px;line-height:1.4;letter-spacing:-.02em}
+.line blockquote{margin:0 0 24px;font-size:20px;line-height:1.4}
 .line .acts{display:flex;gap:8px}
 .line .btn{flex:1;min-height:48px;padding:0 16px;font-size:14px}
 /* daily check: three questions on today's brief */
-.chk p{margin:0;color:var(--soft)}
+.chk p{margin:0;color:var(--ink)}
 .chk .btn{margin-top:24px}
-.chk-bar{display:flex;gap:4px;margin:0 0 16px}
-.chk-bar i{flex:1;height:4px;border-radius:999px;background:var(--line2)}.chk-bar i.on{background:var(--accent)}
-.chk .chk-q{margin:8px 0 24px;font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.02em;text-wrap:pretty;outline:none}
-.opt{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:12px 16px;border:1px solid var(--line2);border-radius:var(--r-in);background:none;text-align:left;cursor:pointer;transition:transform var(--fast),border-color var(--fast),opacity var(--fast)}
+.chk .chk-q{margin:0 0 24px;font-size:20px;font-weight:600;line-height:1.35;text-wrap:pretty;outline:none}
+.opt{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:12px 16px;border:1px solid transparent;border-radius:var(--r-in);background:var(--card2);text-align:left;cursor:pointer;transition:transform var(--fast),opacity var(--fast)}
 .opt+.opt{margin-top:8px}
-.opt:not(:disabled):active{transform:scale(.98);background:var(--card2)}
+.opt:not(:disabled):active{transform:scale(.98)}
 .opt:disabled{cursor:default;color:var(--muted)}
 .opt span{flex:1;min-width:0;overflow-wrap:anywhere}
 .opt svg{flex:none;width:20px;height:20px}
 .opt.right,.opt.wrong{color:var(--ink)}
-.opt.right{font-weight:600;background:var(--card2)}.opt.right svg{color:var(--ok)}
+.opt.right{font-weight:600}.opt.right svg{color:var(--ok)}
 .opt.wrong svg{color:var(--bad)}
 .chk-e{margin-top:24px}
 .chk-e b{display:block;margin:0 0 4px;font-weight:600}
 .chk-step{animation:lv-side var(--mid) var(--ease)}
-.chk h3{margin:16px 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.chk h3{margin:16px 0 4px;font-size:20px;font-weight:600}
 /* full-screen section sheets: each one grows out of the tile that opened it (LevUI.morph) */
 .sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
 .sheet-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 8px}
-.sheet-bar h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em}
-.sheet-x{width:44px;height:44px;border-radius:12px;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sheet-bar h2{margin:0;font-size:20px;font-weight:600}
+.sheet-x{width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sheet-x:active{background:var(--card2)}
 .sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px calc(48px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
 .sheet-body .sec{margin:0}
 .sheet-body .sech h2{display:none}
 .longread{padding:8px 0}
-.longread h3{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:8px 0 24px;text-wrap:balance}
-.lr-body p{line-height:1.65;color:var(--soft);margin:0 0 16px}
+.longread h3{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.15;margin:0 0 24px;text-wrap:balance}
+.lr-body p{line-height:1.65;color:var(--ink);margin:0 0 16px}
 .lr-body p:first-child{font-size:20px;line-height:1.5;color:var(--ink)}
 .srclist{margin:0;padding-left:24px}.srclist li{margin:0 0 16px;overflow-wrap:anywhere}
 body.locked{overflow:hidden}
 
 /* archive */
 .archive .lv-title{margin:32px 0 0}
+.archive .lv-title+p{margin:8px 0 0;color:var(--muted)}
 .month{margin:var(--gap) 0 0}
-.month:first-of-type{margin-top:32px}
-.month .sech{margin:0 0 8px}
-.arow{display:flex;align-items:center;gap:16px;padding:12px 0;min-height:64px;text-decoration:none;transition:opacity var(--fast)}
+.month h2{margin:0 0 8px;font-size:var(--t-lg);font-weight:600}
+.arow{display:flex;align-items:baseline;gap:16px;padding:12px 0;min-height:48px;border-radius:var(--r-in);text-decoration:none;transition:opacity var(--fast)}
 .arow>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
 .arow .d{font-size:var(--t-sm);color:var(--muted)}
-.arow .h{font-weight:600;line-height:1.35;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.arow .h{margin:0 0 4px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arow .chg{min-width:72px;text-align:right}
-.arow.bare .d{font-size:var(--t-md);color:var(--soft)}
+.arow:focus-visible{outline-offset:6px}
+/* days with no written brief, only numbers, step back */
+.arow.bare .d{font-size:var(--t-md)}.arow.bare .chg{font-weight:400}
 /* on a computer the month sits beside its days */
 @media (min-width:1000px){
-  .month{display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:64px;align-items:start}
-  .month .sech{display:block;position:sticky;top:32px;padding:16px 0}
+  .month{display:grid;grid-template-columns:minmax(0,1fr) 640px;column-gap:64px;align-items:start}
+  .month h2{position:sticky;top:32px;padding:10px 0}
 }
 /* days saved as plain text before the app existed */
-.md{overflow-wrap:anywhere;color:var(--soft)}
-.md h2{font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.02em;color:var(--ink);margin:32px 0 8px}
+.md{overflow-wrap:anywhere}
+.md h2{font-size:20px;font-weight:600;line-height:1.35;color:var(--ink);margin:32px 0 8px}
 .md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
 .md p{margin:0 0 16px}.md ul,.md ol{margin:0 0 16px;padding-left:24px}.md li{margin:0 0 8px}
 .md b{font-weight:600;color:var(--ink)}
@@ -1230,7 +1205,7 @@ SITE_JS = r"""
   document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && cur) close(); });
   depth=(history.state&&history.state.n)||0;
   // dates in words: Today, Yesterday
-  document.querySelectorAll('[data-day]').forEach(function(x){ x.textContent=UI.day(x.getAttribute('data-day')); });
+  document.querySelectorAll('[data-day]').forEach(function(x){ x.textContent=UI.day(x.getAttribute('data-day'), x.hasAttribute('data-noyear')); });
   // the header only needs the date when the brief isn't today's
   var top=document.querySelector('.barr .pill'); if(top&&top.textContent==='Today') top.hidden=true;
   // Learn nudge: streak and daily goal, from this device's Learn progress
@@ -1239,14 +1214,14 @@ SITE_JS = r"""
       var d=new Date(), t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       var gap=st.last?Math.round((new Date(t+'T12:00:00')-new Date(st.last+'T12:00:00'))/864e5):99;
       var streak=(st.streak&&gap<=1+(st.freezes||0))?st.streak:0, goal=st.goal||60, xp=(st.daily&&st.daily.date===t)?st.daily.xp:0;
-      var title, sub, ok=false;
-      if(xp>=goal){ ok=true; title='Daily goal done'; sub=(streak?streak+'-day streak safe. ':'')+'Nice work.'; }
-      else if(streak && st.last!==t){ title='Keep your '+streak+'-day streak'; sub='One lesson today keeps it alive.'; }
-      else if(streak){ title=streak+'-day streak'; sub=(goal-xp)+' XP to today\u2019s goal.'; }
-      else { title='Start a streak today'; sub='A 3-minute lesson on today\u2019s markets.'; }
+      var title, ok=false;
+      if(xp>=goal){ ok=true; title='Daily goal done'; }
+      else if(streak && st.last!==t){ title='Due today: one lesson for your '+streak+'-day streak'; }
+      else if(streak){ title=(goal-xp)+' XP to today\u2019s goal'; }
+      else { title='Start a streak today'; }
       n.hidden=false; n.classList.toggle('ok',ok);
-      n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>')+'</span><span><div class="nt"></div><div class="ns"></div></span><span class="ng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
-      n.querySelector('.nt').textContent=title; n.querySelector('.ns').textContent=sub;
+      n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.5 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-2.2 1-3.8 2.2-5 .3 1.7 1.1 2.6 2.2 2.8C10 8.5 10.5 5.5 12 3z"/></svg>')+'</span><span class="nt"></span><span class="ng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
+      n.querySelector('.nt').textContent=title;
     }catch(e){} }
   drawNudge();
   // interview line: one per track, defaults to the track picked in Learn
@@ -1274,11 +1249,10 @@ SITE_JS = r"""
         evs.forEach(function(ev){ ev.classList.toggle('past', past(ev)); });
         var v=list.closest('.lvlv')||document; var tile=v.querySelector('[data-cal]'); if(!tile) return;
         var left=evs.filter(function(ev){ return !past(ev); });
-        var w=tile.querySelector('.cal-w'), t=tile.querySelector('.cal-e'), m=tile.querySelector('.cal-m');
-        if(!w||!t||!m||!evs.length) return;
-        if(left.length){ w.textContent=left[0].querySelector('.t').textContent; t.textContent=left[0].querySelector('.e').textContent;
-          m.textContent=left.length>1?('+'+(left.length-1)+' more'):(iso===now.iso?'Last one today':'Today'); }
-        else { w.textContent='All done'; t.textContent="That's everything scheduled. Results land in tomorrow's brief."; m.textContent=evs.length+(evs.length===1?' event':' events'); }
+        var w=tile.querySelector('.cal-w'), t=tile.querySelector('.cal-e');
+        if(!w||!t||!evs.length) return;
+        if(left.length){ w.textContent=left[0].querySelector('.t').textContent; t.textContent=left[0].querySelector('.e').textContent; }
+        else { w.textContent='All done'; t.textContent="Results land in tomorrow's brief."; }
       });
     }
     run(); setInterval(run, 60000);
@@ -1337,11 +1311,11 @@ SITE_JS = r"""
     // the database counts days in Toronto time, and stops paying after 4
     var practice=sec.hasAttribute('data-practice') || (Date.parse(new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'}))-Date.parse(iso))/864e5>4;
     function put(){ var d=make('div','chk-step'); [].forEach.call(arguments, function(x){ if(x) d.append(x); }); box.replaceChildren(d); return d; }
-    function intro(){ side.textContent=practice?'Practice':'3 questions'; put(make('p','',practice?'Practise with 3 questions from this brief. Practice doesn\u2019t earn XP.':'See what stuck from today\u2019s brief. Earn up to 20 XP.'), button('btn','Start',function(){ i=right=0; ask(); })); }
-    function finished(c){ side.textContent='Done'; put(make('p','',c.right+' of 3 right and '+c.xp+' XP earned. The next check comes with the next brief.')); }
+    function intro(){ side.textContent=''; put(make('p','',practice?'3 practice questions from this brief. They don\u2019t earn XP.':'3 questions on today\u2019s brief. Up to 20\u00a0XP.'), button('btn','Start',function(){ i=right=0; ask(); })); }
+    function finished(c){ side.textContent=''; put(make('p','',c.right+' of 3 right and '+c.xp+' XP earned. The next check comes with the next brief.')); }
     function ask(){
-      var q=qs[i], bar=make('div','chk-bar'), h=make('h3','chk-q',q.q), list=make('div'), out=make('div','chk-e'); bar.setAttribute('aria-hidden','true');
-      qs.forEach(function(_,k){ bar.append(make('i', k<=i?'on':'')); }); h.tabIndex=-1; out.setAttribute('role','status');
+      var q=qs[i], h=make('h3','chk-q',q.q), list=make('div'), out=make('div','chk-e');
+      h.tabIndex=-1; out.setAttribute('role','status');
       side.textContent='Question '+(i+1)+' of 3';
       q.options.forEach(function(o,k){ list.append(button('opt','',function(){
         var good=k===q.answer; if(good) right++;
@@ -1352,15 +1326,15 @@ SITE_JS = r"""
         var next=button('btn', i<2?'Next':'See result', function(){ if(++i<3) ask(); else finish(); }); step.append(next); next.focus({preventScroll:true});
         next.scrollIntoView({block:'nearest', behavior:UI.still?'auto':'smooth'});
       })); list.lastChild.append(make('span','',o)); });
-      var step=put(bar, h, list, out); h.focus({preventScroll:true});
+      var step=put(h, list, out); h.focus({preventScroll:true});
       var top=sec.getBoundingClientRect().top; if(top<0||top>innerHeight*.6) sec.scrollIntoView({block:'start', behavior:UI.still?'auto':'smooth'});
     }
     function finish(){
-      if(practice){ side.textContent='Practice'; var p=put(make('h3','',right===3?'All 3 right':right+' of 3 right'), make('p','','This was practice, so no XP.'), button('btn ghost','Try again',function(){ i=right=0; ask(); })); p.tabIndex=-1; p.style.outline='none'; p.focus({preventScroll:true}); return; }
+      if(practice){ side.textContent=''; var p=put(make('h3','',right===3?'All 3 right':right+' of 3 right'), make('p','','This was practice, so no XP.'), button('btn ghost','Try again',function(){ i=right=0; ask(); })); p.tabIndex=-1; p.style.outline='none'; p.focus({preventScroll:true}); return; }
       var st=getState(), xp=5+5*right; if(st.check&&st.check.day>=iso) return finished(st.check);   // finished in another tab
       UI.addXP(st, xp); var s=UI.bumpStreak(st); st.check={day:iso, right:right, xp:xp}; saveState(st); drawNudge();
       var n=make('div','hero-n'), days=UI.liveStreak(st), note=make('p','',s.newDay?(days===1?'Your streak starts today.':'Your streak is now '+days+' days.'):'Added to today\u2019s goal.'), go=make('a','btn ghost','Next lesson'); go.href='learn.html';
-      side.textContent='Done'; put(n, make('div','hero-l','XP earned'), make('h3','',right===3?'All 3 right':right+' of 3 right'), note, go).tabIndex=-1;
+      side.textContent=''; put(n, make('div','hero-l','XP earned'), make('h3','',right===3?'All 3 right':right+' of 3 right'), note, go).tabIndex=-1;
       UI.roll(n, xp, {pre:'+'}); box.firstChild.style.outline='none'; box.firstChild.focus({preventScroll:true});
       pay(iso, right, xp).then(function(r){ if(!r) return; if(r.already) note.textContent='You already did this check on another device, so its XP is counted once.';
         else if(r.closed){ n.textContent='0'; note.textContent='This check has closed, so it counted as practice with no XP.'; }
@@ -1376,7 +1350,10 @@ SITE_JS = r"""
 """
 
 
-def page(title, body, root, active, wide=False):
+PAGE_DESC = "The daily market brief for finance students: what moved, why it matters and one line for interviews."
+
+
+def page(title, body, root, active, wide=False, desc=PAGE_DESC):
     def tab(href, label, key):
         cls = ' class="on" aria-current="page"' if key == active else ""
         return f'<a href="{root}{href}"{cls}>{TAB_ICONS[key]}{label}</a>'
@@ -1387,8 +1364,14 @@ def page(title, body, root, active, wide=False):
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>{html.escape(title)}</title>
-<link rel="preload" href="{root}assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{root}assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="{desc}">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="https://leveraged-app.github.io/morning-brief/assets/social.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preload" href="{root}assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="{root}assets/favicon.png">
 <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
 <script src="{root}assets/theme.js?v={ASSETS_VERSION}"></script>
@@ -1419,33 +1402,17 @@ def _chg(d):
     return fmt_value(d["value"], d["kind"]), f'<span class="chg {cls}"{roll}>{chg}</span>'
 
 
-def spark(points):
-    """A tiny line of the last few briefs' readings, ending on today's. Left out until there are three."""
-    if len(points) < 3 or max(points) == min(points):
+def lead_chart(points, days, side):
+    """The lead market over the last few briefs, spaced by date: one line, and a dot where it is now."""
+    if len(points) < 3 or len(points) != len(days) or max(points) == min(points):
         return ""
-    lo, hi, n = min(points), max(points), len(points) - 1
-    xy = [(round(2 + i * 76 / n, 1), round(21 - (v - lo) / (hi - lo) * 18, 1)) for i, v in enumerate(points)]
-    path = "M" + "L".join(f"{x} {y}" for x, y in xy)
-    return (f'<svg class="spark" viewBox="0 0 80 24" aria-hidden="true"><path pathLength="1" d="{path}"/>'
-            f'<circle cx="{xy[-1][0]}" cy="{xy[-1][1]}" r="2.5"/></svg>')
-
-
-def lead_chart(points, days, prev, side):
-    """The lead market over the last few briefs, spaced by date. Shows the last close and today's move from it."""
-    if len(points) < 3 or len(points) != len(days):
-        return ""
-    lo, hi = min(points + [prev]), max(points + [prev])
-    if hi == lo:
-        return ""
+    lo, hi = min(points), max(points)
     at = [dt.date.fromisoformat(d).toordinal() for d in days]
     span = (at[-1] - at[0]) or 1
-    x = lambda v: round(2 + (v - at[0]) / span * 330, 1)
-    y = lambda v: round(112 - (v - lo) / (hi - lo) * 104, 1)
-    end, now, was = x(at[-1]), y(points[-1]), y(prev)
-    path = "M" + "L".join(f"{x(a)} {y(v)}" for a, v in zip(at, points))
-    return (f'<svg class="lead-g {side}" viewBox="0 0 340 120" aria-hidden="true"><path class="pv" d="M2 {was}H{end}"/>'
-            f'<path class="ln" pathLength="1" d="{path}"/><path class="mv" d="M{end} {was}V{now}"/>'
-            f'<circle class="pt" cx="{end}" cy="{now}" r="5"/></svg>'
+    xy = [(round(2 + (a - at[0]) / span * 330, 1), round(112 - (v - lo) / (hi - lo) * 104, 1)) for a, v in zip(at, points)]
+    path = "M" + "L".join(f"{x} {y}" for x, y in xy)
+    return (f'<svg class="lead-g {side}" viewBox="0 0 340 120" aria-hidden="true"><path class="ln" pathLength="1" d="{path}"/>'
+            f'<circle class="pt" cx="{xy[-1][0]}" cy="{xy[-1][1]}" r="5"/></svg>'
             f'<span class="lead-x"><span data-day="{days[0]}">{short_date(days[0])}</span>'
             f'<span data-day="{days[-1]}">{short_date(days[-1])}</span></span>')
 
@@ -1454,17 +1421,17 @@ def lead_html(name, d, hist, days):
     """The first market, shown big. Uses spans only, so it can sit inside a button."""
     val, chip = _chg(d)
     side = "up" if 'class="chg up' in chip else "down" if 'class="chg down' in chip else ""
-    chart = lead_chart((hist or {}).get(name, []), (days or {}).get(name, []), d["prev"], side)
+    chart = lead_chart((hist or {}).get(name, []), (days or {}).get(name, []), side)
     roll = f' data-n="{round(d["value"], 2)}" data-from="{round(d["prev"], 2)}" data-dp="2"' if d["kind"] == "index" else ""
     return (f'<span class="lead"><span class="lead-n">{html.escape(d.get("label", name))}</span><span class="lead-v"{roll}>{val}</span>'
-            f'<span class="lead-c">{chip}<span class="pc{" key" if chart else ""}">{"Last close" if d.get("live") else "Close before"} '
+            f'<span class="lead-c">{chip}<span>{"Last close" if d.get("live") else "Close before"} '
             f'{fmt_value(d["prev"], d["kind"])}</span></span>{chart}</span>')
 
 
-def market_row(label, sub, d, points):
+def market_row(label, sub, d):
     val, chip = _chg(d)
     return (f'<span class="wl"><span class="wl-n"><b>{html.escape(label)}</b>{f"<span>{html.escape(sub)}</span>" if sub else ""}</span>'
-            f'{spark(points)}<span class="wl-v"><b>{val}</b>{chip}</span></span>')
+            f'<span class="wl-v"><b>{val}</b>{chip}</span></span>')
 
 
 def add_history(records, keep=12):
@@ -1485,11 +1452,11 @@ def add_history(records, keep=12):
 
 
 def as_of_label(nums):
-    live = any(d and d.get("live") for d in nums.values())
-    return "Compared with last close" if live else "At the last close"
+    """Says so when every number is yesterday's close. During the day the "Last close" line already explains the change."""
+    return "" if any(d and d.get("live") for d in nums.values()) else "<span>At the last close</span>"
 
 
-def markets_html(nums, hist=None, skip=""):
+def markets_html(nums, skip=""):
     """Every market in tabs. skip: the one already shown big above."""
     if not any(nums.values()):
         return ""
@@ -1504,10 +1471,10 @@ def markets_html(nums, hist=None, skip=""):
             d = nums[name]
             title, _, unit = d.get("label", name).partition(" (")  # "Gold ($/oz)" becomes Gold, with $/oz underneath
             sub = ", ".join(x for x in (unit.rstrip(")"), "at the close" if live and not d.get("live") else "") if x)
-            rows.append(market_row(title, sub[:1].upper() + sub[1:], d, (hist or {}).get(name, [])))
+            rows.append(market_row(title, sub[:1].upper() + sub[1:], d))
         panels.append(f'<div class="panel lv-card{" show" if i == 0 else ""}" id="{pid}" role="tabpanel" '
                       f'aria-labelledby="t{pid}"{"" if i == 0 else " hidden"}>{"".join(rows)}</div>')
-    return (f'<section class="sec" aria-label="Markets"><div class="sech"><h2>Markets</h2><span>{as_of_label(nums)}</span></div>'
+    return (f'<section class="sec" aria-label="Markets"><div class="sech"><h2>Markets</h2>{as_of_label(nums)}</div>'
             f'<div class="tabs tabrow" role="tablist" aria-label="Market groups">{"".join(tabs)}</div>{"".join(panels)}</section>')
 
 
@@ -1528,19 +1495,19 @@ def sheet(sid, title, inner):
             f'<h2 id="{sid}-t">{title}</h2></div><div class="sheet-body">{inner}</div></section>')
 
 
-def full_html(kicker, title, text, has_sources):
+def full_html(title, text, has_sources):
     e = html.escape
     paras = [p.strip() for p in re.split(r"\n\s*\n|\n", text or "") if p.strip()]
     body = "".join(f"<p>{e(p)}</p>" for p in paras)
-    src = '<button class="srcbtn" type="button" data-open="sources">See sources</button>' if has_sources else ""
-    return (f'<article class="longread"><span class="tag">{e(kicker)}</span><h3>{e(title)}</h3>'
+    src = '<button class="lv-text" type="button" data-open="sources">See sources</button>' if has_sources else ""
+    return (f'<article class="longread"><h3>{e(title)}</h3>'
             f'<div class="lr-body">{body}</div>{src}</article>')
 
 
-def more_row(sid, label, meta, body, attrs=""):
+def more_row(sid, label, body, attrs=""):
     """One row under "More from today". It opens the full section."""
-    return (f'<button class="mrow" type="button" data-open="{sid}"{attrs}><span class="mr-b"><span class="mr-h"><b>{label}</b>'
-            f'<span>{meta}</span></span>{body}</span>{ARROW}</button>')
+    return (f'<button class="mrow" type="button" data-open="{sid}"{attrs}><span class="mr-b"><b>{label}</b>'
+            f'{body}</span>{ARROW}</button>')
 
 
 def state_html(title, text, href="", action=""):
@@ -1691,7 +1658,7 @@ def _day_variant(rec, root, level="analyst", edition=""):
         big = lead_html(lead, nums[lead], hist, rec.get("hist_days")) if lead else ""
         check = check_html(rec, {}, "analyst", practice=bool(root))
         return (f'<div class="day"><section class="hero num{"" if big else " full"}"><h1>{weekday}\'s markets</h1>{big}</section>{note}'
-                f'{markets_html(nums, hist, lead)}{rest}{check}</div>')
+                f'{markets_html(nums, lead)}{rest}{check}</div>')
 
     nums = rec["nums"]
     hero = (f'<section class="hero full"><h1 class="lv-title">{e(d.get("headline", ""))}</h1>'
@@ -1706,12 +1673,12 @@ def _day_variant(rec, root, level="analyst", edition=""):
     count = sum(1 for x in nums.values() if x)
     markets = ""
     if shown:
-        rows = [market_row({"WTI oil ($/bbl)": "Oil", "US 10Y yield": "US 10-year"}.get(n, nums[n].get("label", n).split(" (")[0]), "", nums[n], hist.get(n, []))
+        rows = [market_row({"WTI oil ($/bbl)": "Oil", "US 10Y yield": "US 10-year"}.get(n, nums[n].get("label", n).split(" (")[0]), "", nums[n])
                 for n in shown[1:]]
-        markets = (f'<section class="sec" aria-label="Markets"><div class="sech"><h2>Markets</h2><span>{as_of_label(nums)}</span></div>'
+        markets = (f'<section class="sec" aria-label="Markets"><div class="sech"><h2>Markets</h2>{as_of_label(nums)}</div>'
                    f'<button class="watch lv-card" type="button" data-open="markets">{lead_html(shown[0], nums[shown[0]], hist, rec.get("hist_days"))}{"".join(rows)}'
                    f'<span class="wl more">All {count} markets{ARROW}</span></button></section>')
-        sheets.append(sheet("markets", "Markets", markets_html(nums, hist)))
+        sheets.append(sheet("markets", "Markets", markets_html(nums)))
 
     # What moved: each story opens in place
     stories = d.get("stories", [])
@@ -1722,16 +1689,16 @@ def _day_variant(rec, root, level="analyst", edition=""):
             more = ""
             if st.get("full"):
                 fid = f"story{i}"
-                more = f'<button class="readfull" type="button" data-open="{fid}">Full story</button>'
-                sheets.append(sheet(fid, "Full story", full_html(st.get("tag", "Markets"), st.get("title", ""), st["full"], bool(srcs_list))))
+                more = f'<button class="lv-text" type="button" data-open="{fid}">Full story</button>'
+                sheets.append(sheet(fid, "Full story", full_html(st.get("title", ""), st["full"], bool(srcs_list))))
             why = (f'<div class="lbl">Why it happened</div><p>{e(st["why_happened"])}</p>' if st.get("why_happened") else "")
             if st.get("interview"):
                 why += (f'<div class="lbl">Why it matters</div><p>{e(st.get("why_matters", ""))}</p>'
-                        f'<div class="say"><div class="lbl">Why it matters for interviews</div><p>{e(st["interview"])}</p></div>')
+                        f'<div class="say"><div class="lbl">In interviews</div><p>{e(st["interview"].strip(' "“”'))}</p></div>')
             else:  # days written before the interview line existed
                 why += f'<div class="say"><div class="lbl">Why it matters</div><p>{e(st.get("why_matters", ""))}</p></div>'
             blocks.append(f'<article class="story"><h3><button class="st-h" type="button" aria-expanded="false" aria-controls="st{i}">'
-                          f'<span><span class="tag">{e(st.get("tag", "Markets"))}</span><span class="st-t">{e(st.get("title", ""))}</span></span>{ARROW}</button></h3>'
+                          f'<span><span class="st-t">{e(st.get("title", ""))}</span></span>{ARROW}</button></h3>'
                           f'<div class="fold" id="st{i}"><div><div class="st-b">{why}{more}</div></div></div></article>')
         moved = (f'<section class="sec" aria-label="What moved"><div class="sech"><h2>What moved</h2></div>'
                  f'<div class="lv-list">{"".join(blocks)}</div></section>')
@@ -1740,21 +1707,17 @@ def _day_variant(rec, root, level="analyst", edition=""):
     deals = d.get("deals", [])
     if deals:
         x = deals[0]
-        who = e(x.get("buyer", "")) + (f' <span class="arrow">→</span> {e(x["target"])}' if x.get("target") else "")
-        more_rows.append(more_row("deals", "Deals", "",
-                              f'<span class="sum-t">{who}</span>'))
+        names = lambda x: " and ".join(v for v in (x.get("buyer", ""), x.get("target", "")) if v)
+        more_rows.append(more_row("deals", "Deals", f'<span class="sum-t">{e(names(x))}</span>'))
         dl = []
         for j, x in enumerate(deals, 1):
-            target = f'<span class="arrow">→</span>{e(x["target"])}' if x.get("target") else ""
             more = ""
             if x.get("full"):
                 fid = f"deal{j}"
-                head = x.get("buyer", "") + (f" → {x['target']}" if x.get("target") else "")
-                more = f'<button class="readfull" type="button" data-open="{fid}">Read the full story</button>'
-                sheets.append(sheet(fid, "Full story", full_html(", ".join(v for v in (x.get("type", "Deal"), x.get("value", "")) if v), head, x["full"], bool(srcs_list))))
-            dl.append(f'<article class="deal"><div class="row"><span class="dtype">{e(x.get("type", "Deal"))}</span>'
-                      f'<span class="dval">{e(x.get("value", "Undisclosed"))}</span></div>'
-                      f'<div class="parties">{e(x.get("buyer", ""))}{target}</div><p>{e(x.get("why", ""))}</p>{more}</article>')
+                more = f'<button class="lv-text" type="button" data-open="{fid}">Full story</button>'
+                sheets.append(sheet(fid, "Full story", full_html(names(x), x["full"], bool(srcs_list))))
+            dl.append(f'<article class="deal"><h3 class="parties">{e(names(x))}</h3>'
+                      f'<span class="dval">{e(x.get("type", "Deal"))}, {e(re.sub("^About", "about", x.get("value") or "undisclosed"))}</span><p>{e(x.get("why", ""))}</p>{more}</article>')
         sheets.insert(0, sheet("deals", "Deals", f'<div class="deals">{"".join(dl)}</div>'))
 
     # Out today: data that already came out, actual vs expected
@@ -1764,7 +1727,7 @@ def _day_variant(rec, root, level="analyst", edition=""):
         def _ae(r_):
             a, x = r_.get("actual", ""), r_.get("expected", "")
             return (a + (f" vs {x} est." if x else "")).strip()
-        more_rows.append(more_row("out", "Out today", "",
+        more_rows.append(more_row("out", "Out today",
                               f'<span class="when">{e(_ae(r0) or r0.get("time", ""))}</span><span class="sum-t">{e(r0.get("event", ""))}</span>'))
         rows = "".join(
             f'<div class="ev"><div class="t">{e(r_.get("time", ""))}</div><div><div class="e">{e(r_.get("event", ""))}</div>'
@@ -1786,11 +1749,9 @@ def _day_variant(rec, root, level="analyst", edition=""):
     if cal:
         c0 = cal[0]
         body = f'<span class="when cal-w">{e(c0.get("time", ""))}</span><span class="sum-t cal-e">{e(c0.get("event", ""))}</span>'
-        meta = f'+{len(cal) - 1} more' if len(cal) > 1 else "Today"
     else:
         body = f'<span class="sum-t">{e(d.get("calendar_note") or "Nothing major on the calendar today.")}</span>'
-        meta = "Today"
-    more_rows.append(more_row("coming", "Coming up", f'<span class="cal-m">{meta}</span>', body, f' data-cal data-iso="{iso}"'))
+    more_rows.append(more_row("coming", "Coming up", body, f' data-cal data-iso="{iso}"'))
     evs = "".join(f'<div class="ev" data-min="{_mins(c.get("time", ""))}"><div class="t">{e(c.get("time", ""))}</div><div><div class="e">{e(c.get("event", ""))}</div>'
                   f'<div class="w">{e(c.get("why", ""))}</div></div></div>' for c in cal) or \
         f'<div class="empty">{e(d.get("calendar_note") or "Nothing major on the calendar today.")}</div>'
@@ -1799,15 +1760,15 @@ def _day_variant(rec, root, level="analyst", edition=""):
     # Canada desk
     can = d.get("canada", [])
     if can:
-        more_rows.append(more_row("canada", "Canada desk", "", f'<span class="sum-t">{e(_first_sentence(can[0], 110))}</span>'))
+        more_rows.append(more_row("canada", "Canada desk", f'<span class="sum-t">{e(_first_sentence(can[0], 110))}</span>'))
         sheets.append(sheet("canada", "Canada desk", '<div class="canada"><ul>' + "".join(f"<li>{e(x)}</li>" for x in can) + "</ul></div>"))
 
     # Around the world
     world = [w for w in d.get("world", []) if w.get("region") and w.get("text")]
     if world:
         w0 = world[0]
-        more_rows.append(more_row("world", "Around the world", "",
-                              f'<span class="when">{e(w0["region"])}</span><span class="sum-t">{e(_first_sentence(w0["text"], 100))}</span>'))
+        more_rows.append(more_row("world", "Around the world",
+                              f'<span class="sum-t">{e(w0["region"])}: {e(_first_sentence(w0["text"], 100))}</span>'))
         sheets.append(sheet("world", "Around the world", '<div class="world">' + "".join(
             f'<div class="wrow"><div class="wr">{e(w["region"])}</div><p>{e(w["text"])}</p></div>' for w in world) + "</div>"))
 
@@ -1815,12 +1776,12 @@ def _day_variant(rec, root, level="analyst", edition=""):
     rd = d.get("research") or {}
     sec = d.get("sector") or {}
     if rd.get("company"):
-        tick = f'<span class="tick">{e(rd.get("ticker", ""))}</span>' if rd.get("ticker") else ""
-        more_rows.append(more_row("research", "Research desk", "Bull vs bear",
-                                  f'<span class="sum-t">{e(rd["company"])}{f" ({e(rd['ticker'])})" if rd.get("ticker") else ""}. '
+        name = rd["company"] if not rd.get("ticker") or f"({rd['ticker']})" in rd["company"] else f"{rd['company']} ({rd['ticker']})"
+        more_rows.append(more_row("research", "Research desk",
+                                  f'<span class="sum-t">{e(name)}. '
                                   f'{e(_first_sentence(rd.get("what", ""), 120))}</span>'))
         li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs if x)
-        inner = (f'<div class="rd-head">{tick}<h3>{e(rd["company"])}</h3><p>{e(rd.get("what", ""))}</p></div>'
+        inner = (f'<div class="rd-head"><h3>{e(name)}</h3><p>{e(rd.get("what", ""))}</p></div>'
                  f'<div class="rd-cases"><div class="rd-bull"><div class="rd-h">Bull case</div><ul>{li(rd.get("bull", []))}</ul></div>'
                  f'<div class="rd-bear"><div class="rd-h">Bear case</div><ul>{li(rd.get("bear", []))}</ul></div></div>')
         if rd.get("metric"):
@@ -1829,7 +1790,7 @@ def _day_variant(rec, root, level="analyst", edition=""):
             inner += f'<div class="rd-box"><div class="rd-h">The analyst\'s question</div><p>{e(rd["question"])}</p></div>'
         if sec.get("name") and sec.get("read"):
             inner += f'<div class="rd-box"><div class="rd-h">Sector in focus: {e(sec["name"])}</div><p>{e(sec["read"])}</p></div>'
-        inner += (f'<p class="rd-note">Both sides, no rating: this is how analysts frame a debate, not a recommendation. '
+        inner += (f'<p class="rd-note">This is how analysts frame a debate, not a recommendation. '
                   f'<a href="{root}learn.html">Practise stock pitches in Learn</a></p>')
         sheets.append(sheet("research", "Research desk", f'<div class="rdesk">{inner}</div>'))
 
@@ -1857,7 +1818,7 @@ def _day_variant(rec, root, level="analyst", edition=""):
     # Words to know (Intern version)
     gl = [g for g in d.get("glossary", []) if g.get("term")]
     if gl:
-        more_rows.append(more_row("words", "Words to know", "",
+        more_rows.append(more_row("words", "Words to know",
                               f'<span class="sum-t">{", ".join(e(g["term"]) for g in gl[:4])}</span>'))
         sheets.append(sheet("words", "Words to know", '<div class="gloss">' + "".join(
             f'<div class="gterm"><h3>{e(g["term"])}</h3><p>{e(g.get("meaning", ""))}</p></div>' for g in gl) + "</div>"))
@@ -1867,7 +1828,7 @@ def _day_variant(rec, root, level="analyst", edition=""):
                    for x in d.get("sources", []) if str(x.get("url", "")).startswith("http"))
     src_link = ""
     if srcs:
-        src_link = f'<button class="srcbtn" type="button" data-open="sources">Sources ({srcs.count("<li>")})</button>'
+        src_link = f'<button class="lv-text" type="button" data-open="sources">Sources ({srcs.count("<li>")})</button>'
         sheets.append(sheet("sources", "Sources", f'<ol class="srclist">{srcs}</ol>'))
 
     grid = (f'<section class="sec" aria-label="Sections"><div class="sech"><h2>More from today</h2></div>'
@@ -1949,15 +1910,16 @@ def render_site(site_dir):
     for r in records:
         d = r.get("data") or parse_brief(r.get("written", "")) or parse_markdown_brief(r.get("written", "")) or {}
         _, chip = _chg(r["nums"].get("S&P 500"))
-        day = f'<span class="d" data-day="{r["iso"]}">{short_date(r["iso"])}</span>'
+        day = f'<span class="d" data-day="{r["iso"]}" data-noyear>{short_date(r["iso"])}</span>'
         head = f'<span class="h">{html.escape(d["headline"])}</span>' if d.get("headline") else ""
         months.setdefault(dt.date.fromisoformat(r["iso"]).strftime("%B %Y"), []).append(
-            f'<a class="arow{"" if head else " bare"}" href="days/{r["iso"]}.html"><span>{day}{head}</span>{chip}</a>')
-    groups = "".join(f'<section class="month"><div class="sech"><h2>{m}</h2><span>S&amp;P 500</span></div>'
+            f'<a class="arow{"" if head else " bare"}" href="days/{r["iso"]}.html"><span>{head}{day}</span>{chip}</a>')
+    groups = "".join(f'<section class="month"><h2>{m}</h2>'
                      f'<div class="lv-list">{"".join(rows)}</div></section>' for m, rows in months.items())
     (site_dir / "archive.html").write_text(
-        page(f"{SITE_NAME}: Archive", f'<div class="archive"><h1 class="lv-title">Archive</h1>{groups}</div>',
-             "", "archive", wide=True).replace("{datepill}", ""), encoding="utf-8")
+        page(f"{SITE_NAME}: Archive", f'<div class="archive"><h1 class="lv-title">Archive</h1>'
+             f'<p>How the S&amp;P 500 moved each day</p>{groups}</div>',
+             "", "archive", wide=True, desc="Every past market brief for finance students, by month.").replace("{datepill}", ""), encoding="utf-8")
     print(f"  website updated ({len(records)} days)")
 
 
@@ -1992,7 +1954,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2027-01-01n"
+BRIEF_VERSION = "2027-01-01q"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."

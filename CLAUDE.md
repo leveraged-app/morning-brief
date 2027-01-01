@@ -17,6 +17,32 @@ This comes before every other design note in this file.
     marked, with where they go in words ("Goes 3rd"); if everything is right, one check sits in the panel.
   - Markets: only the small arrow, and the end dot of the lead chart, are green or red. The numbers stay plain.
 
+## Standing rule: no "AI design slop"
+Jack's rule of January 1, 2027, for every screen, old and new. Never use:
+1. Decorative tags, pills or badge chips. One filled and one outlined pill button per screen is fine; anything extra is a text link (`.lv-text`).
+2. Lots of italics.
+3. A new font without Jack's say-so. Headlines are Satoshi (`--font-display`) and everything else is Geist (`--font-body`), both set once in `theme.css`.
+4. Tight letter-spacing: headlines no tighter than -.01em, everything else 0.
+5. Over-detailed screens.
+6. Dividers where space would do.
+7. Many shades and opacities. Use only the colours in the table below.
+8. Boxes inside boxes, or borders around everything. One level of card, and cards have no border.
+9. Over-detailed charts and diagrams.
+10. Text that repeats other text. Cut it.
+11. Code-style breadcrumbs.
+12. Section numbers like 01, 02, 03.
+13. Eyebrows (small labels above headings).
+14. Dithering.
+15. ASCII art.
+16. Squircles or mixed corners. Cards 16 px, parts inside them 12 px, buttons fully round.
+17. Monospace fonts. Codes use Geist with a slashed zero (`.lv-code`).
+18. ALL CAPS labels.
+19. Gradient backgrounds. The one exception is the gold beam on sign-in.
+20. Full stops at the end of titles, headings and button labels.
+21. Emoji, with one exception Jack chose because it feels more human: the four cheers on the Feed (🔥 👏 🐂 💯), on the cheer buttons and in the "cheered you on"
+    line, and nowhere else. Everything else is a line icon from the app's own set (see "Icons"). `tests/test_icons.py` fails if any other emoji appears.
+    People can still type emoji in their own names and bios.
+
 ## How the app is built
 - **Static site on GitHub Pages**, published from the `docs/` folder:
   https://leveraged-app.github.io/morning-brief/
@@ -53,8 +79,8 @@ This comes before every other design note in this file.
       must also work by tapping and with a keyboard.
   - **Sources.** New questions carry `source: {url: "https://…", fact: "the fact this question tests"}` so any answer can be traced
     back. It isn't shown to users. Questions written before this field existed leave it out.
-  - `const GUIDE` in `learn.html` holds one key idea per lesson id (the "Guidebook" button). Add one for every new lesson.
-  - Each track's "tiny world" is a name and one small flat icon in `WORLDS`. A treasure chest follows every 5th lesson of a level.
+  - `const GUIDE` in `learn.html` holds one key idea per lesson id (the "Guide" link). Add one for every new lesson.
+  - Each track's "tiny world" is a name in `WORLDS`. A treasure chest follows every 5th lesson of a level.
   - `network.html` has `const LESSONS = {lessonId: {t: title, u: unitTitle}}`. When lessons are
     added or renamed in `learn.html`, update this map too.
 - **Supabase** (accounts and social): URL `https://dhgkaxebqwqoqdjmrkqi.supabase.co`, with the
@@ -124,9 +150,10 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 | Role | Variable | Dark (default) | Light "Study" |
 |---|---|---|---|
 | Background, 60% | `--bg` | Obsidian `#0B0E14`, never pure black | White `#FFFFFF` |
-| Cards, 30% | `--card` | Vault `#12171F`, one step above the page | `#F8FAFC` |
-| Card border, 1px solid | `--line` | Hairline, alabaster at 9% | Navy at 10% |
-| Accent, 10% | `--accent` | Champagne Gold `#D4AF37` | Darker gold `#7A5C0A` |
+| Cards, 30% | `--card` | Vault `#141A23`, one step above the page | `#F3F6FA` |
+| Inside a card: options, tracks, picked tabs | `--card2` | `#222B39` | `#E4EAF2` |
+| Hairline, used rarely | `--line` | `#232B37` | `#DDE4EC` |
+| Accent, 10% | `--accent` | Champagne Gold `#D4AF37` | Darker gold `#8A6A0C` |
 | Main button | `--btn` | Champagne Gold, dark text | Midnight Navy `#0A2540`, white text |
 | Main text | `--ink` | Alabaster `#F8FAFC` | Midnight Navy `#0A2540` |
 | Muted text | `--muted` | Cool Slate `#94A3B8` | `#526378` |
@@ -138,23 +165,40 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
   Small icons only, never fills, borders or text (see the top rule). Bull/bear cases, errors and delete buttons stay neutral.
 
+**The restyle (see `plans/restyle.md`).** Jack's brief of January 1, 2027. Every screen is done except Network's profile set-up, which the new
+onboarding flow replaces. Where it differs from older notes here, it wins. On restyled screens:
+- **The focus ring** is for people using a keyboard, and is plain ink, never gold.
+- **Shared parts** (in `theme.css`, each explained there): `.lv-hero`, `.lv-display`, `.lv-lead`, `.lv-land` and `.lv-beam` for sign-in;
+  `.lv-panel`, `.lv-stat`, `.lv-num`, `.lv-meter`, `.lv-seg`, `.lv-choices` and `.lv-choice` for cards, numbers, progress and pickers;
+  `.lv-text` (a text link that acts as a button), `.lv-check` and `.lv-code` (slashed zeros). Onboarding must use these.
+- **The beam** is only on sign-in. Words stop short of it. Finish and streak screens have one big gold number and no light.
+- **Gold only for** the main button, the one key number or bar, streaks, the active tab and top tiers. Other progress is plain ink.
+- **Text is 14 px or larger**, never below weight 400. Button labels never wrap. Full-height screens use `svh`.
+- **Learn** opens at the top with today's XP (`dayCard()`), and "Start lesson" starts the lesson marked with the gold ring on the path.
+- **Every page needs** a title, a description and the preview image `assets/social.png` (1200 × 630). Every page has them.
+- **Settings:** one card per section. Rows are `.lv-choice` and the whole row is the button. Delete account is a small text link that asks twice, so it can't be
+  set off by accident. The only main button is "Join" when signed out (or "Try again" when the account didn't load).
+- **Terms and Privacy** share the `.legal` styles in `theme.css`. On a computer the title and short version stay on the left. Keep the numbered headings there
+  (the one exception to slop rule 12), because legal text refers to them. A change to the look never changes the wording.
+- **Archive:** one line under the title says what the numbers are. Days with a written brief show a bold headline with the date under it. Days with only numbers
+  are smaller and grey. Dates leave out the year (`data-noyear`), because the month heading has it.
+- **Today:** rows are split by space, not lines. Each fact appears once: no story tags, counts or "compared with" notes.
+
 **The redesign.** Every screen uses the shared parts in `theme.css`, except Network's profile set-up. It still uses
 `.hl`, `.eyebrow` and `.beam` until the new onboarding flow replaces it. Don't use those three anywhere else.
 - Sizes, spacing, radius, depth and motion are variables too: `--t-*`, `--pad`, `--gap`, `--r`, `--r-in`, `--lift`, `--fast`, `--mid`, `--slow`.
-- `.lv-title` the one headline, in solid ink (no fade). `.lv-card` the one card. `.lv-list` rows on the page split by a hairline:
+- `.lv-title` the one headline, in solid ink (no fade). `.lv-card` the one card. `.lv-list` rows on the page:
   try it before adding another card. `.lv-state` loading, empty and error messages: what happened, then one thing to do.
 - No capital labels, no middle dots between facts, and no arrows added to buttons. Labels are sentence case.
-- The lead market chart (`lead_chart()` in `brief.py`): slate line, dotted last close (the same dots sit next to "Last close" as its legend), and a slate bar for today's move ending in a green or red dot.
-- **The light** (`.glow` in `theme.css`) is the signature moment: it lands on a thin horizon and the gold number stands under it, in
-  the clear. In Learn it appears only on a finished lesson and a streak (`glow:true` in `celebrate()`), never on goals, badges or
-  chests. The older `.beam` is only still used on Network's profile set-up until that page is redesigned.
+- The lead market chart (`lead_chart()` in `brief.py`): one plain line ending in a green or red dot, with the first and last date. The other markets are rows with no chart.
+- The older `.beam` is only still used on Network's profile set-up until that page is redesigned.
 - **Network (signed in):** the headline is your league place ("4th in Silver", `loadRank()`), and your picture opens your profile. Lists are
-  rows on the page (`.lv-list`), and your own row is grey with a gold place. `show()` draws a section and keeps only its first main button
+  rows on the page (`.lv-list`) split by space, not lines, and your own row is grey with a gold place. Actions inside rows are icons or `.lv-text`, never outlined buttons. `show()` draws a section and keeps only its first main button
   gold (`oneMain()`), so put the most important action first. `note()` is the empty state and `failed()` the error state, with Try again.
   On a computer the sections sit on the left. Cheers people gave always show; "Cheer" opens all four.
 - **Badges** show the number reached (`m` in `BADGES`) or a line icon from `MARKS`, never an emoji. Tapping one says how it's earned.
 - `.lv-bar` is the one progress bar: 6px, gold fill. `.wrap.wide` gives a screen two columns' width on a computer.
-- **Learn:** the path is a chart on its side: `renderUnit()` draws a gold line up to where you are and dots for what's ahead, with
+- **Learn:** the path is a chart on its side: `renderUnit()` draws a solid line up to where you are (the gold ring) and dots for what's ahead, with
   titles beside the stops. On a computer, where you are stays put on the left (`.lside`) and the path scrolls on the right (`.lmain`).
   Pickers are plain rows, not cards. XP earned and "3 in a row!" show in the answer panel, so nothing floats over the screen.
 - At 1000 px and wider, Today is two columns (`.wrap.wide`, `.day`) and the tab bar floats.
@@ -162,28 +206,33 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 
 **Profile covers** use the muted `--cover-*` variables in `theme.css`, and nothing else does.
 
-**Fonts.** Only these two, self-hosted in `docs/assets/fonts/` (declared in `theme.css`, preloaded in every page's head,
-`font-display:block` so a system font never flashes first). Never name another font in a page. The Inter file includes the
-symbols ▲ ▼ ← → ↗ ✓ ✗; any other symbol would fall back to the phone's own font, so use an SVG icon instead.
-- **Instrument Serif** (400): major screen titles (`.hl`), rank promotion banners and hero numbers (`.hero-n`), such as a
-  streak `14d`, a multiple `14.2x` or XP `+250`. Line height 1.15. Hero numbers are gold with a small slate label
-  underneath (`.hero-l`).
-- **Inter** (400 and 600): everything else, including posts, questions, answers, buttons and navigation. Use
-  `font-variant-numeric:tabular-nums` for inline data, timers and leaderboard tables.
-- **Capital labels** (`.eyebrow`): Inter 11 px, 600, ALL CAPS, letter-spacing .08em, in gold or slate.
+**Fonts.** Only these two (Jack's choice, January 1, 2027). Never name another font in a page; use the two variables.
+- **Satoshi** (`--font-display`, weight `--w-display`, 500): screen titles, rank banners and hero numbers, such as a streak `14d`, a multiple
+  `14.2x` or XP `+250`. Hero numbers are gold with a small slate label underneath (`.hero-l`), and use its natural digit spacing.
+  **Never commit or download its files:** the licence is free for commercial use but doesn't allow re-hosting, and this repo is public.
+  `theme.js` loads it from Fontshare's own address, without holding up the page. Headlines show in Geist until it arrives, or if Fontshare is down.
+- **Geist** (`--font-body`, 400 and 600): everything else. Self-hosted in `docs/assets/fonts/` (`geist.woff2`, and `geist-ext.woff2` for
+  rarer accents), cut down from Vercel's v1.10.0 release, with its licence in `OFL.txt` beside them. Preloaded in every page's head.
+  Use `font-variant-numeric:tabular-nums` for data, timers and tables. Codes use its own slashed zero (`.lv-code`, feature `ss09`).
+  The file includes ▲ ▼ ← → ↗; any other symbol would fall back to the phone's own font, so use an SVG icon instead.
 
-**Cards:** 16 px radius (12 px for small inner parts), 1px border, 16–24 px padding.
+**Icons:** one set of line icons: 24 × 24 box, `fill="none"`, `stroke="currentColor"`, width 2, round ends, drawn at 20 px. Muted grey by default, ink when
+picked, gold only for streaks and the active tab. They sit in the page's own code (`line()`, `POST_ICONS` and `MARKS` in `network.html`, `ICON` in
+`learn.html`, `TAB_ICONS` in `brief.py`).
 
-**Titles and light:** `.hl` titles fade to slate at the end. One soft light (`.glow`, or `.beam` on Network for now) at most, and only on welcome,
-sign-in and celebration screens. Text that crosses it uses `--soft`, not `--muted`.
+**Cheers:** `RX` in `network.html`, the only emoji in the app. The buttons are grey until you pick one. Their keys (`fire, clap, bull, hundred`)
+are saved in the database, so never rename those.
+
+**Cards:** 16 px radius (12 px for parts inside), a plain fill, no border, 16–24 px padding.
+
+**Titles and light:** titles are solid ink. The one light (`.lv-beam`) is only on sign-in. Text that crosses it uses `--ink`, not `--muted`.
 
 **No mascot.** The app has no character or illustrations anywhere. Empty states are short text with one clear action. The only
 bull is the logo: `logo.svg`, the small gold bull-head mark in the header (`.mark` colours it), and the matching favicon and
 app icon. The bull character in `VIDEOS.md` is for videos only.
 
 **Celebration screens** (streak, daily goal, badge, chest) all use `celebrate()` in `learn.html`: a gold hero number, a small slate
-label, a serif title, one line of text and one button at the bottom. Only the streak has the light above it. The streak adds a
-minimal week row. No confetti, emoji or pictures. When several queue up, the backdrop and button stay and only the content
+label if the number needs one, a title, one line of text and one button at the bottom. No confetti, emoji or pictures. When several queue up, the backdrop and button stay and only the content
 crossfades.
 
 **Also**
@@ -192,8 +241,7 @@ crossfades.
   `auto` (match phone) in `localStorage["leveraged-theme"]`. New pages load `theme.js` then `theme.css` in the head.
 - Growth: people arrive from TikTok/Reels/Shorts ("link in bio"), so first-visit screens should explain the app in
   seconds and get someone into their first lesson fast.
-- Each track has a small line icon and a world name (Bank City, Boardroom Island, The Vault, Trading Floor), not an
-  illustrated scene. No 3D libraries or live 3D effects: they're slow on phones.
+- Each track has a world name (Bank City, Boardroom Island, The Vault, Trading Floor), with no icon or illustrated scene. No 3D libraries or live 3D effects: they're slow on phones.
 - Motion: use the shared classes (`lv-in`, `lv-pop`, `lv-stagger`, `skel`, view transitions).
   Always respect `prefers-reduced-motion`. Animations take 150–300 ms, with no bouncing, and never block taps.
 - Interaction patterns to use everywhere: pill buttons that shrink slightly when pressed, a sliding tab indicator, numbers
@@ -205,7 +253,7 @@ crossfades.
 
 ## Polish rules (so the app doesn't look AI-made)
 1. Left-align body text and cards; centre only celebration screens.
-2. One icon set (same stroke weight and style); emoji only for cheers.
+2. One icon set (same stroke weight and style). The only emoji are the four Feed cheers.
 3. Real content: show real users' names, never placeholder names or stock photos.
 4. Colour comes last: build hierarchy with size, weight and slate first, then gold where the design system allows it.
 5. Titles fit on one line (truncate with an ellipsis if needed).
@@ -213,8 +261,8 @@ crossfades.
 7. Equal spacing on an **8-point grid**: 8, 16, 24, 32, 48 px (4 px only for tight gaps like icon-to-label).
 8. Fewer lines: avoid stacking borders and dividers; separate with spacing.
 9. Names wrap or truncate cleanly and never break a layout (test long names and school names).
-10. No decorative gradients; flat colours. Two exceptions: the headline fade (`.hl`) and the single light (`.glow`).
-11. One card style (same radius, padding, background and border) across all pages.
+10. No gradients; flat colours. One exception: the light on sign-in (`.lv-beam`).
+11. One card style (same radius, padding and background, no border) across all pages.
 12. Same crop: every avatar and illustration of a kind uses the same shape and size.
 13. Status bar: correct `theme-color`, iOS status bar style and safe-area insets (notch and home bar).
 14. Keyboard-safe: inputs scroll into view and the main button stays visible above the keyboard.
@@ -224,9 +272,9 @@ crossfades.
 18. The app icon and favicon are the gold bull-head mark on obsidian, readable at small sizes.
 19. **Visual hierarchy**: each screen has one clear main thing and one main action. Make it the biggest and
     boldest; everything else steps down in size, weight and contrast.
-20. **Type scale**, use only these sizes. Inter: 13 (captions, the smallest), 14 (secondary), 16 (body), 20 (card and
-    section titles), 24 (quiz questions, market prices). Instrument Serif: 24 (deal values, interview line), 40 (titles, 56 on a computer),
-    72 (the one hero number). Older screens still use 11, 12, 32 and 56 until they are redesigned. Thousands get commas.
+20. **Type scale**, use only these sizes. Geist: 14 (captions and secondary, the smallest), 16 (body), 20 (card and
+    section titles), 24 (quiz questions, market prices). Satoshi: 24 (interview line), 32 (titles, 48 on a computer),
+    72 (the one hero number). Sign-in's headline and finish numbers scale with the screen (`--t-display`, `--t-win`). Thousands get commas.
 21. **Full-bleed hero** only where it earns it: the landing page
     and the Today headline. Everywhere else, use normal padded content.
 22. **Layered glass** (frosted blur) only on things that float above content: the tab bar, sticky headers and
@@ -302,6 +350,7 @@ crossfades.
   (payment provider) in the same task. Never store card details ourselves; use the payment provider's checkout.
 
 ## Before you finish a task
+0. Run `python -m unittest discover tests` (free, nothing is sent).
 1. Build with `python brief.py --demo --site --no-email` (or `--rebuild-site`) and open the pages
    you changed in a headless browser at 390 × 844. Check the browser console for errors, and
    click through what you changed.

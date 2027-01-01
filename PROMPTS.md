@@ -142,7 +142,7 @@ correct order animates green. Add at least 3 per track with checked answers.
 Go through every page and make Leveraged look hand-designed, not AI-generated. Follow the "Polish rules" in
 CLAUDE.md. Use plan mode first and list the changes per page.
 - Left-align body text and cards (centre only celebration screens)
-- One icon set everywhere (same stroke style); emoji only for cheers and badges
+- One icon set everywhere (same stroke style); the only emoji are the four Feed cheers
 - Colour comes last: mostly greys and white, green only for the main action and success
 - Titles fit on one line; button labels 1–3 words
 - Clear visual hierarchy: one main thing and one main action per screen

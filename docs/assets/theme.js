@@ -9,6 +9,9 @@
   }
   window.LevTheme={get:get,set:function(t){ try{ localStorage.setItem(KEY,t); }catch(e){} apply(t); }};
   apply();
+  // Satoshi, the headline font. Its licence says it must come from Fontshare. Added here so a slow reply never holds up the page
+  var f=document.createElement("link"); f.rel="stylesheet"; f.referrerPolicy="no-referrer";
+  f.href="https://api.fontshare.com/v2/css?f[]=satoshi@500&display=swap"; document.head.appendChild(f);
   if(phone&&phone.addEventListener) phone.addEventListener("change",function(){ apply(); });
   addEventListener("storage",function(e){ if(e.key===KEY) apply(); });
   addEventListener("pageshow",function(e){ if(e.persisted) apply(); });
