@@ -1,6 +1,6 @@
 # Restyle: design and plan
 
-**Status:** Jack approved stage 1 (sign-in and Learn) on January 1, 2027. He approved its clean-up and stage 2 (Today) the same day. Stage 3 (Network) and the new fonts are ready for his review.
+**Status:** Jack approved stage 1 (sign-in and Learn) on January 1, 2027. He approved its clean-up and stage 2 (Today) the same day. He then approved stage 3 (Network) and the new fonts. Stage 4 (Archive) and the swap from emoji to line icons are ready for his review.
 **Spec:** Jack's restyle brief, January 1, 2027. Where older design notes disagree with it, the brief wins. His "no AI design slop" list (in `CLAUDE.md`) came after it and wins over both.
 
 **Goal:** match the mood of Jack's reference (near-black, thin borders, big tight headlines, cards led by one number, pill
@@ -54,7 +54,8 @@ Green and red only for answers and market moves. Animations use only opacity and
 - [x] **New fonts** on every screen: Satoshi for headlines and big numbers, Geist for everything else, with the big sizes stepped down to match.
 - [x] **3. Network** (signed in). Checked the same way, plus every button, the empty and error screens, and the page before `sql/03` is run.
   Tested on a stand-in for Supabase, never the live one.
-- [ ] **4. Archive**
+- [x] **No emoji:** the four cheers, flames and Learn's filled icons now come from one line-icon set. `tests/test_icons.py` guards it.
+- [x] **4. Archive**
 - [ ] **5. Settings**
 - [ ] **6. Terms and Privacy**, then remove shared parts nothing uses any more
 

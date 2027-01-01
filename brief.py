@@ -978,7 +978,7 @@ def send_email(subject, text, html_body=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
-ASSETS_VERSION = "20270101d"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20270101e"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -1145,19 +1145,22 @@ body.locked{overflow:hidden}
 
 /* archive */
 .archive .lv-title{margin:32px 0 0}
+.archive .lv-title+p{margin:8px 0 0;color:var(--muted)}
 .month{margin:var(--gap) 0 0}
-.month:first-of-type{margin-top:32px}
-.month .sech{margin:0 0 8px}
-.arow{display:flex;align-items:center;gap:16px;padding:12px 0;min-height:64px;text-decoration:none;transition:opacity var(--fast)}
+.month h2{margin:0 0 8px;font-size:var(--t-lg);font-weight:600}
+.month .lv-list>*+*{border:0}
+.arow{display:flex;align-items:baseline;gap:16px;padding:12px 0;min-height:48px;border-radius:var(--r-in);text-decoration:none;transition:opacity var(--fast)}
 .arow>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
 .arow .d{font-size:var(--t-sm);color:var(--muted)}
-.arow .h{font-weight:600;line-height:1.35;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.arow .h{margin:0 0 4px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arow .chg{min-width:72px;text-align:right}
-.arow.bare .d{font-size:var(--t-md);color:var(--soft)}
+.arow:focus-visible{outline-offset:6px}
+/* days with no written brief, only numbers, step back */
+.arow.bare .d{font-size:var(--t-md)}.arow.bare .chg{font-weight:400}
 /* on a computer the month sits beside its days */
 @media (min-width:1000px){
-  .month{display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:64px;align-items:start}
-  .month .sech{display:block;position:sticky;top:32px;padding:16px 0}
+  .month{display:grid;grid-template-columns:minmax(0,1fr) 640px;column-gap:64px;align-items:start}
+  .month h2{position:sticky;top:32px;padding:10px 0}
 }
 /* days saved as plain text before the app existed */
 .md{overflow-wrap:anywhere;color:var(--soft)}
@@ -1204,7 +1207,7 @@ SITE_JS = r"""
   document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && cur) close(); });
   depth=(history.state&&history.state.n)||0;
   // dates in words: Today, Yesterday
-  document.querySelectorAll('[data-day]').forEach(function(x){ x.textContent=UI.day(x.getAttribute('data-day')); });
+  document.querySelectorAll('[data-day]').forEach(function(x){ x.textContent=UI.day(x.getAttribute('data-day'), x.hasAttribute('data-noyear')); });
   // the header only needs the date when the brief isn't today's
   var top=document.querySelector('.barr .pill'); if(top&&top.textContent==='Today') top.hidden=true;
   // Learn nudge: streak and daily goal, from this device's Learn progress
@@ -1219,7 +1222,7 @@ SITE_JS = r"""
       else if(streak){ title=(goal-xp)+' XP to today\u2019s goal'; }
       else { title='Start a streak today'; }
       n.hidden=false; n.classList.toggle('ok',ok);
-      n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2 3.9 5.3 3.9 9.6A3.9 3.9 0 0 1 12 15.5c-2.2 0-3.6-1.6-3.6-3.5 0-1.4.7-2.4 1.6-3.3.1 1.5.8 2.4 1.7 2.4.3-2.6-.8-5.4.3-9.1zM6.2 10.4c-.9 1.3-1.4 2.8-1.4 4.3A7.2 7.2 0 0 0 12 22a7.2 7.2 0 0 0 7.2-7.3c0-1.6-.5-3.1-1.3-4.4-.2 3.6-2.8 6.6-5.9 6.6-3 0-5.6-2.9-5.8-6.5z"/></svg>')+'</span><span class="nt"></span><span class="ng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
+      n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.5 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-2.2 1-3.8 2.2-5 .3 1.7 1.1 2.6 2.2 2.8C10 8.5 10.5 5.5 12 3z"/></svg>')+'</span><span class="nt"></span><span class="ng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
       n.querySelector('.nt').textContent=title;
     }catch(e){} }
   drawNudge();
@@ -1352,7 +1355,7 @@ SITE_JS = r"""
 PAGE_DESC = "The daily market brief for finance students: what moved, why it matters and one line for interviews."
 
 
-def page(title, body, root, active, wide=False):
+def page(title, body, root, active, wide=False, desc=PAGE_DESC):
     def tab(href, label, key):
         cls = ' class="on" aria-current="page"' if key == active else ""
         return f'<a href="{root}{href}"{cls}>{TAB_ICONS[key]}{label}</a>'
@@ -1363,9 +1366,9 @@ def page(title, body, root, active, wide=False):
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>{html.escape(title)}</title>
-<meta name="description" content="{PAGE_DESC}">
+<meta name="description" content="{desc}">
 <meta property="og:title" content="{html.escape(title)}">
-<meta property="og:description" content="{PAGE_DESC}">
+<meta property="og:description" content="{desc}">
 <meta property="og:image" content="https://leveraged-app.github.io/morning-brief/assets/social.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -1909,15 +1912,16 @@ def render_site(site_dir):
     for r in records:
         d = r.get("data") or parse_brief(r.get("written", "")) or parse_markdown_brief(r.get("written", "")) or {}
         _, chip = _chg(r["nums"].get("S&P 500"))
-        day = f'<span class="d" data-day="{r["iso"]}">{short_date(r["iso"])}</span>'
+        day = f'<span class="d" data-day="{r["iso"]}" data-noyear>{short_date(r["iso"])}</span>'
         head = f'<span class="h">{html.escape(d["headline"])}</span>' if d.get("headline") else ""
         months.setdefault(dt.date.fromisoformat(r["iso"]).strftime("%B %Y"), []).append(
-            f'<a class="arow{"" if head else " bare"}" href="days/{r["iso"]}.html"><span>{day}{head}</span>{chip}</a>')
-    groups = "".join(f'<section class="month"><div class="sech"><h2>{m}</h2><span>S&amp;P 500</span></div>'
+            f'<a class="arow{"" if head else " bare"}" href="days/{r["iso"]}.html"><span>{head}{day}</span>{chip}</a>')
+    groups = "".join(f'<section class="month"><h2>{m}</h2>'
                      f'<div class="lv-list">{"".join(rows)}</div></section>' for m, rows in months.items())
     (site_dir / "archive.html").write_text(
-        page(f"{SITE_NAME}: Archive", f'<div class="archive"><h1 class="lv-title">Archive</h1>{groups}</div>',
-             "", "archive", wide=True).replace("{datepill}", ""), encoding="utf-8")
+        page(f"{SITE_NAME}: Archive", f'<div class="archive"><h1 class="lv-title">Archive</h1>'
+             f'<p>How the S&amp;P 500 moved each day</p>{groups}</div>',
+             "", "archive", wide=True, desc="Every past market brief for finance students, by month.").replace("{datepill}", ""), encoding="utf-8")
     print(f"  website updated ({len(records)} days)")
 
 
