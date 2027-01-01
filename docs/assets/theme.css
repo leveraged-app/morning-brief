@@ -12,20 +12,19 @@
 @font-face{font-family:"Instrument Serif";font-weight:400;font-display:block;src:url(fonts/instrument-serif-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
   color-scheme:dark;
-  --serif:"Instrument Serif",Inter,serif;
+  --font-display:"Instrument Serif",Inter,serif;  /* every headline and big number. To change the font, change this line (and add its @font-face above) */
   /* type: Inter 13 captions, 14 secondary, 16 body, 20 headings, 24 questions. Instrument Serif 24, 40 titles, 72 the one big number */
   --t-cap:13px; --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:24px; --t-title:40px; --t-hero:72px;
   /* the restyle: a big tight headline, and the one number that leads a card or a big win */
-  --t-display:clamp(44px,14.6vw,57px); --t-num:88px; --t-win:clamp(96px,30vw,128px);
-  /* shape: 8-point spacing, one radius for cards and one for the parts inside them */
-  --pad:24px; --gap:48px; --r:16px; --r-in:12px; --r-lg:24px;
+  --t-display:clamp(44px,14vw,56px); --t-num:88px; --t-win:clamp(96px,30vw,128px);
+  /* shape: 8-point spacing, one radius for cards (16) and one for the small parts inside them (12) */
+  --pad:24px; --gap:48px; --r:16px; --r-in:12px;
   /* motion: 150 for a tap, 240 for something opening, 300 for numbers and charts */
   --ease:cubic-bezier(.2,.8,.2,1); --fast:.15s; --mid:.24s; --slow:.3s;
   --lift:inset 0 1px 0 rgba(226,232,240,.03),0 8px 24px rgba(3,6,14,.32);  /* the soft depth under a card */
-  --bg:#0B0E14; --card:#12171F; --card2:#1C2330; --line:rgba(226,232,240,.09); --line2:rgba(226,232,240,.2); --field:#718096;
+  --bg:#0B0E14; --card:#141A23; --card2:#222B39; --line:#232B37; --line2:rgba(226,232,240,.2); --field:#718096;
   --ink:#F8FAFC; --soft:#CBD5E1; --muted:#94A3B8; --fade:#94A3B8;
   --gold:#D4AF37;                                /* champagne gold: fills and sparks */
-  --key:#D4AF37;                                 /* the one key number or bar on a screen */
   --accent:#D4AF37; --tint:rgba(212,175,55,.1);  /* gold for text, icons and outlines */
   --btn:#D4AF37; --on-btn:#0B0E14;               /* the main action */
   --ok:#10B981;
@@ -42,9 +41,9 @@
 }
 :root[data-theme="light"]{
   color-scheme:light;
-  --bg:#FFFFFF; --card:#F8FAFC; --card2:#E9EEF5; --line:rgba(10,37,64,.1); --line2:rgba(10,37,64,.24); --field:#76869A;
+  --bg:#FFFFFF; --card:#F3F6FA; --card2:#E4EAF2; --line:#DDE4EC; --line2:rgba(10,37,64,.24); --field:#76869A;
   --ink:#0A2540; --soft:#30465E; --muted:#526378; --fade:#64748B;
-  --accent:#7A5C0A; --key:#9A7710; --tint:rgba(212,175,55,.14);
+  --accent:#8A6A0C; --tint:rgba(212,175,55,.14);
   --btn:#0A2540; --on-btn:#FFFFFF;
   --ok:#047857;
   --bad:#B91C1C;
@@ -75,19 +74,19 @@ footer a{color:var(--muted)}
 
 /* ---- header ---- */
 .appbar{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin:0 0 24px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:-.02em}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}
 .mark{flex:none;display:block;width:28px;height:28px;background:var(--accent);-webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat}
 .barr{display:flex;align-items:center;gap:8px}
 .pill{font-size:14px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gear{width:44px;height:44px;margin-right:-8px;border-radius:12px;color:var(--soft);display:flex;align-items:center;justify-content:center;text-decoration:none}
+.gear{width:44px;height:44px;margin-right:-8px;border-radius:50%;color:var(--muted);display:flex;align-items:center;justify-content:center;text-decoration:none}
 .gear:active{color:var(--ink);background:var(--card2)}
 
 /* ---- type: a small capital label, then a serif title whose end fades to slate ---- */
 .eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.5;color:var(--accent)}
-.hl{width:fit-content;max-width:100%;margin:8px 0;font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;padding-bottom:.08em;text-wrap:balance;
+.hl{width:fit-content;max-width:100%;margin:8px 0;font-family:var(--font-display);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;padding-bottom:.08em;text-wrap:balance;
   color:var(--ink);background:linear-gradient(90deg,var(--ink) 50%,var(--fade));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 /* hero metric: a gold serif number with a small slate label underneath */
-.hero-n{font-family:var(--serif);font-size:56px;font-weight:400;line-height:1.15;letter-spacing:-.01em;color:var(--accent)}
+.hero-n{font-family:var(--font-display);font-size:56px;font-weight:400;line-height:1.15;letter-spacing:-.01em;color:var(--accent)}
 .hero-l{font-size:var(--t-cap);color:var(--muted)}
 @media (forced-colors:active){.hl{background:none;-webkit-text-fill-color:currentColor}}
 
@@ -96,7 +95,7 @@ footer a{color:var(--muted)}
    .lv-card   the one card: a step lighter than the page, a faint border, soft depth
    .lv-list   rows on the page itself, split by a faint line. Use it before reaching for another card
    .lv-state  loading, empty and error messages: what happened, then one thing to do */
-.lv-title{margin:0;font-family:var(--serif);font-size:var(--t-title);font-weight:400;line-height:1.1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.lv-title{margin:0;font-family:var(--font-display);font-size:var(--t-title);font-weight:400;line-height:1.1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
 .lv-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--lift)}
 .lv-list>*+*{border-top:1px solid var(--line)}
 /* a thin progress bar: what is done fills in gold */
@@ -120,13 +119,14 @@ footer a{color:var(--muted)}
 /* ---- the restyle's shared parts. Sign-in and Learn use them now, onboarding next, then the other screens one at a time ----
    .lv-hero     landing and sign-in: .lv-display and .lv-lead, then .lv-land, which holds the light and the card it lands on
    .lv-panel    the large rounded card
-   .lv-stat     a card's one number: .lv-num, then what it's out of. .lv-chip is the small badge beside it
-   .lv-meter    the key progress bar: solid gold for what's done, thin ticks for what's left. Set --p to the share done, 0 to 1
-   .lv-seg      progress in steps, such as lessons in a unit: one <i> per step, .on when it's done
-   .lv-choices  a panel of .lv-choice rows to pick from: an icon, .lv-choice-t (<b> and <span>), then a chevron */
-.lv-display{margin:0;font-family:var(--serif);font-size:var(--t-display);font-weight:400;line-height:1;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
-.lv-lead{max-width:40ch;margin:16px 0 0;color:var(--soft);text-wrap:pretty}
-.lv-panel{padding:var(--pad);background:var(--card);border:1px solid var(--line2);border-radius:var(--r-lg);box-shadow:var(--lift)}
+   .lv-stat     a card's one number: .lv-num, then what it's out of
+   .lv-meter    the key progress bar: gold for what's done, grey for what's left. Set --p to the share done, 0 to 1
+   .lv-seg      progress in steps, such as questions in a check: one <i> per step, .on when it's done
+   .lv-choices  a panel of .lv-choice rows to pick from: .lv-choice-t (<b> and <span>), then a chevron
+   .lv-text     a text button, for anything that isn't the filled or the one outlined button of a screen */
+.lv-display{margin:0;font-family:var(--font-display);font-size:var(--t-display);font-weight:400;line-height:1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.lv-lead{max-width:40ch;margin:16px 0 0;text-wrap:pretty}
+.lv-panel{padding:var(--pad);background:var(--card);border:1px solid transparent;border-radius:var(--r)}
 .lv-hero{margin:24px 0 0}
 .lv-land{position:relative;margin-top:40px}
 /* only on landing and sign-in. It reaches the right edge of the window, never past it, and fades in once as one layer.
@@ -141,26 +141,25 @@ footer a{color:var(--muted)}
 .lv-hero .lv-display,.lv-hero .lv-lead{max-width:calc(100% - 36px)}
 body:has(.lv-beam){overflow-x:clip}
 .wrap:has(.lv-beam){overflow-x:visible}
-.wrap:has(.lv-beam) .gear{border:1px solid var(--line2);border-radius:50%;background:var(--bg)}  /* stays clear where the light passes */
+.wrap:has(.lv-beam) .gear{background:var(--bg)}  /* stays clear where the light passes */
 .lv-stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.lv-num{font-family:var(--serif);font-size:var(--t-num);line-height:1;letter-spacing:-.02em;color:var(--ink)}
-.lv-chip{display:inline-flex;align-items:center;gap:4px;flex:none;min-height:32px;padding:0 12px 0 8px;border-radius:999px;background:var(--tint);color:var(--accent);font-size:var(--t-sm);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.lv-chip svg{width:16px;height:16px}
-.lv-meter{position:relative;height:32px;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--line2) 0 2px,transparent 2px 8px)}
-.lv-meter>div{position:absolute;inset:0;border-radius:8px;background:var(--key);box-shadow:0 0 0 4px var(--card);transform:translateX(calc((var(--p,0) - 1)*100% - 4px*(1 - var(--p,0))));transition:transform .6s var(--ease)}
+.lv-num{font-family:var(--font-display);font-size:var(--t-num);line-height:1;letter-spacing:-.01em;color:var(--ink)}
+.lv-meter{height:12px;border-radius:999px;overflow:hidden;background:var(--card2)}
+.lv-meter>div{height:100%;border-radius:999px;background:var(--accent);transform:translateX(calc((var(--p,0) - 1)*100%));transition:transform .6s var(--ease)}
 .lv-seg{display:flex;gap:4px}
-.lv-seg i{flex:1;max-width:40px;height:4px;border-radius:999px;background:var(--line2)}
+.lv-seg i{flex:1;max-width:40px;height:4px;border-radius:999px;background:var(--card2)}
 .lv-seg i.on{background:var(--ink)}
+.lv-text{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:var(--t-sm);font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}
+.lv-text:active{opacity:.7}.lv-text:disabled{color:var(--muted);text-decoration:none;cursor:default;opacity:1}
 .lv-choices{padding:8px var(--pad)}
 .lv-choice{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;padding:16px 0;border:0;background:none;text-align:left;cursor:pointer;transition:opacity var(--fast)}
-.lv-choice+.lv-choice{border-top:1px solid var(--line)}
 .lv-choice:active{opacity:.7}
-.lv-choice>svg,.lv-choice>span:not(.lv-choice-t){flex:none;display:flex;color:var(--muted)}
+.lv-choice>span:not(.lv-choice-t){flex:none;display:flex;color:var(--muted)}
 .lv-choice-t{display:flex;flex-direction:column;flex:1;min-width:0;font-size:var(--t-sm);color:var(--muted)}
 .lv-choice-t b{font-size:var(--t-md);font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .lv-choice[aria-pressed="true"]>span{color:var(--ink)}
 .lv-code{font-family:"Inter Code",Inter,sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
-.lv-check{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-items:center;width:24px;height:24px;margin:0;border:1px solid var(--field);border-radius:8px;background:var(--bg);cursor:pointer}
+.lv-check{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-items:center;width:24px;height:24px;margin:0;border:1px solid var(--field);border-radius:4px;background:var(--bg);cursor:pointer}
 .lv-check::after{content:"";width:6px;height:11px;margin-top:-3px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0}
 .lv-check:checked{background:var(--ink);border-color:var(--ink)}.lv-check:checked::after{opacity:1}
 /* short phones: keep the main button in reach */
@@ -172,11 +171,11 @@ body:has(.lv-beam){overflow-x:clip}
   .lv-hero .lv-display{max-width:none;padding-top:24px}.lv-hero .lv-lead{max-width:40ch}
   .lv-land{margin:0}
   .lv-beam{--edge:max(24px,calc((100vw - 1120px)/2 + 24px));--x:calc(var(--edge) + 220px);width:min(100vw,calc(var(--x) + 480px));height:640px}
-  .lv-panel{padding:32px}.lv-choices{padding:8px 32px}
+  .lv-panel{padding:32px}.lv-choices{padding:16px 32px}
 }
 
 /* ---- buttons ---- */
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 24px;border:1px solid transparent;border-radius:999px;background:var(--btn);color:var(--on-btn);font-size:16px;font-weight:600;letter-spacing:-.01em;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .1s,opacity .1s}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 24px;border:1px solid transparent;border-radius:999px;background:var(--btn);color:var(--on-btn);font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .1s,opacity .1s}
 .btn svg{width:20px;height:20px}
 .btn:active{transform:scale(.97);opacity:.88}
 .btn:disabled{background:var(--card2);color:var(--muted);cursor:default;transform:none;opacity:1}
@@ -212,10 +211,9 @@ body:has(.lv-beam){overflow-x:clip}
 /* ---- tab bar ---- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom));view-transition-name:lv-tabbar}
 .tabbar .in{max-width:640px;margin:0 auto;display:flex;justify-content:space-around}
-.tabbar a{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;min-height:48px;justify-content:center;text-decoration:none;color:var(--muted);font-size:var(--t-sm);font-weight:600;transition:color .2s}
-.tabbar a.on{color:var(--accent)}
+.tabbar a{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;min-height:48px;justify-content:center;text-decoration:none;color:var(--muted);font-size:var(--t-sm);transition:color .2s}
+.tabbar a.on{color:var(--accent);font-weight:600}
 .tabbar a:active{opacity:1}
-.tabbar a.on::before{content:"";position:absolute;z-index:-1;left:50%;top:-3px;width:56px;height:32px;margin-left:-28px;border-radius:999px;background:var(--tint);view-transition-name:lv-tabpill}
 .tabbar a svg{transition:transform .2s}
 .tabbar a:active svg{transform:scale(.88)}
 
@@ -232,7 +230,6 @@ body:has(.lv-beam){overflow-x:clip}
 ::view-transition-new(root){animation:lv-vt-in .24s cubic-bezier(.2,.8,.2,1) both}
 html:active-view-transition-type(lv-fwd){--vx:32px}
 html:active-view-transition-type(lv-back){--vx:-32px}
-::view-transition-group(lv-tabpill){animation-duration:.24s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-group(lv-tabbar),::view-transition-old(lv-tabbar),::view-transition-new(lv-tabbar){animation:none}
 @keyframes lv-vt-out{to{opacity:0;transform:translateX(calc(var(--vx,0px)*-1))}}
 @keyframes lv-vt-in{from{opacity:0;transform:translateX(var(--vx,0px))}}

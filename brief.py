@@ -858,7 +858,7 @@ def send_email(subject, text, html_body=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
-ASSETS_VERSION = "20270101a"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20270101b"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -910,7 +910,7 @@ html{scroll-behavior:smooth}
 /* the lead market: a serif number and one chart. The dotted line is the last close, the bar is today's move from it, and its end dot is green or red */
 .lead{display:block}
 .lead-n{display:block;font-weight:600}
-.lead-v{display:block;margin:4px 0 0;font-family:var(--serif);font-size:var(--t-title);line-height:1.1;letter-spacing:-.01em}
+.lead-v{display:block;margin:4px 0 0;font-family:var(--font-display);font-size:var(--t-title);line-height:1.1;letter-spacing:-.01em}
 .lead-c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:4px 0 0;font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
 .lead-c .chg{font-size:var(--t-md)}
 .lead-c .pc{display:inline-flex;align-items:center;gap:8px}
@@ -969,7 +969,7 @@ html{scroll-behavior:smooth}
 .parties{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:0 0 8px}
 .lbl{margin:16px 0 4px}
 .story p,.deal p,.rd-box p,.wrow p,.gterm p{margin:0;color:var(--soft)}
-.dval{font-family:var(--serif);font-size:24px;line-height:1.15}
+.dval{font-family:var(--font-display);font-size:24px;line-height:1.15}
 .arrow{color:var(--muted);font-weight:400;margin:0 8px}
 .readfull{margin-top:24px;display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line2);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
 .readfull{transition:transform .1s}.readfull:active,.srcbtn:active{transform:scale(.98)}.readfull:active{background:var(--card2)}
@@ -988,7 +988,7 @@ html{scroll-behavior:smooth}
 .canada li::before,.rd-bull li::before,.rd-bear li::before{content:"";position:absolute;left:0;top:10px;width:4px;height:4px;border-radius:50%;background:var(--muted)}
 .wrow .wr,.rd-h{margin:0 0 8px}
 .rd-head{margin:0 0 24px}
-.rd-head h3{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:16px 0 8px}.rd-head p{margin:0;color:var(--soft)}
+.rd-head h3{font-family:var(--font-display);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:16px 0 8px}.rd-head p{margin:0;color:var(--soft)}
 .rd-note{font-size:var(--t-cap);color:var(--muted);margin:16px 0 0}
 .gterm h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
 .deal .row{flex-direction:column;gap:8px}
@@ -996,7 +996,7 @@ html{scroll-behavior:smooth}
 .quote{display:flex;align-items:flex-end;gap:24px;width:100%;padding:var(--pad);text-align:left;cursor:pointer;transition:transform var(--fast),border-color var(--fast)}
 .quote:active{transform:scale(.98);border-color:var(--line2)}
 .quote>span{flex:1;min-width:0}
-.quote .lprev{margin:0;max-width:48ch;font-family:var(--serif);font-size:var(--t-xl);line-height:1.3;text-wrap:pretty}
+.quote .lprev{margin:0;max-width:48ch;font-family:var(--font-display);font-size:var(--t-xl);line-height:1.3;text-wrap:pretty}
 .quote .qm{display:block;margin:16px 0 0;font-size:var(--t-sm);color:var(--muted)}
 /* everything else in the brief, one row each */
 .mrow{display:flex;align-items:center;gap:16px;width:100%;padding:16px 0;border:0;background:none;text-align:left;cursor:pointer;transition:opacity var(--fast)}
@@ -1043,7 +1043,7 @@ html{scroll-behavior:smooth}
 .sheet-body .sec{margin:0}
 .sheet-body .sech h2{display:none}
 .longread{padding:8px 0}
-.longread h3{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:8px 0 24px;text-wrap:balance}
+.longread h3{font-family:var(--font-display);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:8px 0 24px;text-wrap:balance}
 .lr-body p{line-height:1.65;color:var(--soft);margin:0 0 16px}
 .lr-body p:first-child{font-size:20px;line-height:1.5;color:var(--ink)}
 .srclist{margin:0;padding-left:24px}.srclist li{margin:0 0 16px;overflow-wrap:anywhere}
@@ -1871,7 +1871,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2027-01-01a"
+BRIEF_VERSION = "2027-01-01b"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."
