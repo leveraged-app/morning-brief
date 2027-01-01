@@ -169,7 +169,13 @@ html{scroll-behavior:smooth}
 .longread h3{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.15;margin:0 0 24px;text-wrap:balance}
 .lr-body p{line-height:1.65;color:var(--ink);margin:0 0 16px}
 .lr-body p:first-child{font-size:20px;line-height:1.5;color:var(--ink)}
-.srclist{margin:0;padding-left:24px}.srclist li{margin:0 0 16px;overflow-wrap:anywhere}
+/* where the brief's facts came from */
+.srcs{margin:-8px 0 0;padding:0;list-style:none}
+.srcs a{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:48px;padding:8px 0;text-decoration:none;transition:opacity var(--fast)}
+.src-t{text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px;text-wrap:pretty;overflow-wrap:anywhere}
+.src-p{font-size:var(--t-sm);color:var(--muted);overflow-wrap:anywhere}
+.st-acts{display:flex;gap:24px}
+@media (min-width:1000px){.full>.srcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px;align-items:start}}
 body.locked{overflow:hidden}
 
 /* archive */
