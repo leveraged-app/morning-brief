@@ -820,7 +820,7 @@ def build_html(today, nums, written, demo):
                  f'color:{DOWN};font-size:13px;">Sample numbers (demo mode), not real market data.</p>'
                  if demo else "")
     return f"""<!doctype html><html><body style="margin:0;background:#F6F5F1;">
-<div style="max-width:640px;margin:0 auto;font-family:Inter,Arial,Helvetica,sans-serif;color:{INK};font-size:15px;">
+<div style="max-width:640px;margin:0 auto;font-family:Geist,Arial,Helvetica,sans-serif;color:{INK};font-size:15px;">
 <div style="background:{INK};color:#FFFFFF;padding:20px 24px;">
 <div style="font-size:12px;letter-spacing:1px;color:#B9BEC7;">MORNING BRIEF</div>
 <div style="font-size:22px;font-weight:700;margin-top:4px;">{html.escape(today)}</div>
@@ -858,7 +858,7 @@ def send_email(subject, text, html_body=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
-ASSETS_VERSION = "20270101c"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20270101d"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -907,7 +907,7 @@ html{scroll-behavior:smooth}
 /* the lead market: one big number and one plain line. Only its end dot is green or red */
 .lead{display:block}
 .lead-n{display:block;font-weight:600}
-.lead-v{display:block;font-family:var(--font-display);font-size:min(var(--t-num),22vw);line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.lead-v{display:block;font-family:var(--font-display);font-weight:var(--w-display);font-size:min(var(--t-num),17vw);line-height:1;letter-spacing:-.01em}
 .lead-c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:4px 0 0;font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
 .lead-c .chg{font-size:var(--t-md)}
 .lead-g{display:block;width:100%;height:auto;margin:16px 0 0;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -968,14 +968,14 @@ html{scroll-behavior:smooth}
 .canada li::before,.rd-bull li::before,.rd-bear li::before{content:"";position:absolute;left:0;top:10px;width:4px;height:4px;border-radius:50%;background:var(--muted)}
 .wrow .wr,.rd-h{margin:0 0 8px}
 .rd-head{margin:0 0 24px}
-.rd-head h3{font-family:var(--font-display);font-size:40px;font-weight:400;line-height:1.15;margin:0 0 8px}.rd-head p{margin:0;color:var(--ink)}
+.rd-head h3{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.15;margin:0 0 8px}.rd-head p{margin:0;color:var(--ink)}
 .rd-note{font-size:var(--t-sm);color:var(--muted);margin:16px 0 0}
 .gterm h3{margin:0 0 4px;font-size:20px;font-weight:600}
 /* interview line: the sentence itself, big enough to rehearse */
 .quote{display:flex;align-items:flex-end;gap:24px;width:100%;padding:var(--pad);text-align:left;cursor:pointer;transition:transform var(--fast)}
 .quote:active{transform:scale(.98)}
 .quote>span{flex:1;min-width:0}
-.quote .lprev{margin:0;max-width:48ch;font-family:var(--font-display);font-size:var(--t-xl);line-height:1.3;text-wrap:pretty}
+.quote .lprev{margin:0;max-width:48ch;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-xl);line-height:1.3;text-wrap:pretty}
 .quote .qm{display:block;margin:16px 0 0;font-size:var(--t-sm);color:var(--muted)}
 /* everything else in the brief, one row each */
 .mrow{display:flex;align-items:center;gap:16px;width:100%;padding:16px 0;border:0;background:none;text-align:left;cursor:pointer;transition:opacity var(--fast)}
@@ -1017,7 +1017,7 @@ html{scroll-behavior:smooth}
 .sheet-body .sec{margin:0}
 .sheet-body .sech h2{display:none}
 .longread{padding:8px 0}
-.longread h3{font-family:var(--font-display);font-size:40px;font-weight:400;line-height:1.15;margin:0 0 24px;text-wrap:balance}
+.longread h3{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.15;margin:0 0 24px;text-wrap:balance}
 .lr-body p{line-height:1.65;color:var(--ink);margin:0 0 16px}
 .lr-body p:first-child{font-size:20px;line-height:1.5;color:var(--ink)}
 .srclist{margin:0;padding-left:24px}.srclist li{margin:0 0 16px;overflow-wrap:anywhere}
@@ -1249,8 +1249,8 @@ def page(title, body, root, active, wide=False):
 <meta property="og:image" content="https://leveraged-app.github.io/morning-brief/assets/social.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="{root}assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{root}assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preload" href="{root}assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="{root}assets/favicon.png">
 <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
 <script src="{root}assets/theme.js?v={ASSETS_VERSION}"></script>
@@ -1831,7 +1831,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2027-01-01c"
+BRIEF_VERSION = "2027-01-01d"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."

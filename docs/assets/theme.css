@@ -2,21 +2,20 @@
    Change colours here only. 60% background, 30% cards, 10% gold.
    Gold: main buttons, active tabs, streaks, league places and hero numbers.
    Emerald and crimson: one small icon for right/wrong answers and market up/down, nothing else. Never a fill, a border or a sentence. */
-/* The only two fonts in the app, served from our own site. "block" keeps text hidden for a moment instead of
-   flashing a system font. inter.woff2 includes the arrows and ticks we use; the -ext files cover rarer accents. */
-@font-face{font-family:"Inter";font-weight:400 600;font-display:block;src:url(fonts/inter.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-201F,U+2021-206F,U+20AC,U+2122,U+2190-2193,U+2197,U+2212,U+2215,U+2248,U+2260,U+2264-2265,U+25B2,U+25BC,U+2713,U+2717,U+FEFF,U+FFFD}
-@font-face{font-family:"Inter";font-weight:400 600;font-display:block;src:url(fonts/inter-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-/* one character: Inter's zero with a slash, so 0 and O can't be mixed up in a code (.lv-code) */
-@font-face{font-family:"Inter Code";font-weight:600;font-display:swap;src:url(fonts/inter-zero.woff2) format("woff2");unicode-range:U+0030}
-@font-face{font-family:"Instrument Serif";font-weight:400;font-display:block;src:url(fonts/instrument-serif.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-201F,U+2021-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Instrument Serif";font-weight:400;font-display:block;src:url(fonts/instrument-serif-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* The fonts. Geist is everything except headlines: served from our own site, cut down to the characters we use (licence in
+   fonts/OFL.txt). Satoshi is headlines and big numbers: its licence doesn't let us host the files, so theme.js loads it from
+   Fontshare, and headlines show in Geist until it arrives. */
+@font-face{font-family:"Geist";font-weight:400 600;font-display:block;src:url(fonts/geist.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-201F,U+2021-206F,U+20AC,U+2122,U+2190-2193,U+2197,U+2212,U+2215,U+2248,U+2260,U+2264-2265,U+25B2,U+25BC,U+FEFF,U+FFFD}
+@font-face{font-family:"Geist";font-weight:400 600;font-display:block;src:url(fonts/geist-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
   color-scheme:dark;
-  --font-display:"Instrument Serif",Inter,serif;  /* every headline and big number. To change the font, change this line (and add its @font-face above) */
-  /* type: Inter 13 captions, 14 secondary, 16 body, 20 headings, 24 questions. Instrument Serif 24, 40 titles, 72 the one big number */
-  --t-cap:13px; --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:24px; --t-title:40px; --t-hero:72px;
+  --font-display:Satoshi,Geist,system-ui,sans-serif;  /* headlines and big numbers, always in weight --w-display */
+  --font-body:Geist,system-ui,sans-serif;             /* everything else */
+  --w-display:500;
+  /* type: Geist 13 captions, 14 secondary, 16 body, 20 headings, 24 questions. Satoshi 32 titles */
+  --t-cap:13px; --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:24px; --t-title:32px; --t-hero:64px;
   /* the restyle: a big tight headline, and the one number that leads a card or a big win */
-  --t-display:clamp(44px,14vw,56px); --t-num:88px; --t-win:clamp(96px,30vw,128px);
+  --t-display:clamp(36px,11.5vw,48px); --t-num:72px; --t-win:clamp(80px,26vw,112px);
   /* shape: 8-point spacing, one radius for cards (16) and one for the small parts inside them (12) */
   --pad:24px; --gap:48px; --r:16px; --r-in:12px;
   /* motion: 150 for a tap, 240 for something opening, 300 for numbers and charts */
@@ -60,13 +59,14 @@
 /* ---- base ---- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-bottom:calc(96px + var(--kb,0px))}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--ink)}
 a:active{opacity:.7}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* for people using a keyboard. Never gold, which means something else */
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .wrap{position:relative;overflow-x:clip;max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom))}
 footer{color:var(--muted);font-size:var(--t-sm);line-height:1.6;margin:48px 0 0}
 footer a{color:var(--muted)}
@@ -83,10 +83,10 @@ footer a{color:var(--muted)}
 
 /* ---- type: a small capital label, then a serif title whose end fades to slate ---- */
 .eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.5;color:var(--accent)}
-.hl{width:fit-content;max-width:100%;margin:8px 0;font-family:var(--font-display);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;padding-bottom:.08em;text-wrap:balance;
+.hl{width:fit-content;max-width:100%;margin:8px 0;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.15;letter-spacing:-.01em;padding-bottom:.08em;text-wrap:balance;
   color:var(--ink);background:linear-gradient(90deg,var(--ink) 50%,var(--fade));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 /* hero metric: a gold serif number with a small slate label underneath */
-.hero-n{font-family:var(--font-display);font-size:56px;font-weight:400;line-height:1.15;letter-spacing:-.01em;color:var(--accent)}
+.hero-n{font-family:var(--font-display);font-weight:var(--w-display);font-size:48px;line-height:1.15;letter-spacing:-.01em;color:var(--accent)}
 .hero-l{font-size:var(--t-cap);color:var(--muted)}
 @media (forced-colors:active){.hl{background:none;-webkit-text-fill-color:currentColor}}
 
@@ -95,7 +95,7 @@ footer a{color:var(--muted)}
    .lv-card   the one card: a step lighter than the page, with no border
    .lv-list   rows on the page itself, split by a faint line. Use it before reaching for another card
    .lv-state  loading, empty and error messages: what happened, then one thing to do */
-.lv-title{margin:0;font-family:var(--font-display);font-size:var(--t-title);font-weight:400;line-height:1.1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.lv-title{margin:0;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
 .lv-card{background:var(--card);border:1px solid transparent;border-radius:var(--r)}
 .lv-list>*+*{border-top:1px solid var(--line)}
 /* a thin progress bar: what is done fills in gold */
@@ -106,7 +106,7 @@ footer a{color:var(--muted)}
 .lv-state p{margin:0;font-size:var(--t-sm);color:var(--muted);text-wrap:pretty}
 .lv-state .btn-s{margin-top:16px}
 @media (min-width:1000px){
-  .lv-title{font-size:56px}
+  .lv-title{font-size:48px}
   .wrap.wide{max-width:1120px;padding-left:24px;padding-right:24px}  /* screens with two columns */
 }
 
@@ -124,7 +124,7 @@ footer a{color:var(--muted)}
    .lv-seg      progress in steps, such as questions in a check: one <i> per step, .on when it's done
    .lv-choices  a panel of .lv-choice rows to pick from: .lv-choice-t (<b> and <span>), then a chevron
    .lv-text     a text button, for anything that isn't the filled or the one outlined button of a screen */
-.lv-display{margin:0;font-family:var(--font-display);font-size:var(--t-display);font-weight:400;line-height:1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.lv-display{margin:0;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-display);line-height:1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
 .lv-lead{max-width:40ch;margin:16px 0 0;text-wrap:pretty}
 .lv-panel{padding:var(--pad);background:var(--card);border:1px solid transparent;border-radius:var(--r)}
 .lv-hero{margin:24px 0 0}
@@ -143,7 +143,7 @@ body:has(.lv-beam){overflow-x:clip}
 .wrap:has(.lv-beam){overflow-x:visible}
 .wrap:has(.lv-beam) .gear{background:var(--bg)}  /* stays clear where the light passes */
 .lv-stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.lv-num{font-family:var(--font-display);font-size:var(--t-num);line-height:1;letter-spacing:-.01em;color:var(--ink)}
+.lv-num{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-num);line-height:1;letter-spacing:-.01em;font-variant-numeric:normal;color:var(--ink)}
 .lv-meter{height:12px;border-radius:999px;overflow:hidden;background:var(--card2)}
 .lv-meter>div{height:100%;border-radius:999px;background:var(--accent);transform:translateX(calc((var(--p,0) - 1)*100%));transition:transform .6s var(--ease)}
 .lv-seg{display:flex;gap:4px}
@@ -158,15 +158,15 @@ body:has(.lv-beam){overflow-x:clip}
 .lv-choice-t{display:flex;flex-direction:column;flex:1;min-width:0;font-size:var(--t-sm);color:var(--muted)}
 .lv-choice-t b{font-size:var(--t-md);font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .lv-choice[aria-pressed="true"]>span{color:var(--ink)}
-.lv-code{font-family:"Inter Code",Inter,sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.lv-code{font-weight:600;font-feature-settings:"ss09"}
 .lv-check{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-items:center;width:24px;height:24px;margin:0;border:1px solid var(--field);border-radius:4px;background:var(--bg);cursor:pointer}
 .lv-check::after{content:"";width:6px;height:11px;margin-top:-3px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0}
 .lv-check:checked{background:var(--ink);border-color:var(--ink)}.lv-check:checked::after{opacity:1}
 /* short phones: keep the main button in reach */
-@media (max-height:700px) and (max-width:999px){:root{--t-num:64px}.lv-hero{margin-top:8px}.lv-land{margin-top:24px}}
+@media (max-height:700px) and (max-width:999px){:root{--t-num:56px}.lv-hero{margin-top:8px}.lv-land{margin-top:24px}}
 @keyframes lv-fade{from{opacity:0}}
 @media (min-width:1000px){
-  :root{--t-display:96px}
+  :root{--t-display:80px}
   .lv-hero{display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:96px;align-items:start;margin:0;padding-top:max(64px,22svh)}
   .lv-hero .lv-display{max-width:none;padding-top:24px}.lv-hero .lv-lead{max-width:40ch}
   .lv-land{margin:0}

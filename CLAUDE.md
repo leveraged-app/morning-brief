@@ -21,8 +21,7 @@ This comes before every other design note in this file.
 Jack's rule of January 1, 2027, for every screen, old and new. Never use:
 1. Decorative tags, pills or badge chips. One filled and one outlined pill button per screen is fine; anything extra is a text link (`.lv-text`).
 2. Lots of italics.
-3. A new headline font without Jack's say-so. Headlines stay Instrument Serif, set once as `--font-display` in `theme.css`. Jack may move to
-   Akira Expanded, which needs a paid web licence first. Don't add or download its files until he says he has it.
+3. A new font without Jack's say-so. Headlines are Satoshi (`--font-display`) and everything else is Geist (`--font-body`), both set once in `theme.css`.
 4. Tight letter-spacing: headlines no tighter than -.01em, everything else 0.
 5. Over-detailed screens.
 6. Dividers where space would do.
@@ -36,7 +35,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
 14. Dithering.
 15. ASCII art.
 16. Squircles or mixed corners. Cards 16 px, parts inside them 12 px, buttons fully round.
-17. Monospace fonts. Codes use Inter with a slashed zero (`.lv-code`).
+17. Monospace fonts. Codes use Geist with a slashed zero (`.lv-code`).
 18. ALL CAPS labels.
 19. Gradient backgrounds. The one exception is the gold beam on sign-in.
 20. Full stops at the end of titles, headings and button labels.
@@ -163,8 +162,9 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
   Small icons only, never fills, borders or text (see the top rule). Bull/bear cases, errors and delete buttons stay neutral.
 
-**The restyle (in progress, see `plans/restyle.md`).** Jack's brief of January 1, 2027. Sign-in, Learn and Today are done, and the other screens follow one at
+**The restyle (in progress, see `plans/restyle.md`).** Jack's brief of January 1, 2027. Sign-in, Learn, Today and Network are done, and the other screens follow one at
 a time after he approves each. Where it differs from older notes here, it wins. On restyled screens:
+- **The focus ring** is for people using a keyboard, and is plain ink, never gold.
 - **Shared parts** (in `theme.css`, each explained there): `.lv-hero`, `.lv-display`, `.lv-lead`, `.lv-land` and `.lv-beam` for sign-in;
   `.lv-panel`, `.lv-stat`, `.lv-num`, `.lv-meter`, `.lv-seg`, `.lv-choices` and `.lv-choice` for cards, numbers, progress and pickers;
   `.lv-text` (a text link that acts as a button), `.lv-check` and `.lv-code` (slashed zeros). Onboarding must use these.
@@ -184,7 +184,7 @@ a time after he approves each. Where it differs from older notes here, it wins. 
 - The lead market chart (`lead_chart()` in `brief.py`): one plain line ending in a green or red dot, with the first and last date. The other markets are rows with no chart.
 - The older `.beam` is only still used on Network's profile set-up until that page is redesigned.
 - **Network (signed in):** the headline is your league place ("4th in Silver", `loadRank()`), and your picture opens your profile. Lists are
-  rows on the page (`.lv-list`), and your own row is grey with a gold place. `show()` draws a section and keeps only its first main button
+  rows on the page (`.lv-list`) split by space, not lines, and your own row is grey with a gold place. Actions inside rows are icons or `.lv-text`, never outlined buttons. `show()` draws a section and keeps only its first main button
   gold (`oneMain()`), so put the most important action first. `note()` is the empty state and `failed()` the error state, with Try again.
   On a computer the sections sit on the left. Cheers people gave always show; "Cheer" opens all four.
 - **Badges** show the number reached (`m` in `BADGES`) or a line icon from `MARKS`, never an emoji. Tapping one says how it's earned.
@@ -197,14 +197,15 @@ a time after he approves each. Where it differs from older notes here, it wins. 
 
 **Profile covers** use the muted `--cover-*` variables in `theme.css`, and nothing else does.
 
-**Fonts.** Only these two, self-hosted in `docs/assets/fonts/` (declared in `theme.css`, preloaded in every page's head,
-`font-display:block` so a system font never flashes first). Never name another font in a page. The Inter file includes the
-symbols ▲ ▼ ← → ↗ ✓ ✗; any other symbol would fall back to the phone's own font, so use an SVG icon instead.
-- **Instrument Serif** (400): major screen titles (`.hl`), rank promotion banners and hero numbers (`.hero-n`), such as a
-  streak `14d`, a multiple `14.2x` or XP `+250`. Always written as `var(--font-display)`. Hero numbers are gold with a small slate label
-  underneath (`.hero-l`).
-- **Inter** (400 and 600): everything else, including posts, questions, answers, buttons and navigation. Use
-  `font-variant-numeric:tabular-nums` for inline data, timers and leaderboard tables.
+**Fonts.** Only these two (Jack's choice, January 1, 2027). Never name another font in a page; use the two variables.
+- **Satoshi** (`--font-display`, weight `--w-display`, 500): screen titles, rank banners and hero numbers, such as a streak `14d`, a multiple
+  `14.2x` or XP `+250`. Hero numbers are gold with a small slate label underneath (`.hero-l`), and use its natural digit spacing.
+  **Never commit or download its files:** the licence is free for commercial use but doesn't allow re-hosting, and this repo is public.
+  `theme.js` loads it from Fontshare's own address, without holding up the page. Headlines show in Geist until it arrives, or if Fontshare is down.
+- **Geist** (`--font-body`, 400 and 600): everything else. Self-hosted in `docs/assets/fonts/` (`geist.woff2`, and `geist-ext.woff2` for
+  rarer accents), cut down from Vercel's v1.10.0 release, with its licence in `OFL.txt` beside them. Preloaded in every page's head.
+  Use `font-variant-numeric:tabular-nums` for data, timers and tables. Codes use its own slashed zero (`.lv-code`, feature `ss09`).
+  The file includes ▲ ▼ ← → ↗; any other symbol would fall back to the phone's own font, so use an SVG icon instead.
 
 **Cards:** 16 px radius (12 px for parts inside), a plain fill, no border, 16–24 px padding.
 
@@ -215,7 +216,7 @@ bull is the logo: `logo.svg`, the small gold bull-head mark in the header (`.mar
 app icon. The bull character in `VIDEOS.md` is for videos only.
 
 **Celebration screens** (streak, daily goal, badge, chest) all use `celebrate()` in `learn.html`: a gold hero number, a small slate
-label if the number needs one, a serif title, one line of text and one button at the bottom. No confetti, emoji or pictures. When several queue up, the backdrop and button stay and only the content
+label if the number needs one, a title, one line of text and one button at the bottom. No confetti, emoji or pictures. When several queue up, the backdrop and button stay and only the content
 crossfades.
 
 **Also**
@@ -255,9 +256,9 @@ crossfades.
 18. The app icon and favicon are the gold bull-head mark on obsidian, readable at small sizes.
 19. **Visual hierarchy**: each screen has one clear main thing and one main action. Make it the biggest and
     boldest; everything else steps down in size, weight and contrast.
-20. **Type scale**, use only these sizes. Inter: 14 (captions and secondary, the smallest), 16 (body), 20 (card and
-    section titles), 24 (quiz questions, market prices). Instrument Serif: 24 (deal values, interview line), 40 (titles, 56 on a computer),
-    72 (the one hero number). Older screens still use 11, 12, 32 and 56 until they are redesigned. Thousands get commas.
+20. **Type scale**, use only these sizes. Geist: 14 (captions and secondary, the smallest), 16 (body), 20 (card and
+    section titles), 24 (quiz questions, market prices). Satoshi: 24 (interview line), 32 (titles, 48 on a computer),
+    72 (the one hero number). Sign-in's headline and finish numbers scale with the screen (`--t-display`, `--t-win`). Thousands get commas.
 21. **Full-bleed hero** only where it earns it: the landing page
     and the Today headline. Everywhere else, use normal padded content.
 22. **Layered glass** (frosted blur) only on things that float above content: the tab bar, sticky headers and

@@ -1,6 +1,6 @@
 # Restyle: design and plan
 
-**Status:** Jack approved stage 1 (sign-in and Learn) on January 1, 2027. Its clean-up and stage 2 (Today) are ready for his review.
+**Status:** Jack approved stage 1 (sign-in and Learn) on January 1, 2027. He approved its clean-up and stage 2 (Today) the same day. Stage 3 (Network) and the new fonts are ready for his review.
 **Spec:** Jack's restyle brief, January 1, 2027. Where older design notes disagree with it, the brief wins. His "no AI design slop" list (in `CLAUDE.md`) came after it and wins over both.
 
 **Goal:** match the mood of Jack's reference (near-black, thin borders, big tight headlines, cards led by one number, pill
@@ -51,7 +51,9 @@ Green and red only for answers and market moves. Animations use only opacity and
 - [x] **Clean-up of stage 1** against the "no AI design slop" list, checked by script on every sign-in and Learn screen.
 - [x] **2. Today**, including the day pages (made by `brief.py`). Checked the same way, plus opening every section, the daily
   check, its XP, and days with no written brief.
-- [ ] **3. Network** (signed in)
+- [x] **New fonts** on every screen: Satoshi for headlines and big numbers, Geist for everything else, with the big sizes stepped down to match.
+- [x] **3. Network** (signed in). Checked the same way, plus every button, the empty and error screens, and the page before `sql/03` is run.
+  Tested on a stand-in for Supabase, never the live one.
 - [ ] **4. Archive**
 - [ ] **5. Settings**
 - [ ] **6. Terms and Privacy**, then remove shared parts nothing uses any more
