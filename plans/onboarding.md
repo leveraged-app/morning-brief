@@ -1,7 +1,7 @@
 # Plan: onboarding, sign-in, school and club verification
 
 **Status:** approved December 31, 2026. Step 1 (email codes) is built. Step 2 has started: the intro, Log in, Create account and code
-screens are in `docs/start.html`, waiting for Jack's approval. The rest waits for that.
+screens in `docs/start.html` are approved, and the Welcome screen there is waiting for Jack's approval. The rest waits for that.
 The setup checklist and build steps are also in `ROADMAP.md`, Phase 4.5.
 
 **Goal:** new users never wonder what to do. Every screen has one obvious next action, for people who are distracted,
@@ -102,7 +102,14 @@ resumes at the same step.
 - **This isn't a security lock.** The site's files are public, so a technical person could still read lessons without an account.
 
 **Changed January 1, 2027, by Jack:**
-- A short logo intro replaces the Welcome screen. It plays once.
+- A short logo intro plays once, then **Welcome** (`start.html`), so nobody lands on a form with no context. A phone shows the app
+  working in a 12-second loop: Today, a lesson answered right, then the streak and league place going up. The numbers and names are
+  made up, and the market one says "Sample day". One caption and three dots follow along, with "Get started" (Create account) and
+  "I already have an account" (Log in) underneath.
+  - Picking a dot or swiping stops the loop on that part. It also stops while the tab is hidden. With reduced motion, the three parts are still pictures to swipe.
+  - People who have signed in on this device skip Welcome and see Log in.
+  - The captions only promise what exists: the brief comes on weekdays, and PE and S&T join the lessons caption when their lessons do.
+- Jack approved the intro, Log in, Create account and code screens. Google's button uses its official "G" and button colours.
 - "Log in" and "Create account" are separate views. Create account asks for name, email and the 16+/Terms box together, so screen 4 is gone.
 - There are six tracks: Investment Banking, Private Equity, Sales & Trading, Consulting, Accounting and Equity Research. Private Equity and
   Sales & Trading say "Lessons coming soon" until their lessons are added.
