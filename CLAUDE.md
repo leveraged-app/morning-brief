@@ -39,8 +39,9 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
 18. ALL CAPS labels.
 19. Gradient backgrounds. The one exception is the gold beam on sign-in.
 20. Full stops at the end of titles, headings and button labels.
-21. Emoji, anywhere: not as icons, reactions, badges or decoration. Use a line icon from the app's own set (see "Icons"). `tests/test_icons.py` fails if one
-    comes back. The only emoji in the app are ones people type in their own names and bios.
+21. Emoji, with one exception Jack chose because it feels more human: the four cheers on the Feed (🔥 👏 🐂 💯), on the cheer buttons and in the "cheered you on"
+    line, and nowhere else. Everything else is a line icon from the app's own set (see "Icons"). `tests/test_icons.py` fails if any other emoji appears.
+    People can still type emoji in their own names and bios.
 
 ## How the app is built
 - **Static site on GitHub Pages**, published from the `docs/` folder:
@@ -164,7 +165,7 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
   Small icons only, never fills, borders or text (see the top rule). Bull/bear cases, errors and delete buttons stay neutral.
 
-**The restyle (in progress, see `plans/restyle.md`).** Jack's brief of January 1, 2027. Sign-in, Learn, Today, Network and Archive are done, and the other screens follow one at
+**The restyle (in progress, see `plans/restyle.md`).** Jack's brief of January 1, 2027. Sign-in, Learn, Today, Network, Archive and Settings are done, and the other screens follow one at
 a time after he approves each. Where it differs from older notes here, it wins. On restyled screens:
 - **The focus ring** is for people using a keyboard, and is plain ink, never gold.
 - **Shared parts** (in `theme.css`, each explained there): `.lv-hero`, `.lv-display`, `.lv-lead`, `.lv-land` and `.lv-beam` for sign-in;
@@ -174,7 +175,9 @@ a time after he approves each. Where it differs from older notes here, it wins. 
 - **Gold only for** the main button, the one key number or bar, streaks, the active tab and top tiers. Other progress is plain ink.
 - **Text is 14 px or larger**, never below weight 400. Button labels never wrap. Full-height screens use `svh`.
 - **Learn** opens at the top with today's XP (`dayCard()`), and "Start lesson" starts the lesson marked with the gold ring on the path.
-- **Every page needs** a title, a description and the preview image `assets/social.png` (1200 × 630). Sign-in, Learn and the pages `brief.py` makes have them so far.
+- **Every page needs** a title, a description and the preview image `assets/social.png` (1200 × 630). Every page but Terms and Privacy has them so far.
+- **Settings:** one card per section. Rows are `.lv-choice` and the whole row is the button. Delete account is a small text link that asks twice, so it can't be
+  set off by accident. The only main button is "Join" when signed out (or "Try again" when the account didn't load).
 - **Archive:** one line under the title says what the numbers are. Days with a written brief show a bold headline with the date under it. Days with only numbers
   are smaller and grey. Dates leave out the year (`data-noyear`), because the month heading has it.
 - **Today:** rows are split by space, not lines. Each fact appears once: no story tags, counts or "compared with" notes.
@@ -212,8 +215,10 @@ a time after he approves each. Where it differs from older notes here, it wins. 
   The file includes ▲ ▼ ← → ↗; any other symbol would fall back to the phone's own font, so use an SVG icon instead.
 
 **Icons:** one set of line icons: 24 × 24 box, `fill="none"`, `stroke="currentColor"`, width 2, round ends, drawn at 20 px. Muted grey by default, ink when
-picked, gold only for streaks and the active tab. They sit in the page's own code (`line()`, `POST_ICONS`, `MARKS` and `RX` in `network.html`, `ICON` in
-`learn.html`, `TAB_ICONS` in `brief.py`). The four cheers are `RX`: On fire, Well done, Bullish and On target. Their keys (`fire, clap, bull, hundred`)
+picked, gold only for streaks and the active tab. They sit in the page's own code (`line()`, `POST_ICONS` and `MARKS` in `network.html`, `ICON` in
+`learn.html`, `TAB_ICONS` in `brief.py`).
+
+**Cheers:** `RX` in `network.html`, the only emoji in the app. The buttons are grey until you pick one. Their keys (`fire, clap, bull, hundred`)
 are saved in the database, so never rename those.
 
 **Cards:** 16 px radius (12 px for parts inside), a plain fill, no border, 16–24 px padding.
@@ -246,7 +251,7 @@ crossfades.
 
 ## Polish rules (so the app doesn't look AI-made)
 1. Left-align body text and cards; centre only celebration screens.
-2. One icon set (same stroke weight and style), and no emoji.
+2. One icon set (same stroke weight and style). The only emoji are the four Feed cheers.
 3. Real content: show real users' names, never placeholder names or stock photos.
 4. Colour comes last: build hierarchy with size, weight and slate first, then gold where the design system allows it.
 5. Titles fit on one line (truncate with an ellipsis if needed).

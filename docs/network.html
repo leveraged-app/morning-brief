@@ -182,7 +182,8 @@
 .reacts.open{flex:1 0 100%;order:1;margin:0;padding:0 0 8px}
 .rx{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:0;background:none;cursor:pointer;transition:transform .1s}
 .rx:active{transform:scale(.92)}
-.rx span,.cheer-i{display:flex;gap:4px;flex:none;color:var(--muted)}.rx svg,.cheer-i svg{width:20px;height:20px}.rx.on span{color:var(--ink)}
+.rx span,.cheer-i{flex:none;font-size:var(--t-md);line-height:1}
+.rx span{filter:grayscale(1)}.rx.on span{filter:none}  /* grey until you pick one */
 .rx b{font-size:var(--t-sm);font-weight:600;color:var(--ink)}
 .rx.on{background:var(--card2)}
 .rx.say{font-size:var(--t-sm);font-weight:600;color:var(--ink)}
@@ -954,17 +955,15 @@ function groupFeed(rows){
   }
   return out;
 }
-// The four cheers: what each is called and its icon. The keys are what the database saves
-const RX = {fire: ["On fire", POST_ICONS.streak], clap: ["Well done", line('<path d="M7 11v9H4v-9zM7 11l4-8c1.7 0 3 1.3 3 3v3h4.5a2 2 0 0 1 2 2.3l-1.1 7a2 2 0 0 1-2 1.7H7"/>')],
-  bull: ["Bullish", line('<path d="M2 4c0 3.5 2.5 5 6 5h8c3.5 0 6-1.5 6-5M7 9l1.5 8.5c.3 2 1.6 3.5 3.5 3.5s3.2-1.5 3.5-3.5L17 9M10.5 17h3"/>')],
-  hundred: ["On target", line('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>')]};
+// The four cheers: what each is called and its emoji, the only emoji in the app. The keys are what the database saves
+const RX = {fire: ["On fire", "🔥"], clap: ["Well done", "👏"], bull: ["Bullish", "🐂"], hundred: ["On point", "💯"]};
 function reactBar(a){
   let mine = a.mine || null, saved = mine, busy = false; const counts = Object.assign({}, a.reactions || {});
   const bar = el("div", {class:"reacts", role:"group", "aria-label":"Cheer this post"});
   // Cheers people gave always show. The full set opens when you want to add one
   const say = el("button", {class:"rx say", type:"button", "aria-expanded":"false", onclick: () => open(!bar.classList.contains("open"))}, "Cheer");
   const open = v => { bar.classList.toggle("open", v); say.setAttribute("aria-expanded", v ? "true" : "false"); say.textContent = v ? "Close" : "Cheer"; draw(); };
-  const btns = Object.entries(RX).map(([k, [name, icon]]) => { const n = el("b", {}), b = el("button", {class:"rx", type:"button", title: name, onclick: () => { const was = mine; set(mine === k ? null : k); open(false); if (b.hidden) say.focus({preventScroll:true}); if (was === k) toast("Cheer removed", () => set(was)); }}, el("span", {"aria-hidden":"true", html: icon}), n); return {k, n, b, name}; });
+  const btns = Object.entries(RX).map(([k, [name, icon]]) => { const n = el("b", {}), b = el("button", {class:"rx", type:"button", title: name, onclick: () => { const was = mine; set(mine === k ? null : k); open(false); if (b.hidden) say.focus({preventScroll:true}); if (was === k) toast("Cheer removed", () => set(was)); }}, el("span", {"aria-hidden":"true"}, icon), n); return {k, n, b, name}; });
   function draw(){
     btns.forEach(({k, n, b, name}) => { const c = counts[k] || 0, on = mine === k; n.textContent = c || ""; n.hidden = !c; b.hidden = !c && !on && !bar.classList.contains("open");
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", name + ", " + c); });
@@ -999,7 +998,7 @@ async function tabFeed(box){
   const fresh = (cheers || []).filter(c => new Date(c.created_at).getTime() > seen);
   try { if (cheers && cheers.length) localStorage.setItem(seenKey, String(new Date(cheers[0].created_at).getTime())); } catch (e) {}
   const what = c => ["streak", "badge", "club"].includes(c.kind) ? c.kind : "lesson", people = [...new Set(fresh.map(c => c.display_name))], n = people.length;
-  const strip = n ? el("p", {class:"cheered"}, el("span", {class:"cheer-i", "aria-hidden":"true", html: [...new Set(fresh.map(c => (RX[c.emoji] || RX.clap)[1]))].join("")}),
+  const strip = n ? el("p", {class:"cheered"}, el("span", {class:"cheer-i", "aria-hidden":"true"}, [...new Set(fresh.map(c => (RX[c.emoji] || RX.clap)[1]))].join(" ")),
     el("span", {}, el("b", {}, people[0] + (n === 2 ? " and " + people[1] : n > 2 ? " and " + (n - 1) + " others" : "")), " cheered " + (new Set(fresh.map(what)).size === 1 ? "your " + what(fresh[0]) : "you on"))) : null;
   const posts = groupFeed(data || []);
   let oldest = (data || []).length ? data[data.length - 1].id : null;
