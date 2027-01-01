@@ -1168,6 +1168,9 @@ function finish(){
 }
 settleJoined();
 home();
+// Straight from set-up (learn.html#first): open question 1 of the first lesson, with nothing in between
+if(location.hash==="#first"){ history.replaceState(null,"",location.pathname);
+  const u=S.track&&S.goal&&unitsFor(S.track).find(x=>x.level===S.level&&x.lessons.some(l=>!S.done[l.id])); if(u) startLesson(u,u.lessons.find(l=>!S.done[l.id])); }
 let synced=sbSync();
 // Coming back with the phone's Back button can show this page as it was: pick up what changed on the other pages
 addEventListener("pageshow",e=>{ if(e.persisted&&!inLesson&&!document.querySelector(".celebrate,.done-card")){ S=fresh(); settleJoined(); home(true); synced=sbSync(); } });

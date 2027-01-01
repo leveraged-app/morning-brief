@@ -1,0 +1,55 @@
+// Decides who needs to log in or join before using a page, and keeps each person's progress apart on a shared phone.
+// It runs before the page draws. Load it in the head after theme.js and ui.js. Terms and Privacy don't load it.
+(function(){
+  var LEARN="leveraged-learn-v1", START="lev-start", SETUP="lev-setup", NOTICE="lev-notice", DAYS=14;
+  var here=document.currentScript.src, root=new URL("../",here), page=(location.pathname.split("/").pop()||"index.html");
+  function get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+  function put(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v)); return true; }catch(e){ return false; } }
+  function flag(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  // Who is signed in here, or null. Supabase keeps it in this phone's storage
+  function user(){ var s=get("sb-dhgkaxebqwqoqdjmrkqi-auth-token"); return s&&s.user&&typeof s.user.id==="string"?s.user.id:null; }
+
+  // Shared phones: if the progress here belongs to someone else, put it away under their name and bring out this person's.
+  // Nothing is deleted. Progress with no name on it was made without an account, so it goes to whoever joins first
+  function use(id){
+    var s=get(LEARN); if(!s||!s.owner||s.owner===id) return;
+    if(!put(LEARN+":"+s.owner,s)) return;
+    put(LEARN,get(LEARN+":"+id)||{owner:id}); put(LEARN+":"+id,null);
+  }
+  function own(id){ use(id); var s=get(LEARN)||{}; if(s.owner!==id){ s.owner=id; put(LEARN,s); } }
+  window.LevGate={use:use,own:own};
+  if(page==="start.html") return;
+
+  var id=user(), setup=get(SETUP), s=get(LEARN)||{};
+  function start(q){ var j=new URLSearchParams(location.search).get("join"); if(j) put("lev-join",j.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6)); location.replace(new URL("start.html"+(q||""),root)); }
+  if(id){ if(setup&&setup.uid===id) return start();   // still has set-up questions to answer
+    put(START,"member"); own(id); return; }
+  var used=s.xp>0||s.track||Object.keys(s.done||{}).length;
+  if(flag(START)==="member") return start("?login");
+  if(!used) return start();
+
+  // ---------- used the app without an account: 14 days to save the progress, asked at most once a day ----------
+  function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  var n=get(NOTICE), today=iso(new Date());
+  if(!n||!/^\d{4}-\d{2}-\d{2}$/.test(n.from)) n={from:today};
+  var end=new Date(n.from+"T12:00"); end.setDate(end.getDate()+DAYS); var over=today>=iso(end);
+  if(!over&&n.seen===today) return;
+  function ask(){
+    var U=window.LevUI, days=U?U.liveStreak(s):0, d=document.createElement("dialog"), css=document.createElement("style");
+    css.textContent=".lev-save{width:100%;max-width:none;height:100svh;max-height:none;margin:0;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));border:0;background:var(--bg);color:var(--ink)}"
+      +".lev-save>div{display:flex;flex-direction:column;max-width:448px;min-height:100%;margin:0 auto}.lev-save .brand{min-height:48px}"
+      +".lev-save h1{margin-top:auto;outline:none}.lev-save .btn{margin-top:auto}.lev-save .lv-text{margin:8px auto 0;min-height:48px}.lev-save[open]{animation:lv-in var(--mid) var(--ease)}";
+    d.className="lev-save"; d.setAttribute("aria-labelledby","lev-save-t");
+    d.innerHTML='<div><div class="brand"><span class="mark" aria-hidden="true"></span>Leveraged</div><h1 class="lv-display" id="lev-save-t" tabindex="-1" autofocus></h1><p class="lv-lead"></p><a class="btn">Save my progress</a></div>';
+    var h=d.querySelector("h1"), b1=document.createElement("span"); b1.style.whiteSpace="nowrap"; b1.textContent=days+"-day";
+    if(days>1) h.append("Keep your ",b1," streak"); else h.textContent=s.xp>0?"Keep your "+Number(s.xp).toLocaleString("en-CA")+" XP":"Keep your progress";
+    d.querySelector("p").textContent=over?"You now need a free account to keep learning. Everything on this phone comes with you."
+      :"Make a free account by "+end.toLocaleDateString("en-CA",{month:"short",day:"numeric"})+" to keep learning. Everything on this phone comes with you.";
+    d.querySelector("a").href=new URL("start.html?save",root);
+    d.addEventListener("cancel",function(e){ if(over) e.preventDefault(); });
+    d.addEventListener("close",function(){ if(over) d.showModal(); else d.remove(); });
+    if(!over){ var b=document.createElement("button"); b.className="lv-text"; b.type="button"; b.textContent="Later"; b.onclick=function(){ d.close(); }; d.firstChild.append(b); }
+    document.head.append(css); document.body.append(d); d.showModal(); n.seen=today; put(NOTICE,n);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",ask); else ask();
+})();
