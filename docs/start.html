@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0E14">
+<title>Leveraged: Log in or create an account</title>
+<meta name="description" content="Short finance lessons, a daily market brief and weekly leagues with friends. Free for students.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Leveraged">
+<meta property="og:title" content="Learn finance in minutes a day">
+<meta property="og:description" content="Short finance lessons, a daily market brief and weekly leagues with friends. Free for students.">
+<meta property="og:url" content="https://leveraged-app.github.io/morning-brief/start.html">
+<meta property="og:image" content="https://leveraged-app.github.io/morning-brief/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leveraged: learn finance in minutes a day">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>
+// The short logo intro plays once, before anything else is drawn. Skipped for anyone who has used the app here, and with reduced motion
+try { if (!localStorage.getItem("lev-start") && !localStorage.getItem("leveraged-learn-v1") && !/[#&?](error|access_token|code)=/.test(location.href) && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.className = "intro"; } catch (e) {}
+</script>
+<script src="assets/theme.js?v=20270101f"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270101f">
+<script src="assets/ui.js?v=20270101f"></script>
+<style>
+/* Colours, buttons, the headline, the light and the card live in assets/theme.css */
+.appbar{justify-content:flex-start;gap:8px;margin:0}
+.back{margin:0 -8px 0 -12px;padding:0;border:0;background:none;cursor:pointer}
+.wrap{display:flex;flex-direction:column;min-height:100svh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.lv-hero{margin-top:8px}
+/* the card stays where it is when the words above it change */
+#head{display:flex;flex-direction:column;justify-content:flex-end;min-height:168px}
+#head h1{outline:none}
+#head b{font-weight:600;overflow-wrap:anywhere}
+.field{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.field>label{font-size:var(--t-sm);font-weight:600}
+.in{position:relative}
+.in svg{position:absolute;left:16px;top:18px;width:20px;height:20px;color:var(--muted);pointer-events:none}
+.input{display:block;width:100%;min-height:56px;padding:0 16px 0 48px;border:1px solid var(--field);border-radius:var(--r-in);background:var(--bg);font-size:16px}
+.input:focus{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:0}
+.input:-webkit-autofill{-webkit-text-fill-color:var(--ink);box-shadow:inset 0 0 0 99px var(--bg)}
+.help{font-size:var(--t-sm);color:var(--muted)}
+/* what went wrong, in words, under the thing to fix */
+.bad{display:flex;gap:8px;font-size:var(--t-sm);font-weight:600}
+.bad svg,.msg svg{flex:none;width:20px;height:20px}
+.agree{display:flex;align-items:flex-start;gap:12px;min-height:44px;margin:0 0 16px;font-size:var(--t-sm);cursor:pointer}
+.agree .lv-check{margin-top:-1px}
+/* one calm message for anything else, good or bad */
+.msg{display:flex;gap:12px;margin:0 0 16px;padding:16px;border-radius:var(--r-in);background:var(--card2);font-size:var(--t-sm);text-wrap:pretty}
+.btn[aria-busy="true"]{pointer-events:none}
+.spin{width:20px;height:20px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.or{display:flex;align-items:center;gap:16px;margin:16px 0;font-size:var(--t-sm);color:var(--muted)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line2)}
+.social{display:flex;justify-content:center;gap:16px}
+.social button{display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border:0;border-radius:var(--r-in);background:var(--card2);cursor:pointer;transition:transform .1s,opacity .1s}
+.social button:active{transform:scale(.94);opacity:.8}
+.social svg{width:20px;height:20px}
+#swap{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 8px;margin:8px 0 0;font-size:var(--t-sm);color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin:8px 0 0}
+.more>div:empty{display:none}
+.more .lv-text{font-variant-numeric:tabular-nums}
+.more p{flex-basis:100%;margin:8px 0 0;font-size:var(--t-sm);color:var(--muted)}
+footer{margin:auto 0 0;padding-top:24px}footer .flinks{margin:0}
+.slide{animation:lv-side var(--mid) var(--ease) backwards}
+/* the intro: the logo arrives once, then moves up to its place in the header */
+#intro{display:none}
+.intro #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg)}
+#intro .mark{width:96px;height:96px;animation:arrive .4s var(--ease) backwards}
+@keyframes arrive{from{opacity:0;transform:scale(.8)}}
+.intro .lv-beam{animation-play-state:paused}
+.intro .brand .mark{visibility:hidden}
+/* six boxes drawn under one real, see-through input, so paste, code autofill and the keyboard all work as usual */
+.otp{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:384px}
+.otp i{display:flex;align-items:center;justify-content:center;height:56px;border:1px solid var(--field);border-radius:var(--r-in);background:var(--card);font-size:var(--t-xl);font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
+.otp i.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.otp input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:var(--r-in);outline:none;background:none;font-size:16px;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;cursor:text}
+.otp input::selection{background:transparent}
+.otp input:-webkit-autofill{transition:background-color 99999s}
+.otp:has(input:disabled) i{border-color:var(--line)}
+@media (max-width:359px){.otp{gap:4px}.lv-panel{padding:16px}}
+@media (max-height:700px) and (max-width:999px){#head{min-height:128px}}
+@media (min-width:1000px){
+  #head{display:block;min-height:0}
+  .lv-hero{padding-top:max(48px,14svh)}
+}
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true"><span class="mark"></span></div>
+<div class="wrap wide">
+  <div class="appbar"><button class="back" id="back" type="button" aria-label="Back" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="brand"><span class="mark" aria-hidden="true"></span>Leveraged</div></div>
+  <main class="lv-hero">
+    <div id="head"></div>
+    <div class="lv-land"><div class="lv-beam" aria-hidden="true"></div><div class="lv-panel"><div id="card"></div></div><div id="swap"></div></div>
+  </main>
+  <footer>For education only, not investment advice.<span class="flinks"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:leveragedbrief@gmail.com">Contact</a></span></footer>
+</div>
+
+<script src="vendor/supabase-js-2.121.0.js"></script>
+<script>
+const SB_URL = "https://dhgkaxebqwqoqdjmrkqi.supabase.co";
+const SB_KEY = "sb_publishable_vXGHGR5nhC8sl6qeEr0rKw_339O-zOh";
+// Sign-in bot check (Cloudflare Turnstile), the same public site key as network.html. Empty = off.
+const TURNSTILE_SITE_KEY = "";
+// CODE_MINUTES must match "Email OTP expiration" in Supabase (600 seconds). RESEND_SECONDS is Supabase's wait between emails.
+const CODE_MINUTES = 10, RESEND_SECONDS = 60;
+const AFTER = "network.html";   // where a signed-in person goes next
+// "seen" = the intro has played, "member" = someone has signed in on this device, so Log in comes first
+const SEEN_KEY = "lev-start", CODE_KEY = "lev-code";
+
+// A sign-in link that has expired or was already used comes back with an error in the address
+const badLink = /[#&?]error(_code|_description)?=/.test(location.href);
+if (badLink) history.replaceState(null, "", location.pathname);
+let sb = null;
+try { sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}}); } catch (e) { sb = null; }
+
+// ---------- helpers ----------
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") n.className = v;
+    else if (k === "html") n.innerHTML = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; n.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return n;
+}
+// Tidy text people type: no angle brackets, control or invisible characters, single spaces (sql/01 checks the same)
+function clean(v, max){ return String(v || "").normalize("NFC").replace(/[<>\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "").replace(/\s+/g, " ").trim().slice(0, max); }
+const {still: reduceMotion} = LevUI;
+const $ = id => document.getElementById(id);
+const line = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
+const ICON = {
+  person: line('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'),
+  mail: line('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 8l9 6 9-6"/>'),
+  alert: line('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/>'),
+  check: line('<circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.700 2.700L16 9.500"/>'),
+  google: line('<path d="M18.400 6.200A8.600 8.600 0 1 0 20.600 12H12.500"/>')
+};
+const icon = k => el("span", {html: ICON[k], style:"display:contents"});
+function seen(v){ try { if (localStorage.getItem(SEEN_KEY) !== "member") localStorage.setItem(SEEN_KEY, v); } catch (e) {} }
+function member(){ try { return localStorage.getItem(SEEN_KEY) === "member"; } catch (e) { return false; } }
+
+// What has been typed so far, so nothing is lost when switching screens
+const typed = {name:"", email:"", agree:false};
+// The address a code went to and when, for this tab only, so opening the email app doesn't lose the code screen
+let lastCode = null;
+function codeSent(){
+  let c = lastCode; try { c = c || JSON.parse(sessionStorage.getItem(CODE_KEY)); } catch (e) {}
+  return c && typeof c.email === "string" && Date.now() - c.at < 30 * 60000 ? c : null;   // long enough to say it expired
+}
+function noteCode(c){ lastCode = c; try { if (c) sessionStorage.setItem(CODE_KEY, JSON.stringify(c)); else sessionStorage.removeItem(CODE_KEY); } catch (e) {} }
+
+// ---------- moving between screens ----------
+// The phone's own Back button and the arrow do the same thing
+let view = "", step = 0;
+const ORDER = {login:0, create:1, code:2};
+function go(v, how){
+  if (how !== "pop") { if (view) { step++; history.pushState({v, step}, ""); } else history.replaceState({v, step}, ""); }
+  draw(v);
+}
+addEventListener("popstate", ev => { const s = ev.state; if (!s) return; step = s.step; go(s.v === "code" && !codeSent() ? "login" : s.v, "pop"); });
+$("back").addEventListener("click", () => { if (step > 0) history.back(); else go(view === "code" && lastFrom() === "create" ? "create" : "login"); });
+function lastFrom(){ const c = codeSent(); return c && c.from; }
+
+function screen(title, lead, card, swap){
+  const first = !$("card").firstChild;
+  $("head").replaceChildren(el("h1", {class:"lv-display", tabindex:"-1"}, title), el("p", {class:"lv-lead"}, ...lead));
+  $("card").replaceChildren(...card); $("swap").replaceChildren(...swap);
+  if (first) return;
+  for (const n of [$("head"), $("card"), $("swap")]) { n.classList.remove("slide"); void n.offsetWidth; n.classList.add("slide"); }
+  scrollTo(0, 0); $("head").firstChild.focus({preventScroll:true});   // screen readers hear the new title
+}
+function draw(v, message){
+  document.documentElement.style.setProperty("--from", ORDER[v] >= (ORDER[view] || 0) ? "24px" : "-24px");
+  view = v; $("back").hidden = v === "login";
+  if (v === "code") drawCode(codeSent()); else drawForm(v, message);
+}
+
+// ---------- parts ----------
+// A label, a leading icon, and a message in words when something needs fixing. bad(): the problem, or ""
+function field(id, label, ic, attrs, bad, help){
+  const input = el("input", {class:"input", id, "aria-describedby": id + "-m", required:true, ...attrs});
+  const m = el("div", {id: id + "-m", "aria-live":"polite"}), tip = help && el("span", {class:"help"}, help);
+  function say(t){ input.setAttribute("aria-invalid", t ? "true" : "false"); m.replaceChildren(...(t ? [el("div", {class:"bad"}, icon("alert"), t)] : tip ? [tip] : [])); m.hidden = !m.firstChild; }
+  say("");
+  input.addEventListener("input", () => { typed[id] = input.value; if (input.getAttribute("aria-invalid") === "true" && !bad(input.value)) say(""); });
+  input.addEventListener("change", () => { if (input.value.trim()) say(bad(input.value)); });
+  return {node: el("div", {class:"field"}, el("label", {for:id}, label), el("div", {class:"in"}, icon(ic), input), m), input,
+    check(){ const t = bad(input.value); say(t); return !t; }};
+}
+function banner(){
+  const n = el("div", {role:"status"});
+  n.say = (text, good) => n.replaceChildren(...(text ? [el("div", {class:"msg"}, icon(good ? "check" : "alert"), el("span", {}, text))] : []));
+  return n;
+}
+// The main button shows a spinner and ignores more taps while it works
+function busy(btn, on, label){ btn.setAttribute("aria-busy", on ? "true" : "false"); btn.replaceChildren(...(on ? [el("span", {class:"spin", "aria-hidden":"true"}), label] : [label])); }
+
+// Loads the bot check into `box`. Returns {token(), reset()}; does nothing while TURNSTILE_SITE_KEY is empty.
+function botCheck(box, say){
+  let token = "", id = null;
+  if (!TURNSTILE_SITE_KEY) return {token: () => "", reset(){}};
+  box.style.cssText = "min-height:65px;margin-bottom:16px";
+  const fail = () => { token = ""; say("The bot check couldn't load. Refresh the page and try again."); };
+  const show = () => { if (!box.isConnected) return;
+    id = window.turnstile.render(box, {sitekey: TURNSTILE_SITE_KEY, theme: document.documentElement.dataset.theme === "light" ? "light" : "dark", size: "flexible",
+      callback: t => { token = t; say(""); }, "expired-callback": () => { token = ""; }, "error-callback": fail}); };
+  if (window.turnstile) show();
+  else { const s = el("script", {src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"});
+    s.onload = show; s.onerror = fail; document.head.append(s); }
+  return {token: () => token, reset(){ token = ""; if (id !== null) window.turnstile.reset(id); }};
+}
+function sendError(error){
+  const code = error.code || "";
+  if (code === "otp_disabled" || code === "signup_disabled") return "No account uses this email. Check the spelling, or create an account.";
+  if (error.status === 429 || /rate_limit/.test(code)) return "Too many tries. Wait a minute, then try again.";
+  if (code === "captcha_failed") return "The bot check didn't go through. Please try again.";
+  if (/^email_address/.test(code) || code === "validation_failed") return "That email address didn't work. Check it and try again.";
+  return "Couldn't send the email. Check your connection, then try again.";
+}
+// Log in never makes an account: only Create account asks for age and the Terms
+async function sendCode(email, from, check){
+  const name = clean(typed.name, 40), options = {emailRedirectTo: location.origin + location.pathname, captchaToken: check.token() || undefined, shouldCreateUser: from === "create"};
+  if (from === "create" && name) options.data = {display_name: name};
+  let error;
+  try { ({ error } = await sb.auth.signInWithOtp({email, options})); } catch (e) { error = e; }
+  check.reset();
+  if (!error) noteCode({email, from, name, at: Date.now()});
+  return error;
+}
+
+// ---------- Google: shown only when it's switched on in Supabase, and never inside TikTok or Instagram, where Google blocks it ----------
+const inApp = /Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|BytedanceWebview|Snapchat|; wv\)/i.test(navigator.userAgent);
+const google = inApp || !sb ? Promise.resolve(false) : fetch(SB_URL + "/auth/v1/settings", {headers:{apikey: SB_KEY}}).then(r => r.json()).then(s => !!(s.external && s.external.google), () => false);
+
+// ---------- Log in, and Create account ----------
+function drawForm(v, message){
+  const create = v === "create", msg = banner();
+  const name = create && field("name", "Name", "person", {type:"text", autocomplete:"name", autocapitalize:"words", maxlength:"40", enterkeyhint:"next", value: typed.name},
+    t => clean(t, 40) ? "" : "Enter your name.", "Shown on leaderboards");
+  const email = field("email", "Email", "mail", {type:"email", autocomplete:"email", inputmode:"email", autocapitalize:"none", spellcheck:"false", enterkeyhint:"send", value: typed.email},
+    t => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t.trim()) ? "" : t.trim() ? "Enter a full email, like name@school.ca." : "Enter your email.");
+  const agree = create && el("input", {class:"lv-check", type:"checkbox", id:"agree", required:true, checked: typed.agree, "aria-describedby":"agree-m"}), agreeM = el("div", {id:"agree-m", "aria-live":"polite"});
+  function agreed(){
+    const ok = !create || agree.checked; if (create) agree.setAttribute("aria-invalid", ok ? "false" : "true");
+    agreeM.replaceChildren(...(ok ? [] : [el("div", {class:"bad", style:"margin-bottom:16px"}, icon("alert"), "Tick the box to continue.")])); return ok;
+  }
+  if (create) agree.addEventListener("change", () => { typed.agree = agree.checked; if (agree.checked) agreed(); });
+  const btn = el("button", {class:"btn", type:"submit"}, "Email me a code"), box = el("div");
+  let working = false;
+  const form = el("form", {novalidate:true, onsubmit: async ev => {
+    ev.preventDefault(); if (working) return;
+    msg.say("");
+    const bad = [name && !name.check() && name.input, !email.check() && email.input, !agreed() && agree].find(Boolean);
+    if (bad) { bad.focus(); return; }
+    const to = email.input.value.trim(), sent = codeSent();
+    if (sent && sent.email === to && Date.now() - sent.at < RESEND_SECONDS * 1000) return go("code");   // that code still works
+    if (TURNSTILE_SITE_KEY && !check.token()) { msg.say("Finish the bot check above, then try again."); return; }
+    working = true; busy(btn, true, "Sending");
+    const error = await sendCode(to, v, check);
+    working = false; if (!form.isConnected) return;
+    busy(btn, false, "Email me a code");
+    if (error) { msg.say(sendError(error)); return; }
+    go("code");
+  }}, name && name.node, email.node, create && el("label", {class:"agree", for:"agree"}, agree,
+      el("span", {}, "I'm 16 or older and agree to the ", el("a", {href:"terms.html"}, "Terms"), " and ", el("a", {href:"privacy.html"}, "Privacy Policy"), ".")), agreeM, box, msg, btn);
+  const social = el("div", {hidden:true}, el("div", {class:"or"}, "or continue with"), el("div", {class:"social"},
+    el("button", {type:"button", "aria-label":"Continue with Google", html: ICON.google, onclick: async () => {
+      if (working || !agreed()) { if (!working) agree.focus(); return; }
+      working = true; msg.say("");
+      let error; try { ({ error } = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo: location.origin + location.pathname}})); } catch (e) { error = e; }
+      working = false; if (error) msg.say("Google didn't open. Use your email instead.");
+    }})));
+  screen(create ? "Create your account" : "Welcome back",
+    [create ? "Finance lessons and a daily market brief, in minutes a day." : "Log in to pick up where you left off."],
+    [form, social],
+    create ? ["Already have an account?", el("button", {class:"lv-text", type:"button", onclick: () => go("login")}, "Log in")]
+           : ["New here?", el("button", {class:"lv-text", type:"button", onclick: () => go("create")}, "Create an account")]);
+  if (message) msg.say(message);
+  const check = botCheck(box, msg.say);
+  google.then(on => { social.hidden = !on; });
+}
+
+// ---------- the 6-digit code ----------
+function drawCode(sent){
+  const expired = () => Date.now() - sent.at >= CODE_MINUTES * 60000;
+  const code = el("input", {id:"otp", type:"text", inputmode:"numeric", autocomplete:"one-time-code", required:true, "aria-describedby":"code-m"});
+  const cells = Array.from({length: 6}, () => el("i", {"aria-hidden":"true"})), boxes = el("div", {class:"otp lv-code"}, cells, code);
+  const msg = banner(); msg.id = "code-m";
+  const btn = el("button", {class:"btn", type:"submit"});
+  const again = el("button", {class:"lv-text", type:"button", onclick: () => resend()});
+  const box = el("div"), tip = el("p", {}, "Nothing there? Check spam.");
+  let working = false, said = "", old = false, check = null, timer = 0;
+  const say = (m, good) => { said = m; msg.say(m, good); code.setAttribute("aria-invalid", m && !good ? "true" : "false"); };
+  function paint(){
+    const from = code.selectionStart, to = Math.max(code.selectionEnd, from + 1), on = document.activeElement === code && !code.disabled;
+    cells.forEach((c, i) => { c.textContent = code.value[i] || ""; c.classList.toggle("on", on && i >= from && i < to); });
+  }
+  // Stand on box i. A box that has a digit gets it selected, so typing replaces it
+  function stand(i){ const n = code.value.length; i = Math.max(0, Math.min(i, n, 5)); code.setSelectionRange(i, Math.min(i + 1, n)); paint(); }
+  function fill(v, i){ code.value = v.replace(/\D/g, "").slice(0, 6); stand(i == null ? 5 : i); if (said) say(""); tick(); if (code.value.length === 6) verify(); }
+  // Once the code has expired, the one main button sends a new one
+  function tick(){
+    if (!form.isConnected) { clearInterval(timer); return; }
+    const wait = Math.ceil((sent.at + RESEND_SECONDS * 1000 - Date.now()) / 1000);
+    if (expired() !== old && !working) { old = !old; say(old ? "This code has expired. Get a new one." : ""); if (old) code.value = ""; }
+    if (!working) { busy(btn, false, old ? "Send new code" : "Continue"); btn.disabled = !old && code.value.length < 6; }
+    code.disabled = old; paint();
+    again.hidden = tip.hidden = old; again.disabled = working || wait > 0;
+    again.textContent = wait > 0 ? "Send a new code in " + Math.floor(wait / 60) + ":" + String(wait % 60).padStart(2, "0") : "Send a new code";
+    if (wait <= 0 && !check) { check = botCheck(box, say); }
+  }
+  async function resend(){
+    if (working) return;
+    if (TURNSTILE_SITE_KEY && !check.token()) { say("Finish the bot check below, then try again."); return; }
+    working = true; say(""); btn.disabled = false; busy(btn, true, "Sending"); tick();
+    const error = await sendCode(sent.email, sent.from, check);
+    if (!form.isConnected) return;
+    working = false;
+    if (error) { tick(); say(sendError(error)); return; }
+    sent = codeSent(); old = false; code.value = ""; tick(); code.focus(); stand(0);
+    say("New code sent. Use the latest email.", true);
+  }
+  async function verify(){
+    if (working) return;
+    if (code.value.length !== 6) { say("Enter all 6 digits."); code.focus(); return; }
+    working = true; say(""); busy(btn, true, "Checking"); code.readOnly = true; tick();
+    let error;
+    try { ({ error } = await sb.auth.verifyOtp({email: sent.email, token: code.value, type:"email"})); } catch (e) { error = e; }
+    if (!error) return;   // onAuthStateChange in boot() moves on
+    if (!form.isConnected) return;
+    working = false; code.readOnly = false; tick();
+    if (old) return;
+    // Supabase gives the same answer for a wrong code and one replaced by a newer email
+    const limited = error.status === 429 || /rate_limit/.test(error.code || ""), wrong = !limited && (error.code === "otp_expired" || error.status === 403);
+    if (wrong) {
+      code.value = ""; tick();
+      if (!reduceMotion && boxes.animate) boxes.animate([0, -6, 6, -4, 4, 0].map(x => ({transform: "translateX(" + x + "px)"})), {duration: 240, easing: "ease-out"});
+    }
+    say(limited ? "Too many tries. Wait a few minutes and try again."
+      : wrong ? "That code didn't work. Check the latest email and try again."
+      : "Couldn't check the code. Check your connection and try again.");
+    code.focus(); stand(5);
+  }
+  code.addEventListener("input", ev => {
+    const at = code.selectionStart, back = ev.inputType === "deleteContentBackward" && at < code.value.length;
+    fill(code.value, back ? at - 1 : at);
+  });
+  code.addEventListener("paste", ev => {
+    ev.preventDefault(); if (working) return;
+    const d = ev.clipboardData.getData("text").replace(/\D/g, ""), from = code.selectionStart; if (!d) return;
+    if (d.length >= 6) fill(d); else fill(code.value.slice(0, from) + d + code.value.slice(code.selectionEnd), from + d.length);
+  });
+  code.addEventListener("keydown", ev => {
+    const i = code.selectionStart, to = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: 5}[ev.key];
+    if (to == null || ev.shiftKey || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    ev.preventDefault(); stand(to);
+  });
+  code.addEventListener("keyup", paint);
+  code.addEventListener("blur", paint);
+  code.addEventListener("focus", paint);
+  code.addEventListener("click", ev => { const r = code.getBoundingClientRect(); stand(Math.floor((ev.clientX - r.left) / r.width * 6)); });
+  const form = el("form", {novalidate:true, onsubmit: ev => { ev.preventDefault(); if (old) resend(); else verify(); }},
+    el("div", {class:"field"}, el("label", {for:"otp"}, "6-digit code"), boxes), msg, btn);
+  screen("Check your email", ["We sent a code to ", el("b", {}, sent.email), "."],
+    [form, el("div", {class:"more"}, again, el("button", {class:"lv-text", type:"button", onclick: () => $("back").click()}, "Change email"), box, tip)], []);
+  tick(); timer = setInterval(tick, 1000);
+  if (!old) { code.focus(); stand(0); }
+}
+
+// ---------- start ----------
+// Tapping outside a field closes the phone's keyboard. A scroll doesn't count as a tap
+document.addEventListener("pointerup", ev => { const a = document.activeElement; if (ev.pointerType === "touch" && a && a.tagName === "INPUT" && !ev.target.closest("input,button,a,label,.otp")) a.blur(); });
+
+function intro(){
+  const root = document.documentElement, box = $("intro"); if (!root.classList.contains("intro")) return;
+  let over = false;
+  const end = () => {
+    if (over) return; over = true;
+    const big = box.firstElementChild, a = big.getBoundingClientRect(), b = document.querySelector(".brand .mark").getBoundingClientRect();
+    const to = "translate(" + (b.left + b.width / 2 - a.left - a.width / 2) + "px," + (b.top + b.height / 2 - a.top - a.height / 2) + "px) scale(" + b.width / a.width + ")";
+    box.style.pointerEvents = "none";   // taps go through to the page from here on
+    if (!box.animate) { root.classList.remove("intro"); return; }
+    const bg = getComputedStyle(box).backgroundColor;
+    box.animate([{backgroundColor: bg}, {backgroundColor: "transparent"}], {duration: 300, easing:"ease-out", fill:"forwards"});
+    big.animate([{transform:"none"}, {transform: to}], {duration: 300, easing:"cubic-bezier(.2,.8,.2,1)", fill:"forwards"}).onfinish = () => root.classList.remove("intro");
+  };
+  box.addEventListener("pointerdown", end); setTimeout(end, 700);
+}
+function enter(){ try { localStorage.setItem(SEEN_KEY, "member"); } catch (e) {} noteCode(null); location.replace(AFTER); }
+async function boot(){
+  if (!sb) {
+    screen("Can't connect", ["Logging in needs the internet. Check your connection, then try again."], [el("button", {class:"btn", type:"button", onclick: () => location.reload()}, "Try again")], []);
+    return;
+  }
+  let maybeIn = /[#&?](access_token|code)=/.test(location.href); try { maybeIn = maybeIn || !!localStorage.getItem("sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token"); } catch (e) {}
+  if (maybeIn) { const { data } = await sb.auth.getSession(); if (data && data.session) { enter(); return; } }
+  const sent = codeSent();
+  if (sent) { typed.email = sent.email; typed.name = sent.name || ""; typed.agree = sent.from === "create"; }
+  const open = badLink ? "login" : sent ? "code" : member() || /[?&]login\b/.test(location.search) ? "login" : "create";
+  history.replaceState({v: open, step}, ""); draw(open, badLink ? "That link has expired or was already used. Get a new code." : "");
+  sb.auth.onAuthStateChange((event, session) => { if (session) enter(); });
+}
+boot(); intro(); seen("seen");
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 # Plan: onboarding, sign-in, school and club verification
 
-**Status:** approved December 31, 2026. Step 1 (email codes) is built. Steps 2 to 5 wait for Jack's go-ahead.
+**Status:** approved December 31, 2026. Step 1 (email codes) is built. Step 2 has started: the intro, Log in, Create account and code
+screens are in `docs/start.html`, waiting for Jack's approval. The rest waits for that.
 The setup checklist and build steps are also in `ROADMAP.md`, Phase 4.5.
 
 **Goal:** new users never wonder what to do. Every screen has one obvious next action, for people who are distracted,
@@ -99,6 +100,12 @@ resumes at the same step.
 - **The trade-off:** asking for an account first will lose some video visitors. It replaces the "no sign-up" idea in
   `PROMPTS.md` #10 and the growth note in `CLAUDE.md`. Update both when this is built.
 - **This isn't a security lock.** The site's files are public, so a technical person could still read lessons without an account.
+
+**Changed January 1, 2027, by Jack:**
+- A short logo intro replaces the Welcome screen. It plays once.
+- "Log in" and "Create account" are separate views. Create account asks for name, email and the 16+/Terms box together, so screen 4 is gone.
+- There are six tracks: Investment Banking, Private Equity, Sales & Trading, Consulting, Accounting and Equity Research. Private Equity and
+  Sales & Trading say "Lessons coming soon" until their lessons are added.
 
 ## 2. Sign-in
 - **Email uses a 6-digit code** typed in the app, instead of a magic link.
