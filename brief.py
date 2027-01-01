@@ -353,13 +353,30 @@ section: if space is tight, shorten the full stories.
 """
 
 
-def write_with_claude(table, today):
+# The most each Claude reply may use, hidden thinking included. Only what's used is billed.
+WRITE_MAX_TOKENS = 24000
+FORMAT_MAX_TOKENS = 16000
+
+
+def check_finished(res, what, problems):
+    """Log how much of the limit a reply used, and record a problem if it stopped before the end."""
+    used = (res.get("usage") or {}).get("output_tokens")
+    if used:
+        print(f"  {what}: {used} output tokens")
+    stop = res.get("stop_reason")
+    if stop == "max_tokens":
+        problems.append(f"{what} hit the length limit, so the end may be missing.")
+    elif stop not in (None, "end_turn", "tool_use", "stop_sequence"):
+        problems.append(f"{what} stopped early ({stop}), so part of it may be missing.")
+
+
+def write_with_claude(table, today, problems):
     key = os.getenv("ANTHROPIC_API_KEY")
     if not key:
         return None
     body = {
         "model": MODEL,
-        "max_tokens": 8000,
+        "max_tokens": WRITE_MAX_TOKENS,
         "tools": [{"type": WEB_SEARCH_TOOL, "name": "web_search", "max_uses": int(os.getenv("BRIEF_MAX_SEARCHES", "5"))}],
         "messages": [{"role": "user", "content": PROMPT.format(today=today, table=table)}],
     }
@@ -367,13 +384,12 @@ def write_with_claude(table, today):
         "https://api.anthropic.com/v1/messages",
         headers={"x-api-key": key, "anthropic-version": "2023-06-01",
                  "content-type": "application/json"},
-        json=body, timeout=180,
+        json=body, timeout=600,
     )
     if r.status_code != 200:
         raise RuntimeError(f"Claude API error {r.status_code}: {r.text[:500]}")
     res = r.json()
-    if res.get("stop_reason") == "max_tokens":
-        print("  ! the brief hit the length limit and may be cut off", file=sys.stderr)
+    check_finished(res, "The written brief", problems)
     blocks = res.get("content", [])
     return "".join(b.get("text", "") for b in blocks if b.get("type") == "text").strip()
 
@@ -589,7 +605,7 @@ def fill_takeaways(d, level, key):
     try:
         r = requests.post("https://api.anthropic.com/v1/messages",
                           headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                          json={"model": FAST_MODEL, "max_tokens": 600,
+                          json={"model": FAST_MODEL, "max_tokens": 4000,
                                 "tools": [{"name": "interview_lines", "description": "Save the interview lines.", "input_schema": {
                                     "type": "object", "required": missing,
                                     "properties": {k: {"type": "string", "description": TAKEAWAYS[k]} for k in missing}}}],
@@ -597,7 +613,7 @@ def fill_takeaways(d, level, key):
                                 "messages": [{"role": "user", "content":
                                     f"Write each interview line for {reader}: 1-2 sentences a candidate could say out loud about "
                                     "today's markets. Use only the facts below. Never recommend buying or selling, and never "
-                                    "mention this text or what it leaves out.\n\n" + facts}]}, timeout=60)
+                                    "mention this text or what it leaves out.\n\n" + facts}]}, timeout=120)
         if r.status_code != 200:
             raise RuntimeError(f"Claude API error {r.status_code}")
         new = next((b.get("input") or {} for b in r.json().get("content", []) if b.get("type") == "tool_use"), {})
@@ -607,14 +623,14 @@ def fill_takeaways(d, level, key):
         print(f"  ! couldn't write the missing interview lines: {safe_err(e)}", file=sys.stderr)
 
 
-def structure_brief(md, level="analyst"):
+def structure_brief(md, level="analyst", problems=None):
     """Second step: turn the written brief into the app's format, rewritten for one level.
     A forced tool call means the reply always comes back as a valid object."""
     key = os.getenv("ANTHROPIC_API_KEY")
     if not key or not md:
         return None
     body = {
-        "model": FAST_MODEL, "max_tokens": 6000,
+        "model": FAST_MODEL, "max_tokens": FORMAT_MAX_TOKENS,
         "tools": [{"name": "publish_brief",
                    "description": "Publish the morning brief to the app.",
                    "input_schema": BRIEF_SCHEMA}],
@@ -633,10 +649,12 @@ def structure_brief(md, level="analyst"):
     r = requests.post("https://api.anthropic.com/v1/messages",
                       headers={"x-api-key": key, "anthropic-version": "2023-06-01",
                                "content-type": "application/json"},
-                      json=body, timeout=180)
+                      json=body, timeout=300)
     if r.status_code != 200:
         raise RuntimeError(f"Claude API error {r.status_code}: {r.text[:300]}")
-    for blk in r.json().get("content", []):
+    res = r.json()
+    check_finished(res, f"The {LEVEL_NAMES[level]} version", problems if problems is not None else [])
+    for blk in res.get("content", []):
         if blk.get("type") == "tool_use":
             d = tidy_brief(clean_text(blk.get("input") or {}))
             fill_takeaways(d, level, key)
@@ -1954,7 +1972,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2027-01-01q"
+BRIEF_VERSION = "2027-01-01r"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."
@@ -2011,7 +2029,7 @@ def main():
     print("Writing brief...")
     problems = []  # anything here makes the run fail at the end, after the numbers are out
     try:
-        written = write_with_claude(table, today)
+        written = write_with_claude(table, today, problems)
         if not written and not args.demo:
             problems.append("No written brief: " + ("Claude sent back an empty reply." if os.getenv("ANTHROPIC_API_KEY")
                                                     else "the ANTHROPIC_API_KEY secret is missing."))
@@ -2025,7 +2043,7 @@ def main():
         research = written
         print("Formatting brief for the app...")
         try:
-            data = structure_brief(written, "analyst")
+            data = structure_brief(written, "analyst", problems)
         except Exception as e:
             problems.append(f"The formatting step failed: {safe_err(e)}")
         if not data:
@@ -2040,7 +2058,7 @@ def main():
         levels["analyst"] = data
         for lvl in ("intern", "partner"):
             try:
-                d_l = structure_brief(research, lvl)
+                d_l = structure_brief(research, lvl, problems)
                 if d_l and (d_l.get("stories") or d_l.get("mood")):
                     levels[lvl] = d_l
                     print(f"  {lvl} version OK")

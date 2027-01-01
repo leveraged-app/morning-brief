@@ -173,5 +173,31 @@ class Writing(unittest.TestCase):
             self.assertEqual(post.call_count, 2)
 
 
+
+class CutOff(unittest.TestCase):
+    """A reply that stops before the end must be reported, so the daily run turns red."""
+    def problems_for(self, call, stop, block):
+        reply = mock.Mock(status_code=200, text="")
+        reply.json.return_value = {"content": [block], "stop_reason": stop, "usage": {"output_tokens": 9}}
+        problems = []
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), \
+             mock.patch.object(brief.requests, "post", return_value=reply):
+            self.assertTrue(call(problems))  # what did arrive is still used
+        return problems
+
+    def test_writing(self):
+        for stop, count in (("end_turn", 0), ("max_tokens", 1), ("pause_turn", 1)):
+            with self.subTest(stop):
+                got = self.problems_for(lambda p: brief.write_with_claude("t", "today", p), stop, {"type": "text", "text": "## Mood"})
+                self.assertEqual(len(got), count)
+
+    def test_each_level(self):
+        for level in brief.LEVEL_NAMES:
+            for stop, count in (("tool_use", 0), ("max_tokens", 1)):
+                with self.subTest(level=level, stop=stop):
+                    got = self.problems_for(lambda p: brief.structure_brief("## Mood", level, p), stop, {"type": "tool_use", "input": sample()})
+                    self.assertEqual(len(got), count)
+
+
 if __name__ == "__main__":
     unittest.main()
