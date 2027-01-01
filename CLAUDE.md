@@ -138,6 +138,17 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
   Small icons only, never fills, borders or text (see the top rule). Bull/bear cases, errors and delete buttons stay neutral.
 
+**The restyle (in progress, see `plans/restyle.md`).** Jack's brief of January 1, 2027. Sign-in and Learn are done, and the other screens follow one at
+a time after he approves each. Where it differs from older notes here, it wins. On restyled screens:
+- **Shared parts** (in `theme.css`, each explained there): `.lv-hero`, `.lv-display`, `.lv-lead`, `.lv-land` and `.lv-beam` for landing and sign-in;
+  `.lv-panel`, `.lv-stat`, `.lv-num`, `.lv-chip`, `.lv-meter`, `.lv-seg`, `.lv-choices` and `.lv-choice` for cards, numbers, progress and pickers;
+  `.lv-check` and `.lv-code` (slashed zeros). Onboarding must use these.
+- **The beam** is only on landing and sign-in. Words stop short of it. Finish and streak screens have one big gold number and no light.
+- **Gold only for** the main button, the one key number or bar (`--key`), streaks, the active tab and top tiers. Other progress is plain ink.
+- **Text is 14 px or larger**, never below weight 400. Button labels never wrap. Full-height screens use `svh`.
+- **Learn** opens at the top with today's XP (`dayCard()`), and "Start lesson" starts the lesson marked with the gold ring on the path.
+- **Every page needs** a title, a description and the preview image `assets/social.png` (1200 × 630). Sign-in and Learn have them so far.
+
 **The redesign.** Every screen uses the shared parts in `theme.css`, except Network's profile set-up. It still uses
 `.hl`, `.eyebrow` and `.beam` until the new onboarding flow replaces it. Don't use those three anywhere else.
 - Sizes, spacing, radius, depth and motion are variables too: `--t-*`, `--pad`, `--gap`, `--r`, `--r-in`, `--lift`, `--fast`, `--mid`, `--slow`.
@@ -145,16 +156,14 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
   try it before adding another card. `.lv-state` loading, empty and error messages: what happened, then one thing to do.
 - No capital labels, no middle dots between facts, and no arrows added to buttons. Labels are sentence case.
 - The lead market chart (`lead_chart()` in `brief.py`): slate line, dotted last close (the same dots sit next to "Last close" as its legend), and a slate bar for today's move ending in a green or red dot.
-- **The light** (`.glow` in `theme.css`) is the signature moment: it lands on a thin horizon and the gold number stands under it, in
-  the clear. In Learn it appears only on a finished lesson and a streak (`glow:true` in `celebrate()`), never on goals, badges or
-  chests. The older `.beam` is only still used on Network's profile set-up until that page is redesigned.
+- The older `.beam` is only still used on Network's profile set-up until that page is redesigned.
 - **Network (signed in):** the headline is your league place ("4th in Silver", `loadRank()`), and your picture opens your profile. Lists are
   rows on the page (`.lv-list`), and your own row is grey with a gold place. `show()` draws a section and keeps only its first main button
   gold (`oneMain()`), so put the most important action first. `note()` is the empty state and `failed()` the error state, with Try again.
   On a computer the sections sit on the left. Cheers people gave always show; "Cheer" opens all four.
 - **Badges** show the number reached (`m` in `BADGES`) or a line icon from `MARKS`, never an emoji. Tapping one says how it's earned.
 - `.lv-bar` is the one progress bar: 6px, gold fill. `.wrap.wide` gives a screen two columns' width on a computer.
-- **Learn:** the path is a chart on its side: `renderUnit()` draws a gold line up to where you are and dots for what's ahead, with
+- **Learn:** the path is a chart on its side: `renderUnit()` draws a solid line up to where you are (the gold ring) and dots for what's ahead, with
   titles beside the stops. On a computer, where you are stays put on the left (`.lside`) and the path scrolls on the right (`.lmain`).
   Pickers are plain rows, not cards. XP earned and "3 in a row!" show in the answer panel, so nothing floats over the screen.
 - At 1000 px and wider, Today is two columns (`.wrap.wide`, `.day`) and the tab bar floats.
@@ -174,15 +183,15 @@ symbols ▲ ▼ ← → ↗ ✓ ✗; any other symbol would fall back to the pho
 
 **Cards:** 16 px radius (12 px for small inner parts), 1px border, 16–24 px padding.
 
-**Titles and light:** `.hl` titles fade to slate at the end. One soft light (`.glow`, or `.beam` on Network for now) at most, and only on welcome,
-sign-in and celebration screens. Text that crosses it uses `--soft`, not `--muted`.
+**Titles and light:** `.hl` titles fade to slate at the end. One light (`.lv-beam`) at most, and only on landing and
+sign-in screens. Text that crosses it uses `--soft`, not `--muted`.
 
 **No mascot.** The app has no character or illustrations anywhere. Empty states are short text with one clear action. The only
 bull is the logo: `logo.svg`, the small gold bull-head mark in the header (`.mark` colours it), and the matching favicon and
 app icon. The bull character in `VIDEOS.md` is for videos only.
 
 **Celebration screens** (streak, daily goal, badge, chest) all use `celebrate()` in `learn.html`: a gold hero number, a small slate
-label, a serif title, one line of text and one button at the bottom. Only the streak has the light above it. The streak adds a
+label, a serif title, one line of text and one button at the bottom. The streak adds a
 minimal week row. No confetti, emoji or pictures. When several queue up, the backdrop and button stay and only the content
 crossfades.
 
@@ -213,7 +222,7 @@ crossfades.
 7. Equal spacing on an **8-point grid**: 8, 16, 24, 32, 48 px (4 px only for tight gaps like icon-to-label).
 8. Fewer lines: avoid stacking borders and dividers; separate with spacing.
 9. Names wrap or truncate cleanly and never break a layout (test long names and school names).
-10. No decorative gradients; flat colours. Two exceptions: the headline fade (`.hl`) and the single light (`.glow`).
+10. No decorative gradients; flat colours. Two exceptions: the headline fade (`.hl`) and the single light (`.lv-beam`).
 11. One card style (same radius, padding, background and border) across all pages.
 12. Same crop: every avatar and illustration of a kind uses the same shape and size.
 13. Status bar: correct `theme-color`, iOS status bar style and safe-area insets (notch and home bar).

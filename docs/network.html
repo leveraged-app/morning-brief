@@ -5,13 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0E14">
 <title>Leveraged: Network</title>
+<meta name="description" content="Short finance lessons, a daily market brief and weekly leagues with friends. Free for students.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Leveraged">
+<meta property="og:title" content="Learn finance in minutes a day">
+<meta property="og:description" content="Short finance lessons, a daily market brief and weekly leagues with friends. Free for students.">
+<meta property="og:url" content="https://leveraged-app.github.io/morning-brief/network.html">
+<meta property="og:image" content="https://leveraged-app.github.io/morning-brief/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leveraged: learn finance in minutes a day">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20261231k"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20261231k">
-<script src="assets/ui.js?v=20261231k"></script>
+<script src="assets/theme.js?v=20270101a"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270101a">
+<script src="assets/ui.js?v=20270101a"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 .hero{margin:40px 0 0}
@@ -29,7 +40,11 @@
 .sel select{appearance:none;-webkit-appearance:none;padding-right:44px}
 .err{font-size:14px;font-weight:600;min-height:32px}
 /* sign-in: email, then the emailed code */
-.si{margin:40px 0 0}.si>p{margin:16px 0 32px;color:var(--soft);text-wrap:pretty}.si b{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.si b{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.si .input,.otp i{background:var(--bg)}
+.si .input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.si .field,.si .agree{margin-bottom:16px}
+.si .err:empty{min-height:8px}
 /* six boxes drawn under one real, see-through input, so paste, code autofill and the keyboard all work as usual */
 .otp{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:384px}
 .otp i{display:flex;align-items:center;justify-content:center;height:56px;border:1px solid var(--field);border-radius:var(--r-in);background:var(--card);font-size:var(--t-xl);font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
@@ -39,10 +54,11 @@
 .otp input:-webkit-autofill{transition:background-color 99999s}
 .otp:has(input:disabled) i{border-color:var(--line2)}
 @media (max-width:359px){.otp{gap:4px}}
-.si .err{padding-bottom:16px}
-.si-more{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:24px}
-.si-more .link{min-width:44px;text-align:left}.link:disabled{text-decoration:none;cursor:default;font-variant-numeric:tabular-nums}
-.si-more p{margin:8px 0 0;font-size:14px;color:var(--muted);text-wrap:pretty}
+.si .err:not(:empty){padding-bottom:16px}
+.si-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.si-more .btn-s{flex:1 1 auto;min-height:48px;font-variant-numeric:tabular-nums}.si-more .btn-s:disabled{border-color:var(--line);color:var(--muted);cursor:default;transform:none;background:none}
+.si-more>div:empty{display:none}.si-more>div{flex-basis:100%}
+.si-more p{flex-basis:100%;margin:8px 0 0;font-size:14px;color:var(--muted);text-wrap:pretty}
 .err:not(:empty)::before{content:"!";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:8px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px}
 .link{background:none;border:0;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px}
 .link:active{color:var(--ink)}
@@ -51,7 +67,6 @@
 .tr{min-height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-size:14px;font-weight:600;cursor:pointer;padding:8px}
 .tr[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--accent)}
 .agree{display:flex;gap:16px;align-items:flex-start;margin:0 0 16px;padding:4px 0;font-size:14px;color:var(--soft);cursor:pointer}
-.agree input{width:24px;height:24px;margin:0;accent-color:var(--accent);flex-shrink:0}
 /* ---- everything above this line is the sign-in and set-up screens. Everything below is for people who are signed in ---- */
 .beam{display:none}.lit .beam{display:block}
 /* where you stand: your league place is the headline, and your picture opens your profile */
@@ -616,12 +631,16 @@ async function sendCode(email, check){
   if (!error) noteCode({email, at: Date.now()});
   return error;
 }
+// Landing and sign-in: one headline, with the light landing on the card
+function hero(title, lead, ...card){
+  frame(false, false); document.querySelector(".wrap").classList.add("wide"); document.getElementById("pill").hidden = true;
+  app.replaceChildren(el("section", {class:"si lv-hero"}, el("div", {}, el("h1", {class:"lv-display"}, title), el("p", {class:"lv-lead"}, ...lead)),
+    el("div", {class:"lv-land"}, el("div", {class:"lv-beam", "aria-hidden":"true"}), el("div", {class:"lv-panel"}, ...card))));
+}
 function renderSignIn(was, message){
-  frame(false, false);
-  document.getElementById("pill").textContent = "Network";
   const email = el("input", {class:"input", id:"email", type:"email", autocomplete:"email", inputmode:"email", placeholder:"you@school.ca", required:true, value: was || null, "aria-describedby":"si-err"});
   const err = el("div", {class:"err", id:"si-err", role:"alert"}, message);
-  const agree = el("input", {type:"checkbox", id:"agree", required:true, checked: !!was});
+  const agree = el("input", {class:"lv-check", type:"checkbox", id:"agree", required:true, checked: !!was});
   const agreeRow = el("label", {class:"agree", for:"agree"}, agree,
     el("span", {}, "I'm 16 or older and agree to the ", el("a", {href:"terms.html"}, "Terms"), " and ", el("a", {href:"privacy.html"}, "Privacy Policy"), "."));
   const btn = el("button", {class:"btn", type:"submit"}, "Email me a code");
@@ -642,19 +661,16 @@ function renderSignIn(was, message){
     if (error) { err.textContent = signInError(error); return; }
     renderCode(codeSent());
   }}, el("div", {class:"field"}, el("label", {for:"email"}, "Email"), email), agreeRow, box, err, btn);
-  app.replaceChildren(el("section", {class:"si"}, el("h1", {class:"lv-title"}, "Join the Network"),
-    el("p", {}, "Weekly leagues, school rankings and friends. No password needed, and your progress on this device comes with you."), form));
+  hero("Learn finance in minutes a day", ["Short lessons, a daily market brief and weekly leagues. No password, and your progress comes with you."], form);
   const check = botCheck(box, err);
 }
 function renderCode(sent){
-  frame(false, false);
-  document.getElementById("pill").textContent = "Network";
   const expired = () => Date.now() - sent.at >= CODE_MINUTES * 60000;
   const code = el("input", {id:"otp", type:"text", inputmode:"numeric", autocomplete:"one-time-code", required:true, "aria-describedby":"si-err"});
-  const cells = Array.from({length: 6}, () => el("i", {"aria-hidden":"true"})), boxes = el("div", {class:"otp"}, cells, code);
+  const cells = Array.from({length: 6}, () => el("i", {"aria-hidden":"true"})), boxes = el("div", {class:"otp lv-code"}, cells, code);
   const err = el("div", {class:"err", id:"si-err", role:"alert"});
   const btn = el("button", {class:"btn", type:"submit"});
-  const again = el("button", {class:"link", type:"button", onclick: () => resend()});
+  const again = el("button", {class:"btn-s", type:"button", onclick: () => resend()});
   const box = el("div"), tip = el("p", {}, "Nothing there? Check spam. You can also tap the link in the email.");
   let busy = false, old = false, check = null, timer = 0;
   const say = m => { err.textContent = m; code.setAttribute("aria-invalid", m ? "true" : "false"); };
@@ -728,10 +744,8 @@ function renderCode(sent){
   code.addEventListener("click", ev => { const r = code.getBoundingClientRect(); stand(Math.floor((ev.clientX - r.left) / r.width * 6)); });
   const form = el("form", {novalidate:true, onsubmit: ev => { ev.preventDefault(); if (old) resend(); else verify(); }},
     el("div", {class:"field", style:"margin-bottom:16px"}, el("label", {for:"otp"}, "6-digit code"), boxes), err, btn);
-  app.replaceChildren(el("section", {class:"si"}, el("h1", {class:"lv-title"}, "Check your email"),
-    el("p", {}, "We sent a code to ", el("b", {}, sent.email), "."), form,
-    el("div", {class:"si-more"}, again, box,
-      el("button", {class:"link", type:"button", onclick: () => renderSignIn(sent.email)}, "Change email"), tip)));
+  hero("Check your email", ["We sent a code to ", el("b", {}, sent.email), "."], form,
+    el("div", {class:"si-more"}, again, el("button", {class:"btn-s", type:"button", onclick: () => renderSignIn(sent.email)}, "Change email"), box, tip));
   draw(); timer = setInterval(draw, 1000);
   if (!old) { code.focus(); stand(0); }
 }

@@ -5,35 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0E14">
 <title>Leveraged: Learn</title>
+<meta name="description" content="Bite-sized lessons for investment banking, consulting, accounting and markets interviews. Free, in minutes a day.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Leveraged">
+<meta property="og:title" content="Learn finance in minutes a day">
+<meta property="og:description" content="Bite-sized lessons for investment banking, consulting, accounting and markets interviews. Free, in minutes a day.">
+<meta property="og:url" content="https://leveraged-app.github.io/morning-brief/learn.html">
+<meta property="og:image" content="https://leveraged-app.github.io/morning-brief/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leveraged: learn finance in minutes a day">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20261231k"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20261231k">
-<script src="assets/ui.js?v=20261231k"></script>
+<script src="assets/theme.js?v=20270101a"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270101a">
+<script src="assets/ui.js?v=20270101a"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 body{overflow-x:hidden}
 .appbar>.barr{margin-left:auto}
 
 /* first-visit pickers: a question, then plain rows to choose from */
-.picker{margin:16px 0 0}
-.pk-sub{max-width:52ch;color:var(--soft);margin:16px 0 0;text-wrap:pretty}
-.tracks{margin:32px 0 0;border-block:1px solid var(--line)}
-.track-card{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;padding:16px 0;border:0;background:none;text-align:left;cursor:pointer;transition:opacity var(--fast)}
-.track-card+.track-card{border-top:1px solid var(--line)}
-.track-card:active,.review-toggle:active,.teaser:active{opacity:.7}
-.tc-icon{flex:none;display:flex;color:var(--muted)}
-.tc-icon svg{width:24px;height:24px}
-.tc-body{display:flex;flex-direction:column;flex:1;min-width:0}
-.tc-name{font-weight:600;font-variant-numeric:tabular-nums}
-.tc-desc{font-size:var(--t-sm);color:var(--muted)}
+.picker{margin:24px 0 0}
+.picker .lv-panel{margin-top:32px}
+.review-toggle:active,.teaser:active{opacity:.7}
+.tc-icon{flex:none;display:flex;color:var(--muted)}.tc-icon svg{width:24px;height:24px}
 .tc-go{flex:none;color:var(--muted);display:flex}
-.track-card.on .tc-name,.track-card.on .tc-icon,.track-card.on .tc-go{color:var(--accent)}
 @media (min-width:1000px){
-  .picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:96px;align-items:start;margin:64px 0 0}
-  .tracks{margin:0}
+  .picker{display:grid;grid-template-columns:minmax(0,1fr) 480px;column-gap:96px;align-items:start;margin:64px 0 0}
+  .picker .lv-panel{margin:0}
 }
 
 /* top bar */
@@ -42,7 +45,6 @@ body{overflow-x:hidden}
 .tb-r{display:flex;margin-left:auto}
 .stat{display:flex;align-items:center;gap:4px;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
 .stat svg{width:20px;height:20px;color:var(--muted)}
-.stat.flame:not(.off) svg{color:var(--accent)}
 .icon-btn{width:44px;height:44px;border-radius:12px;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted)}
 .icon-btn:active{color:var(--ink);background:var(--card2)}
 /* sound button: the waves turn into a cross */
@@ -52,20 +54,21 @@ body{overflow-x:hidden}
 @media (min-width:1000px){.wide .topbar{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:16px}}
 
 /* the page: one column on a phone. On a computer, where you are stays put on the left and the path scrolls on the right */
-.world{margin:32px 0 0}
+.world{margin:24px 0 0}
 .world-s{display:flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 0;font-size:var(--t-sm);color:var(--muted)}
 .world-s a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:var(--soft);text-underline-offset:3px}
 .world-t{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .world-i{flex:none;display:flex;color:var(--muted)}
 .world-i svg{width:40px;height:40px;stroke-width:1.5}
-/* today's goal: one thin bar */
-.daycard{margin:16px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
-.dc-n{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 4px;font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
-.dc-n b{font-size:var(--t-md);font-weight:600;color:var(--ink)}
-.dc-n button{flex:none;min-height:44px;margin:-8px 0;padding:0 0 0 16px;border:0;background:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.dc-n button:active{opacity:.6}
-.dc-s{margin:12px 0 0;font-size:var(--t-sm);color:var(--muted);text-wrap:pretty}
+/* today: one big number, how far it is to the goal, and the one button that moves it */
+.daycard{margin:24px 0 0}
+.dc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin:0 0 16px;font-size:var(--t-sm);color:var(--muted)}
+.daycard .lv-meter{margin:16px 0 0}
+.dc-s{margin:16px 0 0;font-size:var(--t-sm);color:var(--muted);text-wrap:pretty}
 .dc-s b{font-weight:600;color:var(--ink)}
+.dc-a{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0}
+.dc-a .btn{flex:1 1 auto;width:auto}.dc-a .btn-s{flex:0 1 auto;min-height:56px;padding:0 20px;font-size:var(--t-md)}
+@media (max-width:359px){.dc-a .btn-s{flex:1}}
 .review-toggle{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;margin:16px 0 0;padding:8px 0;border:0;border-block:1px solid var(--line);background:none;text-align:left;cursor:pointer;transition:opacity var(--fast)}
 .rt-b{flex:1;display:flex;flex-direction:column}.rt-t{font-weight:600}.rt-s{font-size:var(--t-sm);color:var(--muted)}
 .rt-c{display:flex;color:var(--muted);transition:transform var(--mid)}.rt-c.open{transform:rotate(180deg)}
@@ -77,21 +80,24 @@ body{overflow-x:hidden}
 .tz-s{font-size:var(--t-sm);color:var(--muted)}
 .lmain>.lv-state{margin:48px 0 0}
 @media (min-width:1000px){
-  .lcols{display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:112px;align-items:start}
+  .lcols{display:grid;grid-template-columns:448px minmax(0,1fr);column-gap:96px;align-items:start}
   .lside{position:sticky;top:64px}
   .lmain{padding-top:32px}
   .lmain>.unit-banner:first-child{margin-top:0}
 }
 
-/* units and the path. The path is a chart turned on its side: a gold line up to where you are, dots for what's ahead */
+@media (max-height:700px) and (max-width:999px){.world{margin-top:8px}.daycard{margin-top:12px}.dc-h{margin-bottom:8px}.dc-s+.dc-s{margin-top:8px}.dc-a{margin-top:16px}}
+
+/* units and the path. The path is a chart turned on its side: a solid line up to where you are (the gold ring), dots for what's ahead */
 .unit-banner{display:flex;align-items:center;gap:16px;margin:48px 0 0}
 .ub-t{flex:1;min-width:0}
 .unit-banner h2{margin:0;font-size:var(--t-lg);font-weight:600;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+.unit-banner .lv-seg{margin-top:12px}
 .ub-s{font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
 .path{padding:16px 0 0}
 .stop{position:relative;display:flex;align-items:center;gap:24px;min-height:88px;cursor:pointer}
 .stop .seg{position:absolute;z-index:0;left:0;top:44px;width:112px;height:88px;overflow:visible;fill:none;stroke:var(--field);stroke-width:2;stroke-linecap:round;stroke-dasharray:.1 7.9}
-.stop .seg.on{stroke:var(--accent);stroke-dasharray:1}
+.stop .seg.on{stroke:var(--muted);stroke-dasharray:1}
 .stop .seg.new{animation:draw var(--slow) .3s var(--ease) backwards}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .nw{position:relative;z-index:1;flex:none;width:112px;padding-left:var(--x)}
@@ -101,10 +107,10 @@ body{overflow-x:hidden}
 .node.done{color:var(--muted)}
 .node.open{color:var(--ink)}
 .node.todo{color:var(--muted)}
-.node.cur{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+.node.cur{border:2px solid var(--accent);color:var(--accent)}
 .node.cur svg{width:24px;height:24px}
 .node.chest{border-radius:var(--r)}
-.node.ready{border-color:var(--accent);color:var(--accent)}
+.node.ready{border-color:var(--ink);color:var(--ink)}
 .node[aria-busy]{animation:lv-pulse 1.2s ease-in-out infinite}
 .node-t{flex:1;min-width:0}
 .node-label{line-height:1.35;color:var(--soft);text-wrap:balance}
@@ -115,12 +121,12 @@ body{overflow-x:hidden}
 
 /* sheets and dialogs */
 .modal-bg{position:fixed;inset:0;z-index:60;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;animation:fadein var(--fast) ease}
-.modal{width:100%;max-width:640px;background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:var(--r) var(--r) 0 0;padding:32px 24px calc(24px + env(safe-area-inset-bottom));transition:transform var(--mid) ease-in;animation:slideup var(--mid) var(--ease)}
-@media (min-width:1000px){.modal-bg{align-items:center}.modal{max-width:480px;border-bottom:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--lift);animation:lv-in var(--mid) var(--ease)}}
+.modal{width:100%;max-width:640px;background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:32px 24px calc(24px + env(safe-area-inset-bottom));transition:transform var(--mid) ease-in;animation:slideup var(--mid) var(--ease)}
+@media (min-width:1000px){.modal-bg{align-items:center}.modal{max-width:480px;border-bottom:1px solid var(--line2);border-radius:var(--r-lg);box-shadow:var(--lift);animation:lv-in var(--mid) var(--ease)}}
 .modal-bg{transition:opacity .2s}.modal-bg.bye{opacity:0}
 .modal h2{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin:0 0 8px}
 .modal p{color:var(--muted);margin:0 0 24px}
-.modal.guide{display:flex;flex-direction:column;max-height:84vh}
+.modal.guide{display:flex;flex-direction:column;max-height:84svh}
 .guide-h{margin:-32px -24px 24px;padding:32px 24px 0;cursor:grab}
 .guide-h h2{margin:0 0 16px}.guide-h p{margin:0;font-size:var(--t-sm)}
 .guide-list{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 0 16px;padding:0;list-style:none}
@@ -135,13 +141,13 @@ body{overflow-x:hidden}
 .top{display:flex;align-items:center;gap:16px;margin:0 0 32px}
 .x{width:44px;height:44px;margin-left:-8px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:12px;display:flex;align-items:center;justify-content:center}
 .x:active{background:var(--card2)}
-.prog{flex:1}
+.prog{flex:1}.prog.lv-bar>div{background:var(--ink)}
 .combo{font-weight:600;color:var(--muted);display:flex;align-items:center;gap:4px;min-width:40px;font-size:var(--t-sm);justify-content:flex-end;font-variant-numeric:tabular-nums}
 .ques,.board{animation:lv-side var(--mid) var(--ease)}
 .q{font-size:24px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:4px 0 32px;text-wrap:pretty}
 .q.long{font-size:20px;letter-spacing:-.02em}
 .opts{display:flex;flex-direction:column;gap:8px}
-.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;min-height:64px;padding:16px;border-radius:var(--r);border:1px solid var(--line2);background:var(--card);cursor:pointer;transition:transform var(--fast),background var(--fast),border-color var(--fast)}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;min-height:64px;padding:16px;border-radius:20px;border:1px solid var(--line2);background:var(--card);cursor:pointer;transition:transform var(--fast),background var(--fast),border-color var(--fast)}
 .opt:active:not(:disabled){transform:scale(.98)}
 .opt .k{width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:var(--t-sm);font-weight:600;color:var(--muted);flex-shrink:0}
 .opt.sel{border-color:var(--ink);background:var(--card2)}
@@ -162,7 +168,7 @@ body{overflow-x:hidden}
 .tile:active:not(:disabled){background:var(--card2)}
 .tile:disabled{cursor:default}
 .tile.sel{border-color:var(--ink);background:var(--card2)}
-.tile .k{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:var(--t-cap);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.tile .k{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:var(--t-sm);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .tile .k svg{width:18px;height:18px}
 .tile .t{flex:1;min-width:0;overflow-wrap:break-word}
 .tile .fix{display:block;font-size:var(--t-sm);font-weight:600;color:var(--ink)}
@@ -203,7 +209,7 @@ body{overflow-x:hidden}
 .hint{font-size:var(--t-sm);color:var(--muted);margin:16px 0}
 textarea{display:block;width:100%;min-height:136px;border:1px solid var(--field);border-radius:16px;padding:16px;background:var(--card);resize:vertical}
 textarea::placeholder{color:var(--muted)}
-textarea:focus{outline:none;border-color:var(--ink)}
+textarea:focus{border-color:var(--ink)}
 label.lbl{display:block;font-size:var(--t-sm);color:var(--muted);margin:0 0 8px}
 .model{padding:var(--pad);margin:16px 0 0;color:var(--soft);animation:lv-in var(--mid) var(--ease) backwards}
 .model b{display:block;margin:0 0 4px;font-size:var(--t-sm);font-weight:600;color:var(--ink)}
@@ -217,7 +223,7 @@ label.lbl{display:block;font-size:var(--t-sm);color:var(--muted);margin:0 0 8px}
 .verdict{display:flex;align-items:center;gap:8px;font-weight:600;font-size:20px;letter-spacing:-.02em;margin:0 0 4px}
 .verdict svg{width:20px;height:20px;color:var(--ok)}
 .gain{margin-left:auto;font-size:var(--t-sm);font-weight:400;letter-spacing:0;color:var(--muted);font-variant-numeric:tabular-nums}
-.exp{font-size:var(--t-md);margin:0;padding:0 0 16px;color:var(--soft);max-height:38vh;overflow-y:auto}
+.exp{font-size:var(--t-md);margin:0;padding:0 0 16px;color:var(--soft);max-height:38svh;overflow-y:auto}
 .row{display:flex;gap:8px}.row .btn{flex:1}
 
 /* lesson intro: the Start button grows into this. Tap anywhere to skip */
@@ -229,30 +235,32 @@ label.lbl{display:block;font-size:var(--t-sm);color:var(--muted);margin:0 0 8px}
 
 .stack{display:flex;flex-direction:column;gap:8px}
 
-/* finish and celebrations: the light, then one gold number under it, in the same place on every screen */
-.wrap:has(>.done-card){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+/* finish and celebrations: one gold number with lots of room, in the same place on every screen. No light: that's for landing and sign-in */
+.wrap:has(>.done-card){display:flex;flex-direction:column;min-height:100svh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .wrap:has(>.done-card) .appbar{margin:0}
-.done-card{padding:calc(var(--glow-h) - 32px) 0 24px;text-align:center}
+.done-card{padding:9svh 0 24px;text-align:center}
+@media (max-height:700px){.done-card{padding-top:16px}.cel-stage{--top:8svh}}
 .done-card+.btn{flex:none;margin-top:auto;position:sticky;bottom:calc(24px + env(safe-area-inset-bottom));box-shadow:0 0 0 24px var(--bg)}
-.done-card .hero-n,.cel-card .hero-n{font-size:var(--t-hero);line-height:1}
+.done-card .hero-n,.cel-card .hero-n{font-size:var(--t-win);line-height:1;letter-spacing:-.03em;color:var(--key)}
+.done-card .hero-l,.cel-card .hero-l{font-size:var(--t-sm)}
 .done-card .lv-title,.cel-card .lv-title{margin:32px 0 0;font-size:var(--t-title)}
 .stars{display:flex;justify-content:center;gap:8px;margin:16px 0 0}
-.stars svg{width:24px;height:24px;color:var(--accent);animation:lv-pop var(--mid) var(--ease) backwards}
+.stars svg{width:24px;height:24px;color:var(--ink);animation:lv-pop var(--mid) var(--ease) backwards}
 .stars svg.off{color:var(--line2)}
-.fin-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px;margin:32px auto 0;border-block:1px solid var(--line)}
-.fin-stats>div{padding:16px 8px}
+.fin-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.fin-stats>div{padding:16px 8px 0}
+.fin-day{max-width:400px;margin:32px auto 0;text-align:left}.fin-day .dc-h{margin:0;color:var(--soft)}.fin-day .lv-meter{margin:8px 0 24px}.fin-stats{text-align:center}
 .fin-stats>div+div{border-left:1px solid var(--line)}
 .fin-stats b{display:block;font-size:var(--t-xl);font-weight:600;line-height:1.3;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .fin-note{display:block;margin:16px 0 0;font-size:var(--t-sm);color:var(--muted)}
 a.fin-note{display:inline-flex;align-items:center;min-height:44px;color:var(--soft);text-underline-offset:3px}
 .celebrate{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:24px;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg);overflow:hidden}
-.celebrate .glow{z-index:0;opacity:0;transition:opacity var(--slow)}.celebrate.lit .glow{opacity:1}
 .celebrate .btn{position:relative;flex:none;max-width:608px;margin:0 auto}
 /* old and new content share one grid cell and start at the same height, so the big number stays put as they crossfade */
-.cel-stage{position:relative;flex:1;min-height:0;display:grid;align-items:start;padding-top:calc(var(--glow-h) - 0px);overflow-y:auto}
+.cel-stage{position:relative;flex:1;min-height:0;display:grid;align-items:start;padding-top:var(--top,18svh);overflow-y:auto}
 .cel-card{grid-area:1/1;width:100%;max-width:380px;margin:0 auto;text-align:center}
 .cel-p{max-width:320px;color:var(--soft);margin:8px auto 0;text-wrap:balance}
-.cel-week{display:flex;justify-content:center;gap:24px;margin:24px 0 0;font-size:var(--t-cap);color:var(--muted)}
+.cel-week{display:flex;justify-content:center;gap:24px;margin:24px 0 0;font-size:var(--t-sm);color:var(--muted)}
 .cel-week span{display:flex;flex-direction:column;align-items:center;gap:8px;width:16px}
 .cel-week span::after{content:"";width:8px;height:8px;border-radius:50%;border:1px solid var(--field)}
 .cel-week .on::after{background:var(--accent);border-color:var(--accent)}
@@ -399,7 +407,7 @@ async function sbSync(){
     if(p.level && !S.level){ S.level=p.level; save(); }
     else if(S.level && p.level!==S.level){ sb.from("profiles").update({level:S.level}).eq("id",sbUser.id).then(()=>{},()=>{}); }
     await syncChests();
-    if(!inLesson && document.querySelector(".unit-banner, .track-card")) home(true);
+    if(!inLesson && document.querySelector(".unit-banner, .lv-choice")) home(true);
   }catch(e){ /* offline: Learn keeps working on this device */ }
 }
 // The account keeps the list of opened chests with the sign-in (user_metadata), so each chest pays out once, whatever the device
@@ -496,13 +504,13 @@ if(!S.badgesSeen){ S.badgesSeen=localBadges(); save(); }
 
 // Full-screen moments shown one after another (streak, goal, badges). The backdrop and the button stay put for the
 // whole run and only the words and numbers crossfade, so the page behind never shows in between.
-// glow: true puts the light behind it (streaks only). item: {n: number, from: where it counts from, pre, suf, l: label, h: title, p: text, extra, btn, sound}
+// item: {n: number, from: where it counts from, pre, suf, l: label, h: title, p: text, extra, btn, sound}
 function celebrate(items, done){
   if(!items.length){ done&&done(); return; }
   if(document.querySelector(".celebrate")) return;
   let i=0, card=null, shownAt=0;
   const stage=el("div",{class:"cel-stage","aria-live":"polite"}), btn=el("button",{class:"btn",type:"button"}),
-    bg=el("div",{class:"celebrate",role:"dialog","aria-modal":"true"},el("div",{class:"glow","aria-hidden":"true"}),stage,btn);
+    bg=el("div",{class:"celebrate",role:"dialog","aria-modal":"true"},stage,btn);
   const show=()=>{
     const it=items[i], old=card, n=el("div",{class:"hero-n"}), to={pre:it.pre,suf:it.suf};
     card=el("div",{class:"cel-card"},heroNum(n,it.l),it.extra||null,el("h2",{class:"lv-title"},it.h),el("p",{class:"cel-p"},it.p));
@@ -513,7 +521,7 @@ function celebrate(items, done){
     if(!reduceMotion) card.animate([{opacity:0,transform:old?"translateX(16px)":"translateY(8px)"},{opacity:1,transform:"none"}],{duration:280,delay:old?100:0,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});
     const from=it.from==null?it.n:it.from; roll(n,from,Object.assign({from},to));
     if(from!==it.n) setTimeout(()=>{ if(n.isConnected) roll(n,it.n,Object.assign({from},to)); },reduceMotion?0:240);
-    btn.textContent=it.btn||"Continue"; bg.classList.toggle("lit",!!it.glow); bg.setAttribute("aria-label",it.h); if(it.sound) it.sound();
+    btn.textContent=it.btn||"Continue"; bg.setAttribute("aria-label",it.h); if(it.sound) it.sound();
   };
   const close=()=>{
     app.inert=false; bg.removeAttribute("role"); bg.style.pointerEvents="none"; if(done) done();
@@ -594,49 +602,49 @@ function layout(cls){ app.className="wrap "+(cls||""); }
 function levelPicker(){
   layout("wide");
   const cards=Object.entries(LEVELS).map(([k,t])=>{
-    return el("button",{class:"track-card"+(S.level===k?" on":""),type:"button","aria-pressed":S.level===k?"true":"false",
+    return el("button",{class:"lv-choice",type:"button","aria-pressed":S.level===k?"true":"false",
       onclick:()=>{sfx.tap();setLevel(k); if(!S.goal) goalPicker(); else home();}},
       el("span",{class:"tc-icon",html:LVL_ICON[k]}),
-      el("span",{class:"tc-body"},el("span",{class:"tc-name"},t.name),el("span",{class:"tc-desc"},t.desc)),
+      el("span",{class:"lv-choice-t"},el("b",{},t.name),el("span",{},t.desc)),
       el("span",{class:"tc-go","aria-hidden":"true",html:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'}));
   });
   app.replaceChildren(header(),
     el("div",{class:"picker"},
-      el("div",{},el("h1",{class:"lv-title"},"How much do you already know?"),
-        el("p",{class:"pk-sub"},"Your level sets which lessons you see and how your daily brief is explained. You can change it anytime.")),
-      el("div",{class:"tracks"},cards)),
+      el("div",{},el("h1",{class:"lv-display"},"How much do you already know?"),
+        el("p",{class:"lv-lead"},"Your level sets which lessons you see and how your daily brief is explained. You can change it anytime.")),
+      el("div",{class:"lv-panel lv-choices"},cards)),
     tabbar());
   window.scrollTo(0,0);
 }
 function goalPicker(){
   layout("wide");
   const opts=GOALS.map(g=>{ const on=!!S.goal&&goalXP()===g.xp;
-    return el("button",{class:"track-card"+(on?" on":""),type:"button","aria-pressed":on?"true":"false",
+    return el("button",{class:"lv-choice",type:"button","aria-pressed":on?"true":"false",
       onclick:()=>{sfx.tap();S.goal=g.xp;save();toast("Daily goal: "+g.xp+" XP");home();}},
-      el("span",{class:"tc-body"},el("span",{class:"tc-name"},g.name+", "+g.xp+" XP"),el("span",{class:"tc-desc"},g.desc)),
+      el("span",{class:"lv-choice-t"},el("b",{},g.name+", "+g.xp+" XP"),el("span",{},g.desc)),
       el("span",{class:"tc-go","aria-hidden":"true",html:CHEV_R})); });
   app.replaceChildren(header(),
     el("div",{class:"picker"},
-      el("div",{},el("h1",{class:"lv-title"},"Pick a daily goal"),
-        el("p",{class:"pk-sub"},"Hit it to keep your streak growing. Every 7-day streak earns a streak freeze that saves you if you miss a day.")),
-      el("div",{class:"tracks"},opts)),
+      el("div",{},el("h1",{class:"lv-display"},"Pick a daily goal"),
+        el("p",{class:"lv-lead"},"Hit it to keep your streak growing. Every 7-day streak earns a streak freeze that saves you if you miss a day.")),
+      el("div",{class:"lv-panel lv-choices"},opts)),
     tabbar());
   window.scrollTo(0,0);
 }
 function trackPicker(){
   layout("wide");
   const cards=Object.entries(TRACKS).map(([k,t])=>{
-    return el("button",{class:"track-card"+(S.track===k?" on":""),type:"button","aria-pressed":S.track===k?"true":"false",
+    return el("button",{class:"lv-choice",type:"button","aria-pressed":S.track===k?"true":"false",
       onclick:()=>{sfx.tap();S.track=k;save(); if(!S.level) levelPicker(); else home();}},
       el("span",{class:"tc-icon",html:t.icon}),
-      el("span",{class:"tc-body"},el("span",{class:"tc-name"},t.name),el("span",{class:"tc-desc"},t.desc)),
+      el("span",{class:"lv-choice-t"},el("b",{},t.name),el("span",{},t.desc)),
       el("span",{class:"tc-go","aria-hidden":"true",html:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'}));
   });
   app.replaceChildren(header(),
     el("div",{class:"picker"},
-      el("div",{},el("h1",{class:"lv-title"},"What are you preparing for?"),
-        el("p",{class:"pk-sub"},"Learn finance in minutes a day. Everyone starts with the core units. Your track adds lessons for your interviews. You can switch anytime.")),
-      el("div",{class:"tracks"},cards)),
+      el("div",{},el("h1",{class:"lv-display"},"What are you preparing for?"),
+        el("p",{class:"lv-lead"},"Learn finance in minutes a day. Everyone starts with the core units. Your track adds lessons for your interviews. You can switch anytime.")),
+      el("div",{class:"lv-panel lv-choices"},cards)),
     tabbar());
   window.scrollTo(0,0);
 }
@@ -651,7 +659,7 @@ const WORLDS={
 function worldHeader(){
   const t=TRACKS[S.track], lv=LEVELS[S.level]||LEVELS.analyst, w=WORLDS[S.track];
   return el("div",{class:"world"},
-    el("div",{class:"world-t"},el("h1",{class:"lv-title"},w.name),
+    el("div",{class:"world-t"},el("h1",{class:"lv-display"},w.name),
       el("span",{class:"world-i",html:`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${w.art}</svg>`})),
     el("div",{class:"world-s"},t.name+", "+lv.name+" level",el("a",{href:"settings.html","aria-label":"Change track or level in settings"},"Change")));
 }
@@ -711,28 +719,27 @@ function closeSheet(bg){
 
 // ---------- home: the path ----------
 const OFFS=[28,47,56,47,28,9,0,9];   // how far right each stop sits, in px: a gentle wave
-// autoScrollUntil: the page may still scroll itself until then. Any touch, key or wheel cancels it.
-let showEarlier=false, autoScrollUntil=0, shownXP=null, shownStreak=null, justDone=null;
-["touchstart","wheel","keydown","pointerdown"].forEach(e=>addEventListener(e,()=>{autoScrollUntil=0;},{passive:true}));
+let showEarlier=false, shownXP=null, shownStreak=null, shownDay=null, justDone=null;
 const CHEV_R='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-// keepScroll: redraw in place instead of moving to the current lesson
+// keepScroll: redraw in place instead of going back to the top
 function home(keepScroll){
   if(!S.track){ trackPicker(); return; }
   if(!S.level){ levelPicker(); return; }
   if(!S.goal){ goalPicker(); return; }
   const y=window.scrollY; layout("wide");
   const lv=LEVELS[S.level]||LEVELS.analyst, myRank=lvlRank(S.level);
-  const side=el("div",{class:"lside"},worldHeader(),dayCard()), main=el("div",{class:"lmain"});
+  const side=el("div",{class:"lside"},worldHeader()), main=el("div",{class:"lmain"});
   app.replaceChildren(topBar(), el("div",{class:"lcols"},side,main));
   const all=unitsFor(S.track).map(u=>({u}));
   const below=all.filter(x=>lvlRank(x.u.level)<myRank), mine=all.filter(x=>lvlRank(x.u.level)===myRank), above=all.filter(x=>lvlRank(x.u.level)>myRank);
-  const ctx={box:main,nodeIndex:0,now:null,started:false,chests:chestsFor(S.track)};
+  const ctx={box:main,nodeIndex:0,now:null,chests:chestsFor(S.track)};
+  let earlier=null;
   if(below.length){
     const names=[...new Set(below.map(x=>(LEVELS[x.u.level]||LEVELS.intern).name))].join(" & ");
     const n=below.reduce((a,x)=>a+x.u.lessons.length,0), d=below.reduce((a,x)=>a+x.u.lessons.filter(l=>S.done[l.id]).length,0);
-    side.append(el("button",{class:"review-toggle",type:"button","aria-expanded":showEarlier?"true":"false",onclick:()=>{sfx.tap();showEarlier=!showEarlier;home(true)}},
+    earlier=el("button",{class:"review-toggle",type:"button","aria-expanded":showEarlier?"true":"false",onclick:()=>{sfx.tap();showEarlier=!showEarlier;home(true)}},
       el("span",{class:"rt-b"},el("span",{class:"rt-t"},"Review earlier levels"),el("span",{class:"rt-s"},names+": "+d+" of "+n+" lessons done")),
-      el("span",{class:"rt-c"+(showEarlier?" open":""),html:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'})));
+      el("span",{class:"rt-c"+(showEarlier?" open":""),html:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'}));
     if(showEarlier){ below.forEach(x=>renderUnit(x.u,ctx,true)); main.append(el("h2",{class:"lvl-divider"},lv.name+" level")); }
   }
   mine.forEach(x=>renderUnit(x.u,ctx,false));
@@ -749,45 +756,49 @@ function home(keepScroll){
         el("span",{class:"tc-go","aria-hidden":"true",html:CHEV_R})));
     });
   }
+  side.append(dayCard(ctx.now)); if(earlier) side.append(earlier);
   app.append(el("footer",{},"Progress is saved on this device. For education only, not investment advice.",el("span",{class:"flinks"},el("a",{href:"terms.html"},"Terms"),el("a",{href:"privacy.html"},"Privacy"))), tabbar());
 
-  const spot=ctx.now;
-  if(keepScroll) window.scrollTo(0,y);
-  if(!spot){ if(!keepScroll) window.scrollTo(0,0); return; }
-  const glide=()=>{ if(!spot.row.isConnected) return; const r=spot.row.querySelector("button").getBoundingClientRect(); if(r.top>96 && r.bottom<innerHeight-160) return;
-    // Newcomers keep the top of the page in view: only scroll far enough to show the first lesson
-    window.scrollTo({top:ctx.started ? scrollY+r.top+r.height/2-innerHeight*.45 : scrollY+r.bottom-innerHeight+152, behavior:reduceMotion?"auto":"smooth"}); };
-  // Account progress can arrive just after the page opens: redraw quietly, but still finish the scroll
-  if(keepScroll){ if(Date.now()<autoScrollUntil) glide(); return; }
-  autoScrollUntil=Date.now()+3000;
-  setTimeout(glide,120);
+  window.scrollTo(0,keepScroll?y:0);
 }
-function dayCard(){
-  const st=liveStreak(), G=goalXP(), d=dailyXP(), pct=Math.min(100,Math.round(d/G*100)), risk=streakAtRisk(), doneToday=S.last===todayStr();
+// The bar toward today's goal. It starts where it was last seen and fills to where it is now
+function goalMeter(from){
+  const G=goalXP(), d=dailyXP(), part=x=>Math.min(1,x/G), bar=el("div",{style:"--p:"+part(from)});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.setProperty("--p",part(d))));
+  return el("div",{class:"lv-meter",role:"progressbar","aria-label":"Daily goal","aria-valuemin":"0","aria-valuemax":String(G),"aria-valuenow":String(Math.min(d,G)),"aria-valuetext":num(d)+" of "+G+" XP"},bar);
+}
+// next: the lesson the main button starts, if there is one left
+function dayCard(next){
+  const st=liveStreak(), G=goalXP(), d=dailyXP(), risk=streakAtRisk(), doneToday=S.last===todayStr(), from=shownDay==null||shownDay>d?0:shownDay; shownDay=d;
   let t, sub;
   if(d>=G){ t="Daily goal done."; sub=st?"Your "+st+"-day streak is safe for today.":"Come back tomorrow to start a streak."; }
-  else if(risk){ t="Finish one lesson to keep your "+st+"-day streak"; sub=""; }
-  else if(doneToday){ t=(G-d)+" XP to today's goal"; sub="Streak safe for today. Keep going for the goal."; }
-  else { t="Start today's streak"; sub="One lesson gets you going."; }
-  const bar=el("div",{});
-  requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width=pct+"%"));
-  return el("div",{class:"daycard",role:"group","aria-label":"Today"},
-      el("div",{class:"dc-n"},el("span",{},el("b",{},num(d))," of "+G+" XP today"),el("button",{type:"button",onclick:()=>{sfx.tap();goalPicker();}},"Change goal")),
-      el("div",{class:"lv-bar",role:"progressbar","aria-label":"Daily goal","aria-valuemin":"0","aria-valuemax":String(G),"aria-valuenow":String(Math.min(d,G))},bar),
-      el("p",{class:"dc-s"},el("b",{},t+(/[.!]$/.test(t)?" ":". ")),sub+(S.freezes?" You have "+S.freezes+" streak freeze"+(S.freezes>1?"s":"")+".":"")));
+  else if(risk){ t="Due today:"; sub="one lesson to keep your "+st+"-day streak."; }
+  else if(doneToday){ t=(G-d)+" XP to go."; sub="Your streak is safe for today."; }
+  else { t="Start today's streak."; sub="One lesson gets you going."; }
+  const n=el("span",{class:"lv-num"},num(from)); if(from!==d) roll(n,d,{from});
+  return el("section",{class:"lv-panel daycard","aria-label":"Today"},
+      el("div",{class:"dc-h"},"Today",st?el("span",{class:"lv-chip"},svg(ICON.flame),st+"-day streak"):null),
+      el("div",{class:"lv-stat"},n,el("span",{},"of "+G+" XP")),
+      goalMeter(from),
+      el("p",{class:"dc-s"},el("b",{},t+" "),sub+(S.freezes?" You have "+S.freezes+" streak freeze"+(S.freezes>1?"s":"")+".":"")),
+      next?el("p",{class:"dc-s"},"Up next: ",el("b",{},next.l.title)):null,
+      el("div",{class:"dc-a"},
+        next?el("button",{class:"btn",type:"button","aria-label":"Start lesson: "+next.l.title,onclick:e=>{sfx.tap();buzz(12);lessonIntro(next.u,next.l,e.currentTarget);}},"Start lesson"):null,
+        el("button",{class:"btn-s",type:"button",onclick:()=>{sfx.tap();goalPicker();}},"Change goal")));
 }
 function renderUnit(u,ctx,review){
   const n=u.lessons.length, done=u.lessons.filter(l=>S.done[l.id]).length;
   const guide=el("button",{class:"btn-s",type:"button","aria-label":"Guidebook: "+u.title,html:BOOK+"Guide",onclick:e=>{sfx.tap();openGuide(u,e.currentTarget);}});
   ctx.box.append(el("section",{class:"unit-banner"},
-    el("div",{class:"ub-t"},el("h2",{},u.title),el("div",{class:"ub-s"},(u.label||("Unit "+u.unit))+": "+done+" of "+n+" done")),guide));
+    el("div",{class:"ub-t"},el("h2",{},u.title),el("div",{class:"ub-s"},(u.label||("Unit "+u.unit))+": "+done+" of "+n+" done"),
+      el("div",{class:"lv-seg","aria-hidden":"true"},u.lessons.map((l,i)=>el("i",{class:i<done?"on":""})))),guide));
   const path=el("div",{class:"path"}); let prev=null;
   // Adds a stop, and draws the line to it from the one before. A tap on the words works like a tap on the button
   const stop=(state,id,attrs,btn,...text)=>{
     const x=OFFS[ctx.nodeIndex++%OFFS.length], row=el("div",Object.assign({class:"stop "+state,onclick:e=>{ if(!btn.contains(e.target)) btn.click(); }},attrs),
       el("div",{class:"nw",style:`--x:${x}px`},btn),el("div",{class:"node-t"},...text));
     if(prev) prev.row.prepend(svg(`<svg class="seg${prev.done?" on":""}${prev.done&&prev.id&&prev.id===drawFrom?" new":""}" viewBox="0 0 112 88" aria-hidden="true"><path ${prev.done?'pathLength="1" ':""}d="M${prev.x+28} 0L${x+28} 88"/></svg>`));
-    prev={row,x,id,done:state==="done"}; path.append(row); return {row};
+    prev={row,x,id,done:state==="done"}; path.append(row);
   };
   const drawFrom=justDone;
   u.lessons.forEach((l,i)=>{
@@ -804,10 +815,9 @@ function renderUnit(u,ctx,review){
         if(state==="locked"){ sfx.wrong(); buzz(20); toast("Finish “"+u.lessons[i-1].title+"” first"); return; }
         sfx.tap(); buzz(12); lessonIntro(u,l,ev.currentTarget); },html:l.id===justDone?ICON.play:icon});
     if(l.id===justDone){ justDone=null; setTimeout(()=>LevUI.swap(btn,icon),reduceMotion?0:400); }
-    const s=stop(now?"now":cls,l.id,{"data-lesson":l.id},btn,el("div",{class:"node-label"},l.title),
+    stop(now?"now":cls,l.id,{"data-lesson":l.id},btn,el("div",{class:"node-label"},l.title),
       now?el("div",{class:"node-cap","aria-hidden":"true"},"Tap to start"):null);
-    if(isDone) ctx.started=true;
-    if(now) ctx.now=s;
+    if(now) ctx.now={u,l};
     const need=ctx.chests[l.id];
     if(need){
       const left=need.filter(x=>!S.done[x]).length, opened=!!(S.chests&&S.chests[l.id]), ready=!opened&&!left;
@@ -1179,19 +1189,20 @@ function finish(){
   for(let i=0;i<3;i++){const s=svg(ICON.star);s.classList.add(i<stars?"on":"off");s.style.animationDelay=(200+i*60)+"ms";starRow.append(s);}
   const xpV=el("div",{class:"hero-n"},"+0"), accV=el("b",{},"0%");
   const gainedXP=L.xp, xp=xpStat(xpFrom); xp.box.classList.add("fin-xp");
-  app.replaceChildren(el("div",{class:"glow","aria-hidden":"true"}), header(xp.box), el("div",{class:"done-card"},
+  app.replaceChildren(header(xp.box), el("div",{class:"done-card"},
     heroNum(xpV,"XP earned"),
     el("h1",{class:"lv-title"},stars===3?"Perfect lesson":"Lesson complete"),
     starRow,
-    el("div",{class:"fin-stats"},
-      el("div",{},accV,el("div",{class:"hero-l"},"First-try accuracy")), el("div",{},el("b",{},time),el("div",{class:"hero-l"},"Time"))),
+    el("div",{class:"lv-panel fin-day"},el("div",{class:"dc-h"},num(dailyXP())+" of "+goalXP()+" XP today"),goalMeter(before),
+      el("div",{class:"fin-stats"},
+        el("div",{},accV,el("div",{class:"hero-l"},"First-try accuracy")), el("div",{},el("b",{},time),el("div",{class:"hero-l"},"Time")))),
     sbUser&&sbProfile ? el("p",{class:"fin-note"},"Added to this week's league.")
                       : el("a",{href:"network.html",class:"fin-note"},"Join the Network to count this XP in weekly leagues")),
     el("button",{class:"btn",type:"button",onclick:()=>{
       const items=[];
       if(newDay){
         const n=liveStreak();
-        items.push({glow:true, n, from:Math.max(0,n-1), suf:"d", l:"Day streak", extra:weekRow(n), h:n===1?"Streak started":"Streak extended", sound:()=>{sfx.combo();buzz(12);},
+        items.push({n, from:Math.max(0,n-1), suf:"d", l:"Day streak", extra:weekRow(n), h:n===1?"Streak started":"Streak extended", sound:()=>{sfx.combo();buzz(12);},
           p:sr.used?"A streak freeze saved your streak.":(sr.earned?"You earned a streak freeze for hitting "+n+" days. It covers a missed day.":(n===1?"Come back tomorrow to make it 2.":"You've learned "+n+" days in a row. Keep it going tomorrow."))});
       }
       if(goalHit) items.push({n:dailyXP(), from:0, l:"XP today", h:"Daily goal reached", p:"Your goal is "+num(goalXP())+" XP a day. Same time tomorrow?", sound:()=>sfx.done()});
