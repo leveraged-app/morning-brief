@@ -173,5 +173,97 @@ class Writing(unittest.TestCase):
             self.assertEqual(post.call_count, 2)
 
 
+def found(url, title="", age=None):
+    return {"type": "web_search_result", "url": url, "title": title, "page_age": age, "encrypted_content": "x"}
+
+
+def says(text, *urls):
+    b = {"type": "text", "text": text}
+    if urls:
+        b["citations"] = [{"type": "web_search_result_location", "url": u, "title": "", "cited_text": "PRIVATE QUOTE"} for u in urls]
+    return b
+
+
+CNBC, MANILA, FED = ("https://www.cnbc.com/2026/12/31/stocks.html", "https://www.manilatimes.net/2026/12/31/oil/1",
+                     "https://www.federalreserve.gov/newsevents.htm?utm_source=x")
+REPLY = [
+    says("I'll look at the markets."),
+    {"type": "server_tool_use", "id": "a", "name": "web_search", "input": {"query": "stocks"}},
+    {"type": "web_search_tool_result", "tool_use_id": "a", "content": [
+        found(CNBC, "Stocks slip &amp; yields climb - CNBC", "December 31, 2026"), found(MANILA, "Oil jumps | The Manila Times", "2 days ago"),
+        found(FED, "Federal Reserve Board - News", "January 9, 2030"), found("https://unused.example.com/a", "Never used")]},
+    {"type": "web_search_tool_result", "tool_use_id": "b", "content": {"type": "web_search_tool_result_error", "error_code": "max_uses_exceeded"}},
+    says("## Sources\n1. https://federalreserve.gov/newsevents.htm\n2. https://invented.example.com/story\n\n"),
+    says("## Headline\nStocks slip\n\n## What moved and why\n**Stocks slip** [Stocks]\nWhy it happened: "), says("Yields rose.", CNBC),
+    says("\nFull story: "), says("More on yields.", CNBC, "https://made-up.example.com/x"),
+    says("\n\n**Oil jumps** [Energy]\nWhy it happened: "), says("Supply fears.", MANILA),
+    says("\n\n## Canada corner\n- "), says("The loonie fell.", MANILA),
+]
+JAN1 = brief.dt.date(2027, 1, 1)
+
+
+class Sources(unittest.TestCase):
+    """Links may only come from real search results, never from text the AI typed."""
+    def test_only_pages_that_were_found_and_used(self):
+        src, _ = brief.collect_sources(REPLY, JAN1)
+        self.assertEqual([x["url"] for x in src], [CNBC, MANILA, FED])
+        self.assertNotIn("PRIVATE QUOTE", json.dumps(src))
+
+    def test_publisher_title_and_date(self):
+        src, _ = brief.collect_sources(REPLY, JAN1)
+        self.assertEqual([(x["publisher"], x["title"], x["date"]) for x in src], [
+            ("CNBC", "Stocks slip & yields climb", "2026-12-31"), ("The Manila Times", "Oil jumps", "2026-12-30"),
+            ("Federal Reserve", "Federal Reserve Board - News", "")])  # a date in the future is left out
+
+    def test_unknown_sites_show_their_address(self):
+        x = brief.make_source(found("https://www.small-blog.co.uk/p", "Why oil rose - and what's next"), JAN1)
+        self.assertEqual((x["publisher"], x["title"]), ("small-blog.co.uk", "Why oil rose - and what's next"))
+
+    def test_each_story_gets_its_own_links(self):
+        src, stories = brief.collect_sources(REPLY, JAN1)
+        self.assertEqual(stories, {"stocksslip": [CNBC], "oiljumps": [MANILA]})
+        d = sample(stories=[{"title": "Stocks slip", "why_matters": "x"}, {"title": "A reworded title", "why_matters": "y"}])
+        brief.add_sources(d, src, stories)
+        self.assertEqual([st["sources"] for st in d["stories"]], [[CNBC], []])
+
+    def test_no_search_results_means_no_sources(self):
+        self.assertEqual(brief.collect_sources([says("## Sources\n[Reuters](https://www.reuters.com/x)")], JAN1), ([], {}))
+
+    def test_a_brief_cut_off_early_still_has_its_sources(self):
+        src, _ = brief.collect_sources(REPLY[:7], JAN1)
+        self.assertEqual([x["url"] for x in src], [CNBC, FED])
+
+    def test_writing_returns_them_and_drops_the_typed_list(self):
+        r = mock.Mock(status_code=200)
+        r.json.return_value = {"content": REPLY, "stop_reason": "end_turn"}
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), mock.patch.object(brief.requests, "post", return_value=r):
+            text, src, _ = brief.write_with_claude("", "")
+        self.assertEqual(len(src), 3)
+        self.assertNotIn("http", text)
+        self.assertIn("## Headline\nStocks slip", text)
+        self.assertIn("The loonie fell.", text)
+
+    def test_page(self):
+        self.assertNotIn("Sources", show(sample()))  # hidden when there are none
+        src, stories = brief.collect_sources(REPLY, JAN1)
+        d = sample(stories=[{"title": "Stocks slip", "why_matters": "x"}])
+        brief.add_sources(d, src, stories)
+        page = show(d)
+        self.assertIn('target="_blank" rel="noopener"', page)
+        self.assertIn("CNBC, Dec 31, 2026", page)
+        self.assertIn('data-open="src1"', page)
+        self.assertNotIn('data-open="sources"', page)  # three links fit, so there's nothing more to open
+        many = [dict(src[0], url=f"https://a.com/{i}") for i in range(9)]
+        self.assertIn("All 9 sources", show(sample(sources=many)))
+
+    def test_hostile_titles_and_links_are_harmless(self):
+        bad = [{"url": "javascript:alert(1)", "title": "x"}, {"url": 'https://a.com/"><script>', "title": "<script>alert(1)</script>"}, "text", {"url": None}]
+        page = show(sample(sources=bad))
+        self.assertNotIn("<script>", page)
+        self.assertNotIn("javascript:", page)
+        md = "\n".join(brief.sources_markdown([{"title": "A [b] c", "url": "https://a.com/x_(y)", "publisher": "A"}]))
+        self.assertIn("1. [A (b) c](https://a.com/x_%28y%29), A", md)
+
+
 if __name__ == "__main__":
     unittest.main()
