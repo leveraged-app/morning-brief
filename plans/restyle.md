@@ -57,7 +57,7 @@ Green and red only for answers and market moves. Animations use only opacity and
 - [x] **Line icons:** flames and Learn's filled icons now come from one line-icon set. The only emoji left are the four Feed cheers, and `tests/test_icons.py` guards that.
 - [x] **4. Archive**
 - [x] **5. Settings**
-- [ ] **6. Terms and Privacy**, then remove shared parts nothing uses any more
+- [x] **6. Terms and Privacy**, and shared parts nothing used are gone (`.lv-seg` stays for onboarding). Then every screen checked again together.
 
 Onboarding (`plans/onboarding.md`, step 2) comes right after stage 1 and uses the shared parts above. It replaces the profile
 set-up screen, so that screen isn't restyled here.

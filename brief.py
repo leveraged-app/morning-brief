@@ -978,7 +978,7 @@ def send_email(subject, text, html_body=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
-ASSETS_VERSION = "20270101e"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20270101f"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -1060,7 +1060,6 @@ html{scroll-behavior:smooth}
 .st-h:active{opacity:.7}
 .st-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .st-t{font-weight:600;line-height:1.5;text-wrap:pretty}
-.day .lv-list>*+*{border:0}  /* space is enough to split these rows */
 .story:first-of-type{margin-top:-8px}
 .st-h .go{transform:rotate(90deg);transition:transform var(--mid) var(--ease)}
 .st-h[aria-expanded="true"] .go{transform:rotate(-90deg)}
@@ -1148,7 +1147,6 @@ body.locked{overflow:hidden}
 .archive .lv-title+p{margin:8px 0 0;color:var(--muted)}
 .month{margin:var(--gap) 0 0}
 .month h2{margin:0 0 8px;font-size:var(--t-lg);font-weight:600}
-.month .lv-list>*+*{border:0}
 .arow{display:flex;align-items:baseline;gap:16px;padding:12px 0;min-height:48px;border-radius:var(--r-in);text-decoration:none;transition:opacity var(--fast)}
 .arow>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
 .arow .d{font-size:var(--t-sm);color:var(--muted)}
@@ -1163,8 +1161,8 @@ body.locked{overflow:hidden}
   .month h2{position:sticky;top:32px;padding:10px 0}
 }
 /* days saved as plain text before the app existed */
-.md{overflow-wrap:anywhere;color:var(--soft)}
-.md h2{font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.02em;color:var(--ink);margin:32px 0 8px}
+.md{overflow-wrap:anywhere}
+.md h2{font-size:20px;font-weight:600;line-height:1.35;color:var(--ink);margin:32px 0 8px}
 .md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
 .md p{margin:0 0 16px}.md ul,.md ol{margin:0 0 16px;padding-left:24px}.md li{margin:0 0 8px}
 .md b{font-weight:600;color:var(--ink)}
@@ -1956,7 +1954,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2027-01-01p"
+BRIEF_VERSION = "2027-01-01q"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."

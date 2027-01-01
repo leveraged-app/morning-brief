@@ -165,8 +165,8 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
   Small icons only, never fills, borders or text (see the top rule). Bull/bear cases, errors and delete buttons stay neutral.
 
-**The restyle (in progress, see `plans/restyle.md`).** Jack's brief of January 1, 2027. Sign-in, Learn, Today, Network, Archive and Settings are done, and the other screens follow one at
-a time after he approves each. Where it differs from older notes here, it wins. On restyled screens:
+**The restyle (see `plans/restyle.md`).** Jack's brief of January 1, 2027. Every screen is done except Network's profile set-up, which the new
+onboarding flow replaces. Where it differs from older notes here, it wins. On restyled screens:
 - **The focus ring** is for people using a keyboard, and is plain ink, never gold.
 - **Shared parts** (in `theme.css`, each explained there): `.lv-hero`, `.lv-display`, `.lv-lead`, `.lv-land` and `.lv-beam` for sign-in;
   `.lv-panel`, `.lv-stat`, `.lv-num`, `.lv-meter`, `.lv-seg`, `.lv-choices` and `.lv-choice` for cards, numbers, progress and pickers;
@@ -175,9 +175,11 @@ a time after he approves each. Where it differs from older notes here, it wins. 
 - **Gold only for** the main button, the one key number or bar, streaks, the active tab and top tiers. Other progress is plain ink.
 - **Text is 14 px or larger**, never below weight 400. Button labels never wrap. Full-height screens use `svh`.
 - **Learn** opens at the top with today's XP (`dayCard()`), and "Start lesson" starts the lesson marked with the gold ring on the path.
-- **Every page needs** a title, a description and the preview image `assets/social.png` (1200 × 630). Every page but Terms and Privacy has them so far.
+- **Every page needs** a title, a description and the preview image `assets/social.png` (1200 × 630). Every page has them.
 - **Settings:** one card per section. Rows are `.lv-choice` and the whole row is the button. Delete account is a small text link that asks twice, so it can't be
   set off by accident. The only main button is "Join" when signed out (or "Try again" when the account didn't load).
+- **Terms and Privacy** share the `.legal` styles in `theme.css`. On a computer the title and short version stay on the left. Keep the numbered headings there
+  (the one exception to slop rule 12), because legal text refers to them. A change to the look never changes the wording.
 - **Archive:** one line under the title says what the numbers are. Days with a written brief show a bold headline with the date under it. Days with only numbers
   are smaller and grey. Dates leave out the year (`data-noyear`), because the month heading has it.
 - **Today:** rows are split by space, not lines. Each fact appears once: no story tags, counts or "compared with" notes.

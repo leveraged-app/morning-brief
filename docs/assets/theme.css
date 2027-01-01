@@ -12,8 +12,8 @@
   --font-display:Satoshi,Geist,system-ui,sans-serif;  /* headlines and big numbers, always in weight --w-display */
   --font-body:Geist,system-ui,sans-serif;             /* everything else */
   --w-display:500;
-  /* type: Geist 13 captions, 14 secondary, 16 body, 20 headings, 24 questions. Satoshi 32 titles */
-  --t-cap:13px; --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:24px; --t-title:32px; --t-hero:64px;
+  /* type: Geist 14 captions, 16 body, 20 headings, 24 questions. Satoshi 32 titles */
+  --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:24px; --t-title:32px; --t-hero:64px;
   /* the restyle: a big tight headline, and the one number that leads a card or a big win */
   --t-display:clamp(36px,11.5vw,48px); --t-num:72px; --t-win:clamp(80px,26vw,112px);
   /* shape: 8-point spacing, one radius for cards (16) and one for the small parts inside them (12) */
@@ -22,8 +22,7 @@
   --ease:cubic-bezier(.2,.8,.2,1); --fast:.15s; --mid:.24s; --slow:.3s;
   --lift:inset 0 1px 0 rgba(226,232,240,.03),0 8px 24px rgba(3,6,14,.32);  /* the soft depth under a card */
   --bg:#0B0E14; --card:#141A23; --card2:#222B39; --line:#232B37; --line2:rgba(226,232,240,.2); --field:#718096;
-  --ink:#F8FAFC; --soft:#CBD5E1; --muted:#94A3B8; --fade:#94A3B8;
-  --gold:#D4AF37;                                /* champagne gold: fills and sparks */
+  --ink:#F8FAFC; --muted:#94A3B8; --fade:#94A3B8;
   --accent:#D4AF37; --tint:rgba(212,175,55,.1);  /* gold for text, icons and outlines */
   --btn:#D4AF37; --on-btn:#0B0E14;               /* the main action */
   --ok:#10B981;
@@ -41,7 +40,7 @@
 :root[data-theme="light"]{
   color-scheme:light;
   --bg:#FFFFFF; --card:#F3F6FA; --card2:#E4EAF2; --line:#DDE4EC; --line2:rgba(10,37,64,.24); --field:#76869A;
-  --ink:#0A2540; --soft:#30465E; --muted:#526378; --fade:#64748B;
+  --ink:#0A2540; --muted:#526378; --fade:#64748B;
   --accent:#8A6A0C; --tint:rgba(212,175,55,.14);
   --btn:#0A2540; --on-btn:#FFFFFF;
   --ok:#047857;
@@ -87,17 +86,16 @@ footer a{color:var(--muted)}
   color:var(--ink);background:linear-gradient(90deg,var(--ink) 50%,var(--fade));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 /* hero metric: a gold serif number with a small slate label underneath */
 .hero-n{font-family:var(--font-display);font-weight:var(--w-display);font-size:48px;line-height:1.15;letter-spacing:-.01em;color:var(--accent)}
-.hero-l{font-size:var(--t-cap);color:var(--muted)}
+.hero-l{font-size:var(--t-sm);color:var(--muted)}
 @media (forced-colors:active){.hl{background:none;-webkit-text-fill-color:currentColor}}
 
 /* ---- the redesigned parts. Screens move onto these one at a time ----
    .lv-title  the one headline of a screen, in solid ink
    .lv-card   the one card: a step lighter than the page, with no border
-   .lv-list   rows on the page itself, split by a faint line. Use it before reaching for another card
+   .lv-list   rows on the page itself, split by space. Use it before reaching for another card
    .lv-state  loading, empty and error messages: what happened, then one thing to do */
 .lv-title{margin:0;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.1;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
 .lv-card{background:var(--card);border:1px solid transparent;border-radius:var(--r)}
-.lv-list>*+*{border-top:1px solid var(--line)}
 /* a thin progress bar: what is done fills in gold */
 .lv-bar{height:6px;border-radius:999px;background:var(--line2);overflow:hidden}
 .lv-bar>div{height:100%;border-radius:999px;background:var(--accent);transition:width var(--slow) var(--ease)}
@@ -174,6 +172,24 @@ body:has(.lv-beam){overflow-x:clip}
   .lv-panel{padding:32px}.lv-choices{padding:16px 32px}
 }
 
+/* ---- Terms and Privacy. On a computer the title and short version stay on the left, and the full text scrolls on the right ---- */
+.back{width:44px;height:44px;margin:0 0 16px -8px;border-radius:50%;color:var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none}
+.back:active{background:var(--card2)}
+.legal{line-height:1.6}
+.legal .eff{margin:8px 0 32px;font-size:var(--t-sm);color:var(--muted)}
+.legal .lv-card{padding:var(--pad)}
+.legal b,.legal strong{font-weight:600}
+.legal h2{margin:var(--gap) 0 8px;font-size:var(--t-lg);font-weight:600;line-height:1.35;text-wrap:balance}
+.legal p,.legal li,.legal .lv-card{text-wrap:pretty;overflow-wrap:anywhere}
+.legal p{margin:0 0 16px}
+.legal ul{margin:0 0 16px;padding-left:24px}.legal li{margin:0 0 8px}.legal li::marker{color:var(--muted)}
+.wrap:has(.legal){padding-bottom:calc(48px + env(safe-area-inset-bottom))}  /* no tab bar here */
+@media (min-width:1000px){
+  .legal{display:grid;grid-template-columns:minmax(0,1fr) 640px;column-gap:64px;align-items:start}
+  .legal-top{position:sticky;top:32px}
+  .legal-text h2:first-child{margin-top:8px}
+}
+
 /* ---- buttons ---- */
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 24px;border:1px solid transparent;border-radius:999px;background:var(--btn);color:var(--on-btn);font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .1s,opacity .1s}
 .btn svg{width:20px;height:20px}
@@ -235,7 +251,6 @@ html:active-view-transition-type(lv-back){--vx:-32px}
 @keyframes lv-vt-in{from{opacity:0;transform:translateX(var(--vx,0px))}}
 @keyframes lv-side{from{opacity:0;transform:translateX(var(--from,24px))}}
 @keyframes lv-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes lv-pop{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:scale(1)}}
 @keyframes lv-pulse{50%{opacity:.5}}
 .lv-stagger>*{animation:lv-in .3s cubic-bezier(.2,.8,.2,1) backwards}
 .lv-stagger>*:nth-child(2){animation-delay:.04s}.lv-stagger>*:nth-child(3){animation-delay:.08s}
