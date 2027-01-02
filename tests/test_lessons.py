@@ -7,6 +7,9 @@ from pathlib import Path
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 HTML = (DOCS / "learn.html").read_text(encoding="utf-8")
 UNITS = json.loads(re.search(r"^const DATA = (.*?);?$", HTML, re.M).group(1))
+# Units written from 2027 on sit in DATA_2, one per line
+ADDED = [json.loads(line.rstrip(",")) for line in re.search(r"^const DATA_2 = \[\n(.*?)\n\];$", HTML, re.M | re.S).group(1).split("\n")]
+UNITS += ADDED
 SIZE = int(re.search(r"const LESSON_SIZE=(\d+)", HTML).group(1))
 
 
@@ -93,12 +96,12 @@ class Lessons(unittest.TestCase):
         network = (DOCS / "network.html").read_text(encoding="utf-8")
         titles = json.loads(re.search(r"^const LESSONS = (\{.*?\});?$", network, re.M).group(1))
         settings = (DOCS / "settings.html").read_text(encoding="utf-8")
-        for track, name in (("pe", "Private Equity"), ("st", "Sales & Trading")):
+        for track, name, lessons in (("pe", "Private Equity", 15), ("st", "Sales & Trading", 18)):
             for page in (HTML, settings, network):
                 self.assertRegex(page, rf'\b{track}: ?(\{{name:)?"{name}"')
             mine = [u for u in UNITS if u["track"] == track]
             self.assertEqual({u["level"] for u in mine}, {"intern", "analyst", "partner"})
-            self.assertEqual(sum(len(u["lessons"]) for u in mine), 12)
+            self.assertEqual(sum(len(u["lessons"]) for u in mine), lessons)
             for unit in mine:
                 for lesson in unit["lessons"]:
                     self.assertEqual(len(lesson["questions"]), SIZE, lesson["id"])
@@ -107,6 +110,28 @@ class Lessons(unittest.TestCase):
                     for q in lesson["questions"]:
                         self.assertRegex(q["source"]["url"], r"^https://[\w.-]+/", q["id"])
                         self.assertTrue(q["source"]["fact"], q["id"])
+
+    def test_added_units_are_complete(self):
+        """Each has 3 lessons of its own questions, a key idea, a title for Network and a source behind every answer."""
+        network = (DOCS / "network.html").read_text(encoding="utf-8")
+        titles = json.loads(re.search(r"^const LESSONS = (\{.*?\});?$", network, re.M).group(1))
+        self.assertIn("DATA.push(...DATA_2);", HTML)
+        self.assertEqual(len({u["unit"] for u in UNITS}), len(UNITS))
+        for unit in ADDED:
+            self.assertEqual(len(unit["lessons"]), 3, unit["unit"])
+            choices = [q for lesson in unit["lessons"] for q in lesson["questions"] if q.get("options")]
+            longest = [q["id"] for q in choices if all(len(q["options"][q["answer"]]) > len(o)
+                       for i, o in enumerate(q["options"]) if i != q["answer"])]
+            self.assertLessEqual(len(longest) / len(choices), .3, f"the right answer is the longest too often: {longest}")
+            for n, lesson in enumerate(unit["lessons"], 1):
+                self.assertEqual(lesson["id"], f"u{unit['unit']}l{n}")
+                self.assertRegex(lesson["id"], r"^u[A-Z0-9]{1,6}l[0-9]{1,2}$")
+                self.assertEqual(len(lesson["questions"]), SIZE, lesson["id"])
+                self.assertRegex(HTML, rf'(?m)^{lesson["id"]}:"', "needs a line in GUIDE")
+                self.assertEqual(titles.get(lesson["id"]), {"t": lesson["title"], "u": unit["title"]})
+                for q in lesson["questions"]:
+                    self.assertRegex(q["source"]["url"], r"^https://[\w.-]+/", q["id"])
+                    self.assertTrue(q["source"]["fact"], q["id"])
 
     def test_shared_units_name_real_tracks(self):
         tracks = {u["track"] for u in UNITS}

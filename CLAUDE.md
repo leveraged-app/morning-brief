@@ -64,7 +64,8 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   indicator), `morph` (a panel that grows out of what was tapped), `swap` (icon morph), `reorder` (rows sliding to new
   places), `toast` (with Undo), `swipe` (drag a sheet closed), `day` and `ago` (human dates), and
   `liveStreak`, `addXP`, `bumpStreak` and `applyProfile` (the one place XP and streaks on the device change). Reuse these.
-  - Lesson content lives in `learn.html` as `const DATA = [...]` (units → lessons → questions).
+  - Lesson content lives in `learn.html` as `const DATA = [...]` (units → lessons → questions). Units written from 2027 on are in `DATA_2`, just below `GUIDE`,
+    **one unit per line**, and join `DATA` when the page loads. Add new units there: each lands at the end of its level, so nobody's opened chests move.
     Question fields: `id, step, q, exp, hint, options (4), answer (index)`; "Say it out loud"
     questions have no options. Every answer must be factually correct, and every calculation
     double-checked.
@@ -88,6 +89,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     back. It isn't shown to users. Questions written before this field existed leave it out.
   - `const GUIDE` in `learn.html` holds one key idea per lesson id (the "Guide" link). Add one for every new lesson.
   - A unit belongs to one `track`. `"also": ["st"]` shows it in another track too: Sales & Trading builds on three Markets units this way.
+    Units for everyone (interview prep, mental math, reading a 10-K) use the track `core`.
   - Each track's "tiny world" is a name in `WORLDS`. A treasure chest follows every 5th lesson of a level.
   - `network.html` has `const LESSONS = {lessonId: {t: title, u: unitTitle}}`. When lessons are
     added or renamed in `learn.html`, update this map too.
