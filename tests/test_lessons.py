@@ -96,7 +96,7 @@ class Lessons(unittest.TestCase):
         network = (DOCS / "network.html").read_text(encoding="utf-8")
         titles = json.loads(re.search(r"^const LESSONS = (\{.*?\});?$", network, re.M).group(1))
         settings = (DOCS / "settings.html").read_text(encoding="utf-8")
-        for track, name, lessons in (("pe", "Private Equity", 15), ("st", "Sales & Trading", 18)):
+        for track, name, lessons in (("pe", "Private Equity", 18), ("st", "Sales & Trading", 27)):
             for page in (HTML, settings, network):
                 self.assertRegex(page, rf'\b{track}: ?(\{{name:)?"{name}"')
             mine = [u for u in UNITS if u["track"] == track]
