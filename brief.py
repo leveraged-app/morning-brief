@@ -21,6 +21,7 @@ import ssl
 import sys
 from email.message import EmailMessage
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import requests
 
@@ -263,6 +264,10 @@ sentences from articles.
 
 Write the brief in plain Markdown with exactly these sections:
 
+## Sources
+The web addresses of up to 12 search results the brief relies on, one per line, nothing
+else. It comes first so it's never cut off.
+
 ## Headline
 The day's biggest story in at most 9 words.
 
@@ -342,8 +347,6 @@ Always write all four, based on the stories above:
 - Accounting: the accounting or audit angle, e.g. how a deal, write-down or
   earnings item would be accounted for, or what an auditor would focus on.
 
-## Sources
-A numbered list of the pages you used, as Markdown links.
 
 Rules: keep everything except the full stories under 750 words, plain language,
 no hype, no buy/sell recommendations. Do not repeat the numbers table. Don't comment on data timing.
@@ -370,7 +373,145 @@ def check_finished(res, what, problems):
         problems.append(f"{what} stopped early ({stop}), so part of it may be missing.")
 
 
+# Publisher names for sites the brief often uses. Any other site shows the name in its page title, or its address
+PUBLISHERS = {
+    "reuters.com": "Reuters", "bloomberg.com": "Bloomberg", "bnnbloomberg.ca": "BNN Bloomberg", "cnbc.com": "CNBC",
+    "cnn.com": "CNN", "wsj.com": "The Wall Street Journal", "ft.com": "Financial Times", "apnews.com": "AP News",
+    "finance.yahoo.com": "Yahoo Finance", "yahoo.com": "Yahoo", "marketwatch.com": "MarketWatch", "barrons.com": "Barron's",
+    "theglobeandmail.com": "The Globe and Mail", "financialpost.com": "Financial Post", "cbc.ca": "CBC",
+    "bbc.com": "BBC", "bbc.co.uk": "BBC", "nytimes.com": "The New York Times", "economist.com": "The Economist",
+    "investing.com": "Investing.com", "seekingalpha.com": "Seeking Alpha", "stocktitan.net": "Stock Titan",
+    "globenewswire.com": "GlobeNewswire", "newswire.ca": "CNW", "prnewswire.com": "PR Newswire", "businesswire.com": "Business Wire",
+    "federalreserve.gov": "Federal Reserve", "bankofcanada.ca": "Bank of Canada", "statcan.gc.ca": "Statistics Canada",
+    "bls.gov": "US Bureau of Labor Statistics", "bea.gov": "US Bureau of Economic Analysis", "sec.gov": "US SEC",
+    "ecb.europa.eu": "European Central Bank", "tradingeconomics.com": "Trading Economics",
+}
+MAX_SOURCES = 30
+
+
+def link_key(url):
+    """The same page with "www", a tracking code or a #section counts once. None if it isn't a web address."""
+    try:
+        u = urlsplit(str(url).strip())
+        host = (u.hostname or "").lower()
+    except ValueError:
+        return None
+    if u.scheme not in ("http", "https") or "." not in host:
+        return None
+    query = "&".join(q for q in u.query.split("&") if q and not re.match(r"utm_|[fg]clid=", q))
+    return host.removeprefix("www."), u.path.rstrip("/"), query
+
+
+def page_date(age, today):
+    """A search result's date ("April 30, 2026" or "3 days ago") as 2026-04-30. Empty if it's missing or unclear."""
+    t = re.sub(r"\s+", " ", str(age or "")).strip()
+    m = re.match(r"^(\d+|an?) (minute|hour|day|week)s? ago$", t, re.I)
+    d = None
+    if m:
+        n = int(m.group(1)) if m.group(1).isdigit() else 1
+        d = today - dt.timedelta(days=n * {"day": 1, "week": 7}.get(m.group(2).lower(), 0))
+    else:
+        for text, fmt in ((t, "%B %d, %Y"), (t, "%b %d, %Y"), (t[:10], "%Y-%m-%d")):
+            try:
+                d = dt.datetime.strptime(text, fmt).date()
+                break
+            except ValueError:
+                pass
+    return d.isoformat() if d and d <= today else ""
+
+
+def make_source(result, today):
+    """One line of the Sources list, built only from what the search returned."""
+    url = str(result["url"]).strip()
+    host = link_key(url)[0]
+    title = re.sub(r"\s+", " ", html.unescape(str(result.get("title") or ""))).strip()
+    name = next((PUBLISHERS[k] for k in sorted(PUBLISHERS, key=len, reverse=True) if host == k or host.endswith("." + k)), "")
+    # "Stocks slide - The Manila Times" on manilatimes.net: the last part is the publisher
+    parts = host.split(".")
+    site = parts[-3] if len(parts) > 2 and parts[-2] in ("co", "com", "gc", "gov", "org") else parts[-2]
+    squash = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+    m = re.match(r"^(.+?)\s+[|\u2013\u2014-]\s+([^|\u2013\u2014]{2,40})$", title)
+    if m:
+        last = squash(m.group(2))
+        if last and (squash(site) in last or last in squash(host) or last == squash(name)):
+            title, name = m.group(1), name or m.group(2)
+    return {"publisher": name or host, "title": title or name or host, "url": url, "date": page_date(result.get("page_age"), today)}
+
+
+# The address list at the top of Claude's reply, up to the next heading. It's read, then removed
+SOURCES_RE = re.compile(r"^#{1,3}[ \t]*Sources\b.*?(?=^#{1,3}[ \t]|\Z)", re.M | re.S | re.I)
+
+
+def story_key(title):
+    return re.sub(r"[^a-z0-9]", "", re.sub(r"\[[^\]]*\]", "", str(title or "")).lower())
+
+
+def reply_pieces(blocks):
+    """(text, citations) for each piece of Claude's reply. What it writes after a search starts on a new line."""
+    out, searched = [], False
+    for b in blocks:
+        if b.get("type") != "text":
+            searched = True
+            continue
+        out.append((("\n\n" if searched and out else "") + (b.get("text") or ""), b.get("citations") or []))
+        searched = False
+    return out
+
+
+def collect_sources(blocks, today):
+    """The pages the brief used. Returns (sources, {story title: its links}).
+
+    Every link, title and date comes from Claude's web search results, never from text the AI typed. A result counts as
+    used if the API attached it to a sentence as a citation, or if the AI put its address in the Sources list.
+    """
+    found = {}
+    for b in blocks:
+        results = b.get("content") if b.get("type") == "web_search_tool_result" else None
+        for x in results if isinstance(results, list) else []:  # a failed search has an error here instead of a list
+            k = link_key(x.get("url")) if isinstance(x, dict) and x.get("type") == "web_search_result" else None
+            if k:
+                found.setdefault(k, x)
+
+    text, used, cited = "", [], []
+    for t, citations in reply_pieces(blocks):
+        start = len(text) + len(t) - len(t.lstrip())
+        for c in citations:
+            k = link_key(c.get("url"))
+            if k in found:
+                used.append(k)
+                cited.append((start, k))
+        text += t
+    listed = SOURCES_RE.search(text)
+    for url in re.findall(r"https?://[^\s<>\]\"]+", listed.group(0) if listed else ""):
+        k = next((k for k in map(link_key, (url, url.rstrip(").,;*"))) if k in found), None)
+        if k:
+            used.append(k)
+    used = list(dict.fromkeys(used))[:MAX_SOURCES]
+    sources = {k: make_source(found[k], today) for k in used}
+
+    # Which story each citation sits in: the last bold title above it, inside "What moved and why"
+    stories = {}
+    sec = re.search(r"^#{1,3}\s*(?:\d+\.\s*)?What moved.*?$(.*?)(?=^#{1,3}\s|\Z)", text, re.M | re.S | re.I)
+    if sec:
+        titles = [(m.start() + sec.start(1), story_key(m.group(1)))
+                  for m in re.finditer(r"^(?:[-*\u2022]\s+|\d+\.\s+)?\*\*(.+?)\*\*", sec.group(1), re.M)
+                  if not re.match(r"(?:why it|full story|in an interview)", m.group(1), re.I)]
+        for pos, k in cited:
+            above = [t for at, t in titles if at <= pos < sec.end()]
+            if above and k in sources and sources[k]["url"] not in stories.setdefault(above[-1], []):
+                stories[above[-1]].append(sources[k]["url"])
+    return list(sources.values()), stories
+
+
+def add_sources(d, sources, stories):
+    """Put the real links on one level's brief. A story whose title was reworded simply gets no link of its own."""
+    d["sources"] = sources
+    for st in d.get("stories") or []:
+        st["sources"] = stories.get(story_key(st.get("title")), [])
+
+
 def write_with_claude(table, today, problems):
+    """Research and write the brief. Returns (text, sources, the links each story used), or None without an API key."""
     key = os.getenv("ANTHROPIC_API_KEY")
     if not key:
         return None
@@ -391,7 +532,9 @@ def write_with_claude(table, today, problems):
     res = r.json()
     check_finished(res, "The written brief", problems)
     blocks = res.get("content", [])
-    return "".join(b.get("text", "") for b in blocks if b.get("type") == "text").strip()
+    sources, stories = collect_sources(blocks, dt.date.today())
+    text = "".join(t for t, _ in reply_pieces(blocks))
+    return SOURCES_RE.sub("", text).strip(), sources, stories
 
 
 CITE_RE = re.compile(r"</?cite[^>]*>", re.I)
@@ -588,8 +731,6 @@ BRIEF_SCHEMA = {
         "world": {"type": "array", "items": {"type": "object", "properties": {
             "region": {"type": "string"}, "text": {"type": "string"}}, "required": ["region", "text"]}},
         **{k: {"type": "string", "description": v + ". 1-2 sentences about the markets, never empty"} for k, v in TAKEAWAYS.items()},
-        "sources": {"type": "array", "items": {"type": "object", "properties": {
-            "title": {"type": "string"}, "url": {"type": "string"}}}},
     },
     "required": ["headline", "mood", "stories", *TAKEAWAYS],
 }
@@ -825,6 +966,16 @@ def parse_markdown_brief(md):
     return d if (d["stories"] or d["mood"]) else None
 
 
+def sources_markdown(sources):
+    """The Sources list for the email. Brackets would break the links, so they're swapped out."""
+    out = ["## Sources"]
+    for i, x in enumerate(sources, 1):
+        title = str(x.get("title") or "Source").replace("[", "(").replace("]", ")")
+        url = str(x.get("url") or "").replace("(", "%28").replace(")", "%29")
+        out.append(f"{i}. [{title}]({url})" + (f", {x['publisher']}" if x.get("publisher") else ""))
+    return out
+
+
 def brief_markdown(d):
     """Turn the structured brief into Markdown."""
     out = ["## 1. The numbers", d.get("mood", ""), "", "## 2. What moved and why"]
@@ -868,8 +1019,7 @@ def brief_markdown(d):
     if d.get("takeaway_accounting"):
         out.append(f"Accounting angle: {d['takeaway_accounting']}")
     if d["sources"]:
-        out += ["", "## Sources"] + [f"{i}. [{x.get('title','Source')}]({x.get('url','')})"
-                                      for i, x in enumerate(d["sources"], 1)]
+        out += [""] + sources_markdown(d["sources"])
     return "\n".join(out)
 
 
@@ -996,6 +1146,7 @@ def send_email(subject, text, html_body=None):
 # 6. THE WEBSITE (written to docs/, which GitHub Pages serves)
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
+SOURCES_SHOWN = 6  # links listed on the page before "All 25 sources"
 ASSETS_VERSION = "20270101f"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
@@ -1157,7 +1308,13 @@ html{scroll-behavior:smooth}
 .longread h3{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.15;margin:0 0 24px;text-wrap:balance}
 .lr-body p{line-height:1.65;color:var(--ink);margin:0 0 16px}
 .lr-body p:first-child{font-size:20px;line-height:1.5;color:var(--ink)}
-.srclist{margin:0;padding-left:24px}.srclist li{margin:0 0 16px;overflow-wrap:anywhere}
+/* where the brief's facts came from */
+.srcs{margin:-8px 0 0;padding:0;list-style:none}
+.srcs a{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:48px;padding:8px 0;text-decoration:none;transition:opacity var(--fast)}
+.src-t{text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px;text-wrap:pretty;overflow-wrap:anywhere}
+.src-p{font-size:var(--t-sm);color:var(--muted);overflow-wrap:anywhere}
+.st-acts{display:flex;gap:24px}
+@media (min-width:1000px){.full>.srcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px;align-items:start}}
 body.locked{overflow:hidden}
 
 /* archive */
@@ -1513,13 +1670,26 @@ def sheet(sid, title, inner):
             f'<h2 id="{sid}-t">{title}</h2></div><div class="sheet-body">{inner}</div></section>')
 
 
-def full_html(title, text, has_sources):
+def sources_html(sources, iso):
+    """Linked titles with the publisher and date under each. Every link opens in a new tab."""
+    e, items = html.escape, ""
+    for x in sources:
+        about = [x["publisher"]] if x.get("publisher") else []
+        if x.get("date"):
+            d = dt.date.fromisoformat(x["date"])
+            about.append(f"{d:%b} {d.day}" + ("" if x["date"][:4] == iso[:4] else f", {d.year}"))
+        line = f'<span class="src-p">{e(", ".join(about))}</span>' if about else ""
+        items += (f'<li><a href="{e(x["url"])}" target="_blank" rel="noopener"><span class="src-t">{e(x.get("title") or "Source")}</span>'
+                  f'{line}<span class="sr"> (opens in a new tab)</span></a></li>')
+    return f'<ul class="srcs">{items}</ul>'
+
+
+def full_html(title, text):
     e = html.escape
     paras = [p.strip() for p in re.split(r"\n\s*\n|\n", text or "") if p.strip()]
     body = "".join(f"<p>{e(p)}</p>" for p in paras)
-    src = '<button class="lv-text" type="button" data-open="sources">See sources</button>' if has_sources else ""
     return (f'<article class="longread"><h3>{e(title)}</h3>'
-            f'<div class="lr-body">{body}</div>{src}</article>')
+            f'<div class="lr-body">{body}</div></article>')
 
 
 def more_row(sid, label, body, attrs=""):
@@ -1683,7 +1853,7 @@ def _day_variant(rec, root, level="analyst", edition=""):
             f'<p class="mood">{e(d.get("mood", ""))}</p>{edition}</section>')
 
     more_rows, sheets = [], []
-    srcs_list = [x for x in d.get("sources", []) if str(x.get("url", "")).startswith("http")]
+    srcs = [x for x in d.get("sources") or [] if isinstance(x, dict) and link_key(x.get("url"))]
 
     # Markets: the first one big, a few rows, and every number in the sheet
     hist = rec.get("hist") or {}
@@ -1708,7 +1878,13 @@ def _day_variant(rec, root, level="analyst", edition=""):
             if st.get("full"):
                 fid = f"story{i}"
                 more = f'<button class="lv-text" type="button" data-open="{fid}">Full story</button>'
-                sheets.append(sheet(fid, "Full story", full_html(st.get("title", ""), st["full"], bool(srcs_list))))
+                sheets.append(sheet(fid, "Full story", full_html(st.get("title", ""), st["full"])))
+            mine = [x for x in srcs if x["url"] in (st.get("sources") or [])]
+            if mine:
+                more += f'<button class="lv-text" type="button" data-open="src{i}">Sources</button>'
+                sheets.append(sheet(f"src{i}", "Sources", f'<div class="longread"><h3>{e(st.get("title", ""))}</h3>{sources_html(mine, rec["iso"])}</div>'))
+            if more:
+                more = f'<div class="st-acts">{more}</div>'
             why = (f'<div class="lbl">Why it happened</div><p>{e(st["why_happened"])}</p>' if st.get("why_happened") else "")
             if st.get("interview"):
                 why += (f'<div class="lbl">Why it matters</div><p>{e(st.get("why_matters", ""))}</p>'
@@ -1733,7 +1909,7 @@ def _day_variant(rec, root, level="analyst", edition=""):
             if x.get("full"):
                 fid = f"deal{j}"
                 more = f'<button class="lv-text" type="button" data-open="{fid}">Full story</button>'
-                sheets.append(sheet(fid, "Full story", full_html(names(x), x["full"], bool(srcs_list))))
+                sheets.append(sheet(fid, "Full story", full_html(names(x), x["full"])))
             dl.append(f'<article class="deal"><h3 class="parties">{e(names(x))}</h3>'
                       f'<span class="dval">{e(x.get("type", "Deal"))}, {e(re.sub("^About", "about", x.get("value") or "undisclosed"))}</span><p>{e(x.get("why", ""))}</p>{more}</article>')
         sheets.insert(0, sheet("deals", "Deals", f'<div class="deals">{"".join(dl)}</div>'))
@@ -1841,20 +2017,22 @@ def _day_variant(rec, root, level="analyst", edition=""):
         sheets.append(sheet("words", "Words to know", '<div class="gloss">' + "".join(
             f'<div class="gterm"><h3>{e(g["term"])}</h3><p>{e(g.get("meaning", ""))}</p></div>' for g in gl) + "</div>"))
 
-    # Sources
-    srcs = "".join(f'<li><a href="{e(x.get("url", ""))}" rel="noopener" target="_blank">{e(x.get("title") or "Source")}</a></li>'
-                   for x in d.get("sources", []) if str(x.get("url", "")).startswith("http"))
-    src_link = ""
+    # Sources: a short list at the bottom, and the rest one tap away
+    src_sec = ""
     if srcs:
-        src_link = f'<button class="lv-text" type="button" data-open="sources">Sources ({srcs.count("<li>")})</button>'
-        sheets.append(sheet("sources", "Sources", f'<ol class="srclist">{srcs}</ol>'))
+        rest = ""
+        if len(srcs) > SOURCES_SHOWN:
+            rest = f'<button class="lv-text" type="button" data-open="sources">All {len(srcs)} sources</button>'
+            sheets.append(sheet("sources", "Sources", sources_html(srcs, rec["iso"])))
+        src_sec = (f'<section class="sec full" aria-label="Sources"><div class="sech"><h2>Sources</h2></div>'
+                   f'{sources_html(srcs[:SOURCES_SHOWN], rec["iso"])}{rest}</section>')
 
     grid = (f'<section class="sec" aria-label="Sections"><div class="sech"><h2>More from today</h2></div>'
-            f'<div class="lv-list">{"".join(more_rows)}</div>{src_link}</section>')
+            f'<div class="lv-list">{"".join(more_rows)}</div></section>')
     check = check_html(rec, d, level, practice=bool(root))  # XP only on the Today page
     if moved and quote:
         markets = markets.replace('class="sec"', 'class="sec tall"', 1)
-    return f'<div class="day">{hero}{note}{markets}{moved}{quote}{check}{grid}{"".join(sheets)}</div>'
+    return f'<div class="day">{hero}{note}{markets}{moved}{quote}{check}{grid}{src_sec}{"".join(sheets)}</div>'
 
 
 def _prefix_ids(markup, pre):
@@ -1972,7 +2150,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2027-01-01r"
+BRIEF_VERSION = "2027-01-02a"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."
@@ -2029,7 +2207,7 @@ def main():
     print("Writing brief...")
     problems = []  # anything here makes the run fail at the end, after the numbers are out
     try:
-        written = write_with_claude(table, today, problems)
+        written, sources, story_links = write_with_claude(table, today, problems) or (None, [], {})
         if not written and not args.demo:
             problems.append("No written brief: " + ("Claude sent back an empty reply." if os.getenv("ANTHROPIC_API_KEY")
                                                     else "the ANTHROPIC_API_KEY secret is missing."))
@@ -2039,6 +2217,9 @@ def main():
     data = None
     research = None
     if written:
+        print(f"  {len(sources)} sources collected")
+        if not sources:
+            print("  ! no web page was cited, so this brief has no Sources list", file=sys.stderr)
         written = CITE_RE.sub("", written)
         research = written
         print("Formatting brief for the app...")
@@ -2067,6 +2248,8 @@ def main():
             except Exception as e:
                 problems.append(f"The {LEVEL_NAMES[lvl]} version failed, so it shows the Analyst text: {safe_err(e)}")
                 levels[lvl] = data
+    for d in levels.values():
+        add_sources(d, sources, story_links)
     if data:
         written = brief_markdown(data)
         print(f"  formatted OK: {len(data['stories'])} stories, {len(data['deals'])} deals")
@@ -2074,6 +2257,8 @@ def main():
         problems.append("The written brief couldn't be formatted, so the site shows it as plain text.")
         if looks_like_json(written):
             written = "_Today's written brief couldn't be formatted. The numbers above are still current._"
+        elif sources:
+            written += "\n\n" + "\n".join(sources_markdown(sources))
     else:
         written = NO_BRIEF
 
