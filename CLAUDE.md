@@ -57,7 +57,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
 - **Hand-maintained pages in `docs/`:** `learn.html` (lessons), `network.html` (social),
   `settings.html`, `terms.html`, `privacy.html` and `start.html` (Welcome, log in, create an account, the code and the set-up questions). Each is one file (HTML, CSS, JS) that also
   loads the shared `assets/theme.js` and `assets/theme.css` (colours, fonts, header, buttons, tab bar, motion).
-  Shared files are loaded with a version (`theme.css?v=…`). **Whenever you change `theme.css`, `theme.js` or `ui.js`, change
+  Shared files are loaded with a version (`theme.css?v=…`). **Whenever you change `theme.css`, `theme.js`, `ui.js` or `gate.js`, change
   that version in all six pages and in `ASSETS_VERSION` in `brief.py`**, or phones can mix a new page with an old saved file.
   Every page except Terms and Privacy also loads `assets/ui.js` (`LevUI`): `roll` (numbers that count up), `pill` (sliding tab
   indicator), `morph` (a panel that grows out of what was tapped), `swap` (icon morph), `reorder` (rows sliding to new
@@ -94,13 +94,13 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     then tell Jack exactly how to run it: Supabase → SQL Editor → Run SQL → paste → Run.
     Never weaken security rules.
 - **Database SQL** is in `sql/`: `01_security_hardening.sql` (safe to run twice), `02_security_audit.sql`
-  (read-only report) `03_network.sql` (safe to run twice; see "Network and Daily check")
-  and `04_onboarding.sql` (safe to run twice; see "Set-up questions"). After any database change, Jack runs the audit again. A future admin page must check
+  (read-only report), `03_network.sql` (safe to run twice; see "Network and Daily check")
+  `04_onboarding.sql` and `05_close_profile_insert.sql` (both safe to run twice; see "Set-up questions"). After any database change, Jack runs the audit again. A future admin page must check
   `is_admin()` inside its database functions.
 - **supabase-js** is self-hosted in `docs/vendor/` with the version in the file name. Dependabot can't see it: to
   update, copy `dist/umd/supabase.js` from the npm package and change the `<script>` tag in all three pages.
 - **Sign-in emails** are in `emails/` (subjects and rules in its README). Jack pastes them into Supabase by hand, so say so whenever they change.
-- **Sign-in page** is `start.html`. Nothing links to it until Jack approves onboarding. Then it replaces the sign-in and set-up screens in `network.html`. "Log in" never makes an
+- **Sign-in page** is `start.html`, the only place people log in or join. `?login` opens Log in, `?save` opens Create account and `?join=CODE` keeps a club invite. "Log in" never makes an
   account (`shouldCreateUser: false`), because only "Create account" asks for 16+ and the Terms. Google shows only when it is on in Supabase, and never inside TikTok or Instagram.
 - **Welcome** is the first view in `start.html`: a phone playing through Today, a lesson and the league (`PARTS`, with made-up numbers). If those screens change
   their look, update it. Captions may only promise what the app does today. Google's "G" and button colours are Google's own, the one place a page has hex codes.
@@ -109,17 +109,22 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   account in the background (`save_onboarding`). Private Equity and Sales & Trading use `ib` and `markets` lessons until they have their own (`LESSONS_FOR`, and the same rule in the SQL).
   When the Terms change in a way people must accept, change `TERMS` there and the date in `terms.html` together.
   - `sql/04_onboarding.sql`: table `onboarding` (no direct access) with `onboarding_state`, `save_onboarding` and `club_by_code`. Someone with a profile and no row joined before it existed and skips set-up.
-  - `assets/gate.js` sends people to `start.html`, shows the 14-day notice, and keeps progress apart on shared phones. **No live page loads it yet.** See "Switching over" in `plans/onboarding.md`.
-- **Sign-in bot check**: `TURNSTILE_SITE_KEY` in `network.html` and `start.html` (public site key; empty = off).
+  - `sql/05_close_profile_insert.sql` stops pages making profiles directly. Run it after any re-run of `01`.
+  - `assets/gate.js` is in the head of every page except Terms, Privacy and `start.html`, which stay open. New visitors go to Welcome, members who are signed out go to Log in (then back to the page they
+    opened), and anyone with unfinished set-up carries on. It asks the account once per phone (`lev-ok`) and never blocks a signed-in person if the account can't be reached. People with progress but no
+    account get the 14-day notice. It isn't a security lock: the site's files are public.
+  - School is optional. Network's Schools tab lets people add one later, and hides people without one from the rankings.
+- **Sign-in bot check**: `TURNSTILE_SITE_KEY` in `start.html` (public site key; empty = off).
 - **Device storage:** `localStorage["leveraged-learn-v1"]` holds `xp, streak, last, freezes,
   best, done, daily, goal, track, level, sound, badgesSeen, chests, owedXP, joined`. `chests` = opened chests by the lesson id they
   follow (`true` = opened by this person, `"away"` = finished on another device, so treated as opened); `owedXP` = chest XP a
   signed-in user gets on their account with the next finished lesson; `joined` = a note from Network to Learn about lessons that
   came from the account, used to settle chests. Pages share this storage, so keep the shape backward compatible.
   - Opened chests are also saved with the sign-in (`user_metadata.chests`), so each chest pays out once across devices.
+  - `sessionStorage["lev-next"]` = the page to go back to after logging in.
   - `sessionStorage["lev-code"]` = the address a sign-in code went to and when, for that tab only.
   - `owner` in `leveraged-learn-v1` = the account the progress belongs to. Someone else's is put away in `leveraged-learn-v1:<their id>`, never deleted.
-  - Other keys: `lev-setup` (set-up answers until finished), `lev-notice` (`from` = first day of the 14-day notice, `seen` = last day shown), `leveraged-theme`, `lev-start` (`seen` = the logo intro has played, `member` = someone has signed in here, so Log in opens first), `lev-join`, `lev-cheers-seen`, `lev-league-seen`, `lev-league-result`, `lev-leave`.
+  - Other keys: `lev-setup` (set-up answers until finished), `lev-notice` (`from` = first day of the 14-day notice, `seen` = last day shown), `lev-ok` (the account whose set-up is known to be finished), `leveraged-theme`, `lev-start` (`seen` = the logo intro has played, `member` = someone has signed in here, so Log in opens first), `lev-join`, `lev-cheers-seen`, `lev-league-seen`, `lev-league-result`, `lev-leave`.
 - **Network and Daily check** (`sql/03_network.sql`). Tables `league_weeks, league_tiers, league_seats, friend_streaks, nudges,
   profile_looks, daily_checks, action_counts` have RLS on and no direct access. Pages use only `league_room`, `friends_today`,
   `nudge`, `start_friend_streak`, `end_friend_streak`, `profile_look`, `save_look` and `finish_daily_check`; `lev_*` are private helpers.
@@ -177,8 +182,7 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 - **Emerald and crimson strictly for** quiz right/wrong and market up/down. Always pair them with an arrow, icon or word.
   Small icons only, never fills, borders or text (see the top rule). Bull/bear cases, errors and delete buttons stay neutral.
 
-**The restyle (see `plans/restyle.md`).** Jack's brief of January 1, 2027. Every screen is done except Network's profile set-up, which the new
-onboarding flow replaces. Where it differs from older notes here, it wins. On restyled screens:
+**The restyle (see `plans/restyle.md`).** Jack's brief of January 1, 2027. Every screen is done. Where it differs from older notes here, it wins. On restyled screens:
 - **The focus ring** is for people using a keyboard, and is plain ink, never gold.
 - **Shared parts** (in `theme.css`, each explained there): `.lv-hero`, `.lv-display`, `.lv-lead`, `.lv-land` and `.lv-beam` for sign-in;
   `.lv-panel`, `.lv-stat`, `.lv-num`, `.lv-meter`, `.lv-seg`, `.lv-choices` and `.lv-choice` for cards, numbers, progress and pickers;
@@ -196,14 +200,12 @@ onboarding flow replaces. Where it differs from older notes here, it wins. On re
   are smaller and grey. Dates leave out the year (`data-noyear`), because the month heading has it.
 - **Today:** rows are split by space, not lines. Each fact appears once: no story tags, counts or "compared with" notes.
 
-**The redesign.** Every screen uses the shared parts in `theme.css`, except Network's profile set-up. It still uses
-`.hl`, `.eyebrow` and `.beam` until the new onboarding flow replaces it. Don't use those three anywhere else.
+**The redesign.** Every screen uses the shared parts in `theme.css`.
 - Sizes, spacing, radius, depth and motion are variables too: `--t-*`, `--pad`, `--gap`, `--r`, `--r-in`, `--lift`, `--fast`, `--mid`, `--slow`.
 - `.lv-title` the one headline, in solid ink (no fade). `.lv-card` the one card. `.lv-list` rows on the page:
   try it before adding another card. `.lv-state` loading, empty and error messages: what happened, then one thing to do.
 - No capital labels, no middle dots between facts, and no arrows added to buttons. Labels are sentence case.
 - The lead market chart (`lead_chart()` in `brief.py`): one plain line ending in a green or red dot, with the first and last date. The other markets are rows with no chart.
-- The older `.beam` is only still used on Network's profile set-up until that page is redesigned.
 - **Network (signed in):** the headline is your league place ("4th in Silver", `loadRank()`), and your picture opens your profile. Lists are
   rows on the page (`.lv-list`) split by space, not lines, and your own row is grey with a gold place. Actions inside rows are icons or `.lv-text`, never outlined buttons. `show()` draws a section and keeps only its first main button
   gold (`oneMain()`), so put the most important action first. `note()` is the empty state and `failed()` the error state, with Try again.
@@ -312,8 +314,8 @@ crossfades.
 - **Support**: leveragedbrief@gmail.com, reachable from Settings and the footers.
 - **Legal pages**: `privacy.html` and `terms.html` stay accurate. **Delete account** lives in Settings
   (`delete_my_account`); keep it working whenever tables change (new tables must cascade on user delete).
-- **Sign-in** is a 6-digit code by email, with the link in that email as a fallback until onboarding step 2 (no passwords, so no
-  password reset). `CODE_MINUTES` in `network.html` and `start.html` must match "Email OTP expiration" in Supabase. Keep "Send a new code" with a
+- **Sign-in** is a 6-digit code by email, with the link in that email as a fallback (no passwords, so no
+  password reset). `CODE_MINUTES` in `start.html` must match "Email OTP expiration" in Supabase. Keep "Send a new code" with a
   cooldown, spam-folder tips, and changing the email in Settings instead.
 - **Error tracking**: Sentry on every page with personal info scrubbed; `brief.py` failures must show up (GitHub
   failure emails, and Sentry if added).

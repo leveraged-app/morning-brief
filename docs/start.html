@@ -24,10 +24,10 @@
 // The short logo intro plays once, before Welcome is drawn. Skipped for anyone who has used the app here, and with reduced motion
 try { if (!localStorage.getItem("lev-start") && !localStorage.getItem("leveraged-learn-v1") && !localStorage.getItem("sb-dhgkaxebqwqoqdjmrkqi-auth-token") && !/[#&?](error|access_token|code|login|save)\b/.test(location.href) && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.className = "intro"; } catch (e) {}
 </script>
-<script src="assets/theme.js?v=20270101f"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20270101f">
-<script src="assets/ui.js?v=20270101f"></script>
-<script src="assets/gate.js?v=20270101f"></script>
+<script src="assets/theme.js?v=20270102a"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102a">
+<script src="assets/ui.js?v=20270102a"></script>
+<script src="assets/gate.js?v=20270102a"></script>
 <style>
 /* Colours, buttons, the headline, the light and the card live in assets/theme.css */
 .appbar{justify-content:flex-start;gap:8px;margin:0 0 8px}
@@ -49,10 +49,10 @@ try { if (!localStorage.getItem("lev-start") && !localStorage.getItem("leveraged
 /* what went wrong, in words, under the thing to fix */
 .bad{display:flex;gap:8px;font-size:var(--t-sm);font-weight:600}
 .bad svg,.msg svg{flex:none;width:20px;height:20px}
-.agree{display:flex;align-items:flex-start;gap:12px;min-height:44px;margin:0 0 16px;font-size:var(--t-sm);cursor:pointer}
+.agree{display:flex;align-items:flex-start;gap:16px;min-height:44px;margin:0 0 16px;font-size:var(--t-sm);cursor:pointer}
 .agree .lv-check{margin-top:-1px}
 /* one calm message for anything else, good or bad */
-.msg{display:flex;gap:12px;margin:0 0 16px;padding:16px;border-radius:var(--r-in);background:var(--card2);font-size:var(--t-sm);text-wrap:pretty}
+.msg{display:flex;gap:16px;margin:0 0 16px;padding:16px;border-radius:var(--r-in);background:var(--card2);font-size:var(--t-sm);text-wrap:pretty}
 .btn[aria-busy="true"]{pointer-events:none}
 .spin{width:20px;height:20px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
@@ -78,43 +78,43 @@ try { if (!localStorage.getItem("lev-start") && !localStorage.getItem("leveraged
 /* the phone rises out of the bottom edge of its card */
 .w-card{position:relative;height:100%;overflow:hidden;border-radius:var(--r);background:var(--card)}
 .phone{--edge-c:var(--field);position:absolute;top:24px;bottom:0;left:50%;width:min(300px,calc(100% - 32px));transform:translateX(-50%);border:6px solid var(--edge-c);border-bottom:0;border-radius:40px 40px 0 0;overflow:hidden;background:var(--bg)}
-.scr{position:absolute;inset:0;padding:24px 20px 0;opacity:0;transform:translateX(24px);transition:opacity var(--mid) var(--ease),transform var(--mid) var(--ease)}
+.scr{position:absolute;inset:0;padding:24px 16px 0;opacity:0;transform:translateX(24px);transition:opacity var(--mid) var(--ease),transform var(--mid) var(--ease)}
 .scr.on{opacity:1;transform:none}.scr.was{transform:translateX(-24px)}
 .scr p{margin:0}.scr b{font-weight:600}
 .big{font-family:var(--font-display);font-weight:var(--w-display);font-size:48px;line-height:1;letter-spacing:-.01em}
 .quiet{font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
 /* part 1, Today */
-.d-c{display:flex;gap:12px;align-items:baseline;margin-top:4px}
+.d-c{display:flex;gap:16px;align-items:baseline;margin-top:4px}
 .d-c b{font-variant-numeric:tabular-nums}.d-c i{font-style:normal;color:var(--ok)}
-.d-g{display:block;width:100%;height:72px;margin:16px 0 20px;overflow:visible;fill:none}
+.d-g{display:block;width:100%;height:72px;margin:16px 0 24px;overflow:visible;fill:none}
 .d-g path{stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
 .d-g circle{fill:var(--ok);opacity:0;transition:opacity var(--fast)}
 .go .d-g path{stroke-dashoffset:0;transition:stroke-dashoffset .6s var(--ease)}.go .d-g circle{opacity:1;transition-delay:.5s}
 .d-s .quiet{display:block;padding-top:4px}
 /* part 2, a lesson */
-.d-q{margin:20px 0 16px!important;font-size:var(--t-lg);font-weight:600;line-height:1.3;text-wrap:balance}
+.d-q{margin:24px 0 16px!important;font-size:var(--t-lg);font-weight:600;line-height:1.3;text-wrap:balance}
 .d-o{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:8px;padding:0 16px;border:1px solid transparent;border-radius:var(--r-in);background:var(--card);transition:background var(--fast),border-color var(--fast)}
 .d-o.sel{border-color:var(--ink);background:var(--card2)}.d-o.right{border-color:transparent;font-weight:600}
 .d-o svg,.d-f svg{width:20px;height:20px;color:var(--ok)}.d-o svg{opacity:0;transition:opacity var(--fast)}.d-o.right svg{opacity:1}
-.d-f{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:20px;background:var(--card2);transform:translateY(100%);transition:transform var(--mid) var(--ease)}
+.d-f{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:16px;background:var(--card2);transform:translateY(100%);transition:transform var(--mid) var(--ease)}
 .d-f.up{transform:none}
 .d-f b{display:flex;align-items:center;gap:8px;font-size:var(--t-lg)}
 .d-x{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-xl);color:var(--accent)}
 /* part 3, streak and league */
-.d-k{display:flex;align-items:center;gap:12px}
-.d-k .big{color:var(--accent)}.d-k svg{width:28px;height:28px;color:var(--accent)}
-.d-l{margin:20px 0 4px!important;font-size:var(--t-lg);font-weight:600}
-.d-r{position:relative;display:flex;align-items:center;gap:12px;height:44px;margin:0 -12px;padding:0 12px;border-radius:var(--r-in);font-variant-numeric:tabular-nums}
+.d-k{display:flex;align-items:center;gap:8px}
+.d-k .big{color:var(--accent)}.d-k svg{width:24px;height:24px;color:var(--accent)}
+.d-l{margin:24px 0 8px!important;font-size:var(--t-lg);font-weight:600}
+.d-r{position:relative;display:flex;align-items:center;gap:16px;height:40px;margin:0 -8px;padding:0 8px;border-radius:var(--r-in);font-variant-numeric:tabular-nums}
 .d-r.me{background:var(--card2)}
 .d-r span:first-child{width:16px;font-weight:600;color:var(--muted)}.d-r.me span:first-child{color:var(--accent)}
 .d-r b{flex:1}
-.scr .d-m{margin-top:20px}
+.scr .d-m{margin-top:24px}
 .d-t{display:none}
 /* most phones, once the browser's own bars are on screen: a smaller run-through, so the headline and both buttons stay in view */
 @media (max-height:760px) and (max-width:999px){
-  #welcome h1{font-size:36px}.w-show{min-height:200px;margin-top:12px}.w-say{padding-top:12px}.w-cap{min-height:56px;font-size:var(--t-lg);line-height:28px}
-  .phone{top:12px}.scr{padding-top:12px}.scr .big{font-size:40px}.d-g{height:36px;margin:8px 0}
-  .d-q{margin:12px 0 8px!important;font-size:var(--t-md)}.d-o{min-height:40px;margin-top:4px}.d-f{padding:8px 20px}
+  #welcome h1{font-size:36px}.w-show{min-height:200px;margin-top:8px}.w-say{padding-top:8px}.w-cap{min-height:56px;font-size:var(--t-lg);line-height:28px}
+  .phone{top:16px}.scr{padding-top:16px}.scr .big{font-size:40px}.d-g{height:36px;margin:8px 0}
+  .d-q{margin:8px 0!important;font-size:var(--t-md)}.d-o{min-height:40px;margin-top:4px}.d-f{padding:8px 16px}
   .d-l{margin:8px 0 0!important}.d-r{height:36px}.w-dots{margin-bottom:0}.w-in{margin-top:0}
 }
 @media (max-height:600px) and (max-width:999px){#welcome h1{font-size:28px}.d-g{display:none}.w-show{min-height:180px}.w-cap{min-height:48px;font-size:var(--t-md);line-height:24px}}
@@ -128,7 +128,7 @@ try { if (!localStorage.getItem("lev-start") && !localStorage.getItem("leveraged
 #ask{padding-bottom:24px}
 .a-h{margin:16px 0 24px}.a-h h1{outline:none;text-wrap:balance}
 .a-h p{margin:8px 0 0;color:var(--muted);text-wrap:pretty}
-.a-b .lv-choice{min-height:68px;padding:12px 0}.a-b .lv-choice-t span{text-wrap:balance}
+.a-b .lv-choice{min-height:64px;padding:8px 0}.a-b .lv-choice-t span{text-wrap:balance}
 .a-b>.lv-text{display:flex;min-height:48px;margin:8px auto 0}
 .a-b .lv-choice svg{width:20px;height:20px}
 .find .in{margin:8px 0}.find .lv-choice{min-height:56px}
@@ -595,7 +595,7 @@ function save(done){
 function answer(k, v){ A[k] = v; go(FLOW[FLOW.indexOf(view) + 1]); save(); }
 function ask(title, lead, ...body){
   const h = el("h1", {class:"lv-title", tabindex:"-1"}, title);
-  $("ask").replaceChildren(el("div", {class:"a-h"}, h, lead && el("p", {}, lead)), el("div", {class:"a-b"}, ...body));
+  $("ask").replaceChildren(el("div", {class:"a-h"}, h, lead && el("p", {}, ...[lead].flat())), el("div", {class:"a-b"}, ...body));
   slide($("ask")); h.focus({preventScroll:true});
 }
 const NEXT = line('<path d="M9 6l6 6-6 6"/>');
@@ -607,18 +607,18 @@ function askName(){
   typed.name = A.name || ""; typed.agree = !!A.terms || typed.agree;
   const name = field("name", "Name", "person", {type:"text", autocomplete:"name", autocapitalize:"words", maxlength:"40", enterkeyhint:"done", value: typed.name}, t => clean(t, 40) ? "" : "Enter your name.", "Shown on leaderboards");
   const agree = consent(typed);
-  ask("What should we call you?", "", el("form", {class:"lv-panel", novalidate:true, onsubmit: ev => {
+  ask("What's your name?", "", el("form", {class:"lv-panel", novalidate:true, onsubmit: ev => {
     ev.preventDefault(); const a = name.check(), b = agree.check(); if (!a || !b) { (a ? agree : name).input.focus(); return; }
     A.terms = TERMS; answer("name", clean(name.input.value, 40));
   }}, name.node, agree.node, el("button", {class:"btn", type:"submit"}, "Continue")));
 }
 function askTrack(){
-  ask("What are you aiming for?", "You can change it anytime.", choices("aim", [["ib", "Investment Banking", "Valuation, M&A and LBOs"], ["pe", "Private Equity", "Lessons coming soon. Start with IB"],
+  ask("Pick your track", "You can change it anytime.", choices("aim", [["ib", "Investment Banking", "Valuation, M&A and LBOs"], ["pe", "Private Equity", "Lessons coming soon. Start with IB"],
     ["st", "Sales & Trading", "Lessons coming soon. Start with ER"], ["consulting", "Consulting", "Cases, market sizing and fit"], ["accounting", "Accounting", "Audit, IFRS and Big 4 interviews"],
     ["er", "Equity Research", "Stock pitches and markets"]]));
 }
 function askLevel(){
-  ask("How much do you know?", "This sets your lessons and how your brief is explained.", choices("level", [["intern", "I'm new", "Start from the basics"], ["analyst", "I know the basics", "Interview-level questions"], ["partner", "I'm advanced", "Deep and technical"]]));
+  ask("Pick your level", "This sets your lessons and how your brief is explained.", choices("level", [["intern", "I'm new", "Start from the basics"], ["analyst", "I know the basics", "Interview-level questions"], ["partner", "I'm advanced", "Deep and technical"]]));
 }
 function askGoal(){
   ask("Pick a daily goal", "One lesson a day keeps your streak, whatever you pick.", choices("goal", [[30, "Casual, 30 XP", "A quick lesson most days"], [60, "Regular, 60 XP", "About a lesson a day. A good place to start"], [120, "Serious, 120 XP", "About two lessons a day"], [200, "Intense, 200 XP", "Three or more lessons a day"]]));
@@ -663,13 +663,15 @@ function askClub(name){
     }
     const r = await save(true); if (r.error) return fail("Couldn't save. Check your connection and try again.");
     if (!join) try { localStorage.removeItem(JOIN_KEY); } catch (e) {}
-    LevGate.own(user.id); store(SETUP_KEY, null); location.replace("learn.html#first");
+    LevGate.done(user.id); nextPage(); location.replace("learn.html#first");
   }
-  ask(known ? "Join " + known + "?" : "Join your club", known ? "You were invited. See how your club is doing each week." : "Ask a member for the code, or join one later in Network.",
+  ask(known ? "Join this club?" : "Join your club", known ? ["You were invited to ", el("b", {}, known), "."] : "Ask a member for the code, or join one later in Network.",
     el("form", {class: known ? "" : "lv-panel", novalidate:true, onsubmit: ev => { ev.preventDefault(); run(true); }}, !known && el("div", {class:"field"}, el("label", {for:"club"}, "Club code"), code), msg, btn), skip);
   if (!known) invited().then(n => { if (n && code.isConnected && code.value === joinCode() && !working) askClub(n); });
 }
 
+// The page they opened before being asked to log in (gate.js notes it). Only ever a page of this app, and used once
+function nextPage(){ try { const p = sessionStorage.getItem("lev-next") || "", root = new URL(".", location.href).href; sessionStorage.removeItem("lev-next"); return p.startsWith(root) && !/\/start\.html/.test(p) ? p : ""; } catch (e) { return ""; } }
 // Someone is signed in: on to the app, or to the first question they haven't answered
 async function signedIn(session){
   if (user) return;
@@ -682,9 +684,9 @@ async function signedIn(session){
   }
   const d = r.data, s = onPhone();
   if (!d.new) {
-    LevGate.own(user.id); store(SETUP_KEY, null);
-    const mine = onPhone(); mine.track = mine.track || d.track; mine.level = mine.level || d.level; mine.goal = mine.goal || d.goal || 60; store(LEARN_KEY, mine);
-    return location.replace(joinCode() ? "network.html" : "learn.html");
+    LevGate.done(user.id);
+    const mine = onPhone(); mine.track = mine.track || d.track || "ib"; mine.level = mine.level || d.level || "analyst"; mine.goal = mine.goal || d.goal || 60; store(LEARN_KEY, mine);
+    const next = nextPage(); return location.replace(joinCode() ? "network.html" : next || "learn.html");
   }
   let kept = read(SETUP_KEY); if (kept.uid !== user.id) kept = {};
   let agreed = false; try { agreed = !!sessionStorage.getItem(AGREED_KEY); sessionStorage.removeItem(AGREED_KEY); } catch (e) {}

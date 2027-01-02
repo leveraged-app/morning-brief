@@ -20,15 +20,16 @@
 <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20270101f"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20270101f">
-<script src="assets/ui.js?v=20270101f"></script>
+<script src="assets/theme.js?v=20270102a"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102a">
+<script src="assets/ui.js?v=20270102a"></script>
+<script src="assets/gate.js?v=20270102a"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 body{overflow-x:hidden}
 .appbar>.barr{margin-left:auto}
 
-/* first-visit pickers: a question, then plain rows to choose from */
+/* changing the daily goal: a question, then plain rows to choose from */
 .picker{margin:24px 0 0}
 .picker .lv-panel{margin-top:32px}
 .review-toggle:active,.teaser:active{opacity:.7}
@@ -360,9 +361,9 @@ function goalXP(){ return S.goal||60; }
 const {still:reduceMotion, num, roll, toast, morph}=LevUI;
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>guess[k]?undefined:v))}catch(e){}}   // a guess is never saved as their choice
 const fresh=()=>Object.assign({xp:0,streak:0,last:null,done:{},daily:{date:null,xp:0},sound:true,track:null,level:null,freezes:0,best:0}, load());
-let S = fresh();
+let S = fresh(); const guess = {};
 const app = document.getElementById("app");
 
 // ---------- Network account (optional): sync XP, streak and finished lessons ----------
@@ -375,18 +376,18 @@ async function sbSync(){
   try{
     const { data } = await sb.auth.getSession(); sbUser = data && data.session ? data.session.user : null;
     if(!sbUser) return;
-    const { data: p } = await sb.from("profiles").select("*").eq("id", sbUser.id).maybeSingle();
-    if(!p) return;
+    const { data: p, error } = await sb.from("profiles").select("*").eq("id", sbUser.id).maybeSingle();
+    if(!p){ if(!error&&!inLesson) location.replace("start.html"); return; }   // set-up was never finished
     if(p.xp_total===0 && (S.xp||0)>0){ const r=await sb.rpc("award_xp",{p_amount:Math.min(S.xp,20000),p_source:"import"}); applyProfile(r.data||p); } else applyProfile(p);
     const { data: prog } = await sb.from("user_progress").select("done").eq("user_id", sbUser.id).maybeSingle();
     settleChests((prog&&prog.done)||{}, S.done||{});
     S.done=Object.assign({}, (prog&&prog.done)||{}, S.done||{}); save();
     await sb.from("user_progress").upsert({user_id:sbUser.id, done:S.done, updated_at:new Date().toISOString()});
-    if(!S.track && p.track){ S.track=p.track; save(); }
-    if(p.level && !S.level){ S.level=p.level; save(); }
+    if(p.track && guess.track){ S.track=p.track; guess.track=false; save(); }
+    if(p.level && guess.level){ S.level=p.level; guess.level=false; save(); }
     else if(S.level && p.level!==S.level){ sb.from("profiles").update({level:S.level}).eq("id",sbUser.id).then(()=>{},()=>{}); }
     await syncChests();
-    if(!inLesson && document.querySelector(".unit-banner, .lv-choice")) home(true);
+    if(!inLesson && document.querySelector(".unit-banner")) home(true);
   }catch(e){ /* offline: Learn keeps working on this device */ }
 }
 // The account keeps the list of opened chests with the sign-in (user_metadata), so each chest pays out once, whatever the device
@@ -560,28 +561,8 @@ function unitsFor(track){
   const list=DATA.filter(u=>u.track==="core"||u.track===track);
   return list.map((u,i)=>[u,i]).sort((a,b)=>lvlRank(a[0].level)-lvlRank(b[0].level)||a[1]-b[1]).map(x=>x[0]);
 }
-function setLevel(l){
-  S.level=l; save();
-  if(sb && sbUser && sbProfile){ sb.from("profiles").update({level:l}).eq("id",sbUser.id).then(()=>{}, ()=>{}); }
-}
 // Which layout a screen uses: "wide" has two columns on a computer, "lesson-pad" leaves room for the answer panel
 function layout(cls){ app.className="wrap "+(cls||""); }
-function levelPicker(){
-  layout("wide");
-  const cards=Object.entries(LEVELS).map(([k,t])=>{
-    return el("button",{class:"lv-choice",type:"button","aria-pressed":S.level===k?"true":"false",
-      onclick:()=>{sfx.tap();setLevel(k); if(!S.goal) goalPicker(); else home();}},
-      el("span",{class:"lv-choice-t"},el("b",{},t.name),el("span",{},t.desc)),
-      el("span",{class:"tc-go","aria-hidden":"true",html:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'}));
-  });
-  app.replaceChildren(header(),
-    el("div",{class:"picker"},
-      el("div",{},el("h1",{class:"lv-display"},"How much do you already know?"),
-        el("p",{class:"lv-lead"},"It sets your lessons and how your daily brief is explained. You can change it anytime.")),
-      el("div",{class:"lv-panel lv-choices"},cards)),
-    tabbar());
-  window.scrollTo(0,0);
-}
 function goalPicker(){
   layout("wide");
   const opts=GOALS.map(g=>{ const on=!!S.goal&&goalXP()===g.xp;
@@ -597,23 +578,6 @@ function goalPicker(){
     tabbar());
   window.scrollTo(0,0);
 }
-function trackPicker(){
-  layout("wide");
-  const cards=Object.entries(TRACKS).map(([k,t])=>{
-    return el("button",{class:"lv-choice",type:"button","aria-pressed":S.track===k?"true":"false",
-      onclick:()=>{sfx.tap();S.track=k;save(); if(!S.level) levelPicker(); else home();}},
-      el("span",{class:"lv-choice-t"},el("b",{},t.name),el("span",{},t.desc)),
-      el("span",{class:"tc-go","aria-hidden":"true",html:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'}));
-  });
-  app.replaceChildren(header(),
-    el("div",{class:"picker"},
-      el("div",{},el("h1",{class:"lv-display"},"What are you preparing for?"),
-        el("p",{class:"lv-lead"},"Learn finance in minutes a day. Your track adds lessons for your interviews, and you can switch anytime.")),
-      el("div",{class:"lv-panel lv-choices"},cards)),
-    tabbar());
-  window.scrollTo(0,0);
-}
-
 // ---------- each track's world: a name ----------
 const WORLDS={
   ib:{name:"Bank City"},
@@ -686,9 +650,9 @@ let showEarlier=false, shownXP=null, shownStreak=null, shownDay=null, justDone=n
 const CHEV_R='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 // keepScroll: redraw in place instead of going back to the top
 function home(keepScroll){
-  if(!S.track){ trackPicker(); return; }
-  if(!S.level){ levelPicker(); return; }
-  if(!S.goal){ goalPicker(); return; }
+  // Set-up asks for these. If one is missing here, show the usual choice until the account answers
+  if(!S.track){ S.track="ib"; guess.track=true; }
+  if(!S.level){ S.level="analyst"; guess.level=true; }
   const y=window.scrollY; layout("wide");
   const lv=LEVELS[S.level]||LEVELS.analyst, myRank=lvlRank(S.level);
   const side=el("div",{class:"lside"},worldHeader()), main=el("div",{class:"lmain"});
@@ -1150,7 +1114,7 @@ function finish(){
       el("div",{class:"fin-stats"},
         el("div",{},accV,el("div",{class:"hero-l"},"First-try accuracy")), el("div",{},el("b",{},time),el("div",{class:"hero-l"},"Time")))),
     sbUser&&sbProfile ? el("p",{class:"fin-note"},"Added to this week's league.")
-                      : el("a",{href:"network.html",class:"fin-note"},"Join the Network to count this XP in weekly leagues")),
+                      : el("a",{href:"start.html?save",class:"fin-note"},"Create an account to count this XP in weekly leagues")),
     el("button",{class:"btn",type:"button",onclick:()=>{
       const items=[];
       if(newDay){
@@ -1170,7 +1134,7 @@ settleJoined();
 home();
 // Straight from set-up (learn.html#first): open question 1 of the first lesson, with nothing in between
 if(location.hash==="#first"){ history.replaceState(null,"",location.pathname);
-  const u=S.track&&S.goal&&unitsFor(S.track).find(x=>x.level===S.level&&x.lessons.some(l=>!S.done[l.id])); if(u) startLesson(u,u.lessons.find(l=>!S.done[l.id])); }
+  const u=unitsFor(S.track).find(x=>x.level===S.level&&x.lessons.some(l=>!S.done[l.id])); if(u) startLesson(u,u.lessons.find(l=>!S.done[l.id])); }
 let synced=sbSync();
 // Coming back with the phone's Back button can show this page as it was: pick up what changed on the other pages
 addEventListener("pageshow",e=>{ if(e.persisted&&!inLesson&&!document.querySelector(".celebrate,.done-card")){ S=fresh(); settleJoined(); home(true); synced=sbSync(); } });

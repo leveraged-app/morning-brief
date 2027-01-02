@@ -1,9 +1,7 @@
 # Plan: onboarding, sign-in, school and club verification
 
-**Status:** approved December 31, 2026. Step 1 (email codes) is built. Step 2 is built in `docs/start.html`, `docs/assets/gate.js` and
-`sql/04_onboarding.sql`, but nothing in the live app links to it yet. Jack approved the intro, Welcome, Log in, Create account and code screens. The set-up
-questions and the 14-day notice are waiting for his approval. Then comes the switch-over (see "Switching over" in section 8).
-The setup checklist and build steps are also in `ROADMAP.md`, Phase 4.5.
+**Status:** approved December 31, 2026. Step 1 (email codes) is live. Step 2 (onboarding) is built, approved by Jack and connected to the app in PR 18.
+It goes live when he merges it and does a site-only run. Then `sql/05_close_profile_insert.sql`, a day later.
 
 **Goal:** new users never wonder what to do. Every screen has one obvious next action, for people who are distracted,
 stressed or in a rush.
@@ -309,11 +307,8 @@ All have row-level security on and **no direct access**. Pages go through checke
 ## 8. Build order
 Each step is its own pull request and updates the legal pages it affects:
 1. Email codes on the current sign-in page.
-2. Onboarding, saved progress and the 14-day notice. **Switching over**, after Jack has run `sql/04_onboarding.sql`:
-   - Load `assets/gate.js` after `ui.js` in Learn, Network, Settings and the pages `brief.py` builds. Not in Terms or Privacy.
-   - Point Network's and Settings' sign-in to `start.html`, and remove Network's own sign-in and set-up screens.
-   - Hide people with no school from the school ranking in Network, and let people add a school later.
-   - Once that is live, a new SQL file takes away the pages' right to make profiles directly, so nobody can skip the 16+/Terms step.
+2. Onboarding, saved progress and the 14-day notice. **Switching over:** merge PR 18, run the daily workflow as
+   "site-only" so Today and the day pages get `gate.js`, and run `sql/05_close_profile_insert.sql` a day later.
 3. Google, then Apple when ready.
 4. School verification.
 5. Clubs, titles and Jack's admin screen.

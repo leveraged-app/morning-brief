@@ -20,9 +20,10 @@
 <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20270101f"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20270101f">
-<script src="assets/ui.js?v=20270101f"></script>
+<script src="assets/theme.js?v=20270102a"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102a">
+<script src="assets/ui.js?v=20270102a"></script>
+<script src="assets/gate.js?v=20270102a"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 h2{font-size:var(--t-lg);font-weight:600;margin:var(--gap) 0 0}
@@ -194,7 +195,7 @@ async function account(){
   if (!sb) return ask("Your account didn't load", "Check your connection. The settings on this page still work.", el("button", {class:"btn", type:"button", onclick: () => location.reload()}, "Try again"));
   const { data } = await sb.auth.getSession();
   me = data && data.session ? data.session.user : null;
-  if (!me) return ask("Not signed in", "Join the Network to save progress across devices.", el("a", {class:"btn", href:"network.html"}, "Join"));
+  if (!me) return ask("Not signed in", "A free account saves your progress across devices.", el("a", {class:"btn", href:"start.html?save"}, "Join"));
   const r = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle();
   profile = r.data || null;
   if (profile) {
@@ -206,7 +207,7 @@ async function account(){
   }
   box.replaceChildren(
     el("a", {class:"lv-choice", href:"network.html"}, words(profile ? profile.display_name : "Signed in", profile ? "@" + profile.username + (profile.school ? ", " + profile.school : "") : me.email || ""), el("span", {html: icon('<path d="M9 6l6 6-6 6"/>')})),
-    el("button", {class:"lv-choice", type:"button", onclick: async () => { await sb.auth.signOut(); toast("Signed out"); account(); }}, words("Sign out", "Lessons on this device stay")),
+    el("button", {class:"lv-choice", type:"button", onclick: async () => { await sb.auth.signOut({scope:"local"}); location.replace("start.html?login"); }}, words("Sign out", "Lessons on this device stay")),
     el("div", {class:"row"}, words("Delete account", "Removes your profile, XP, follows, clubs and calls for good. Lessons on this device stay."), delBtn()));
 }
 
@@ -218,6 +219,7 @@ function delBtn(){
     const { error } = await sb.rpc("delete_my_account");
     if (error) { b.disabled = false; armed = false; b.textContent = "Delete"; toast("Couldn't delete. Try again, or email leveragedbrief@gmail.com"); return; }
     try { await sb.auth.signOut(); } catch (e) {}
+    LevGate.forget();
     toast("Your account was deleted"); profile = null; me = null; account();
   }}, "Delete");
   return b;

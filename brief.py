@@ -1129,7 +1129,7 @@ def send_email(subject, text, html_body=None):
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
 SOURCES_SHOWN = 6  # links listed on the page before "All 25 sources"
-ASSETS_VERSION = "20270101f"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20270102a"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -1534,6 +1534,7 @@ def page(title, body, root, active, wide=False, desc=PAGE_DESC):
 <script src="{root}assets/theme.js?v={ASSETS_VERSION}"></script>
 <link rel="stylesheet" href="{root}assets/theme.css?v={ASSETS_VERSION}">
 <script src="{root}assets/ui.js?v={ASSETS_VERSION}"></script>
+<script src="{root}assets/gate.js?v={ASSETS_VERSION}"></script>
 <style>{SITE_CSS}</style></head>
 <body><div class="wrap{' wide' if wide else ''}">
 <div class="appbar"><div class="brand"><span class="mark" aria-hidden="true"></span>{SITE_NAME}</div>
@@ -2132,7 +2133,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2027-01-01r"
+BRIEF_VERSION = "2027-01-02a"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."

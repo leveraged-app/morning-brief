@@ -22,13 +22,12 @@
   --ease:cubic-bezier(.2,.8,.2,1); --fast:.15s; --mid:.24s; --slow:.3s;
   --lift:inset 0 1px 0 rgba(226,232,240,.03),0 8px 24px rgba(3,6,14,.32);  /* the soft depth under a card */
   --bg:#0B0E14; --card:#141A23; --card2:#222B39; --line:#232B37; --line2:rgba(226,232,240,.2); --field:#718096;
-  --ink:#F8FAFC; --muted:#94A3B8; --fade:#94A3B8;
+  --ink:#F8FAFC; --muted:#94A3B8;
   --accent:#D4AF37; --tint:rgba(212,175,55,.1);  /* gold for text, icons and outlines */
   --btn:#D4AF37; --on-btn:#0B0E14;               /* the main action */
   --ok:#10B981;
   --bad:#EF4444;
   --glass:rgba(11,14,20,.88); --scrim:rgba(4,6,10,.72);
-  --beam-core:rgba(255,236,180,.1); --beam:rgba(212,175,55,.16); --beam-wide:rgba(212,175,55,.08);
   /* the light on landing and sign-in. Each list fades in many small steps, so there are no hard bands */
   --beam-hot:rgba(255,241,212,1) 0%,rgba(255,241,212,0.738) 19%,rgba(255,241,212,0.541) 34%,rgba(255,241,212,0.382) 47%,rgba(255,241,212,0.278) 56%,rgba(255,241,212,0.194) 65%,rgba(255,241,212,0.126) 73%,rgba(255,241,212,0.075) 80%,rgba(255,241,212,0.042) 86%,rgba(255,241,212,0.021) 91%,rgba(255,241,212,0.007) 96%,rgba(255,241,212,0) 100%;
   --beam-halo:rgba(226,178,74,0.62) 0%,rgba(226,178,74,0.458) 19%,rgba(226,178,74,0.335) 34%,rgba(226,178,74,0.237) 47%,rgba(226,178,74,0.172) 56%,rgba(226,178,74,0.12) 65%,rgba(226,178,74,0.078) 73%,rgba(226,178,74,0.046) 80%,rgba(226,178,74,0.026) 86%,rgba(226,178,74,0.013) 91%,rgba(226,178,74,0.004) 96%,rgba(226,178,74,0) 100%;
@@ -40,14 +39,13 @@
 :root[data-theme="light"]{
   color-scheme:light;
   --bg:#FFFFFF; --card:#F3F6FA; --card2:#E4EAF2; --line:#DDE4EC; --line2:rgba(10,37,64,.24); --field:#76869A;
-  --ink:#0A2540; --muted:#526378; --fade:#64748B;
+  --ink:#0A2540; --muted:#526378;
   --accent:#8A6A0C; --tint:rgba(212,175,55,.14);
   --btn:#0A2540; --on-btn:#FFFFFF;
   --ok:#047857;
   --bad:#B91C1C;
   --glass:rgba(255,255,255,.9); --scrim:rgba(10,37,64,.45);
   --lift:0 1px 2px rgba(10,37,64,.04),0 8px 24px rgba(10,37,64,.04);
-  --beam-core:rgba(212,175,55,.1); --beam:rgba(212,175,55,.18); --beam-wide:rgba(212,175,55,.1);
   --beam-hot:rgba(186,140,20,0.9) 0%,rgba(186,140,20,0.664) 19%,rgba(186,140,20,0.487) 34%,rgba(186,140,20,0.344) 47%,rgba(186,140,20,0.25) 56%,rgba(186,140,20,0.175) 65%,rgba(186,140,20,0.113) 73%,rgba(186,140,20,0.068) 80%,rgba(186,140,20,0.038) 86%,rgba(186,140,20,0.019) 91%,rgba(186,140,20,0.006) 96%,rgba(186,140,20,0) 100%;
   --beam-halo:rgba(212,175,55,0.6) 0%,rgba(212,175,55,0.443) 19%,rgba(212,175,55,0.325) 34%,rgba(212,175,55,0.229) 47%,rgba(212,175,55,0.167) 56%,rgba(212,175,55,0.116) 65%,rgba(212,175,55,0.076) 73%,rgba(212,175,55,0.045) 80%,rgba(212,175,55,0.025) 86%,rgba(212,175,55,0.013) 91%,rgba(212,175,55,0.004) 96%,rgba(212,175,55,0) 100%;
   --beam-air:rgba(212,175,55,0.26) 0%,rgba(212,175,55,0.192) 19%,rgba(212,175,55,0.141) 34%,rgba(212,175,55,0.099) 47%,rgba(212,175,55,0.072) 56%,rgba(212,175,55,0.05) 65%,rgba(212,175,55,0.033) 73%,rgba(212,175,55,0.019) 80%,rgba(212,175,55,0.011) 86%,rgba(212,175,55,0.005) 91%,rgba(212,175,55,0.002) 96%,rgba(212,175,55,0) 100%;
@@ -80,14 +78,9 @@ footer a{color:var(--muted)}
 .gear{width:44px;height:44px;margin-right:-8px;border-radius:50%;color:var(--muted);display:flex;align-items:center;justify-content:center;text-decoration:none}
 .gear:active{color:var(--ink);background:var(--card2)}
 
-/* ---- type: a small capital label, then a serif title whose end fades to slate ---- */
-.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.5;color:var(--accent)}
-.hl{width:fit-content;max-width:100%;margin:8px 0;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.15;letter-spacing:-.01em;padding-bottom:.08em;text-wrap:balance;
-  color:var(--ink);background:linear-gradient(90deg,var(--ink) 50%,var(--fade));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 /* hero metric: a gold serif number with a small slate label underneath */
 .hero-n{font-family:var(--font-display);font-weight:var(--w-display);font-size:48px;line-height:1.15;letter-spacing:-.01em;color:var(--accent)}
 .hero-l{font-size:var(--t-sm);color:var(--muted)}
-@media (forced-colors:active){.hl{background:none;-webkit-text-fill-color:currentColor}}
 
 /* ---- the redesigned parts. Screens move onto these one at a time ----
    .lv-title  the one headline of a screen, in solid ink
@@ -108,11 +101,6 @@ footer a{color:var(--muted)}
   .wrap.wide{max-width:1120px;padding-left:24px;padding-right:24px}  /* screens with two columns */
 }
 
-/* ---- the old light, still on Network's profile set-up until onboarding replaces it. New screens use .lv-beam ---- */
-.beam{--x:80%;position:absolute;z-index:-1;top:0;left:50%;width:min(100vw,640px);height:400px;transform:translateX(-50%);pointer-events:none;background:
-  radial-gradient(8px 92% at var(--x) 0,var(--beam-core),transparent),
-  radial-gradient(48px 96% at var(--x) 0,var(--beam),transparent),
-  radial-gradient(200px 100% at var(--x) 0,var(--beam-wide),transparent)}
 
 /* ---- the restyle's shared parts. Sign-in and Learn use them now, onboarding next, then the other screens one at a time ----
    .lv-hero     landing and sign-in: .lv-display and .lv-lead, then .lv-land, which holds the light and the card it lands on
