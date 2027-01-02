@@ -13,7 +13,8 @@ with tables as (
          -- The functions the pages call. Everything else is an internal helper. Keep the same list in 07_xp_limits_and_helpers.sql
          p.proname = any (array['award_xp','league_week','school_week','friends_list','friends_feed','react','my_cheers','profile_card','create_club',
            'join_club','leave_club','my_clubs','club_leaderboard','delete_my_account','league_room','friends_today','nudge','start_friend_streak',
-           'end_friend_streak','profile_look','save_look','finish_daily_check','onboarding_state','save_onboarding','club_by_code','is_admin']) as for_app,
+           'end_friend_streak','profile_look','save_look','finish_daily_check','onboarding_state','save_onboarding','club_by_code','is_admin',
+           'username_available','choose_username']) as for_app,
          -- A table rule, check or default runs as the person using the table, so they must be able to run its function
          exists (select 1 from pg_depend d where d.refclassid = 'pg_proc'::regclass and d.refobjid = p.oid
                    and d.classid in ('pg_policy'::regclass, 'pg_constraint'::regclass, 'pg_attrdef'::regclass, 'pg_rewrite'::regclass)) as in_rule

@@ -126,5 +126,24 @@
   var vv=window.visualViewport;
   if(vv){ var fit=function(){ var k=vv.scale>1.05?0:Math.round(innerHeight-vv.height-vv.offsetTop); document.documentElement.style.setProperty("--kb",(k>80?k:0)+"px"); }; vv.addEventListener("resize",fit); vv.addEventListener("scroll",fit); }
 
-  window.LevUI={liveStreak:liveStreak,addXP:addXP,bumpStreak:bumpStreak,applyProfile:applyProfile,still:still,num:num,day:day,ago:ago,isoDay:isoDay,roll:roll,pill:pill,morph:morph,swap:swap,reorder:reorder,toast:toast,swipe:swipe};
+  // ---------- schools: every university and college in Canada and the US, fetched once and only when a page asks ----------
+  // Returns a promise of search(text, how many), which gives [[name to save, province or state], …], best first. Nothing typed: the usual ones
+  var here=document.currentScript&&document.currentScript.src, list=null;
+  function bare(t){ return t.normalize("NFD").replace(/[\u0300-\u036f'’.]/g,"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim(); }
+  function schools(){
+    return list=list||fetch(new URL("schools.json"+(here.match(/\?.*/)||[""])[0],here)).then(function(r){ if(!r.ok) throw Error("schools "+r.status); return r.json(); }).then(function(d){
+      var n=d.top.length, all=d.top.concat(d.list).map(function(x,i){ var name=bare(x[0]), place=d.places[x[1]], more=bare(x[2]||"");
+        return {out:[x[0],x[0].slice(-place.length-2)==="("+place+")"?"":place],i:i,name:name.replace(/^(the )?(university of |universite de )?/,""),short:" "+(i<n?more+" "+name:more)+" ",own:" "+name+" "+more,find:" "+name+" "+more+" "+bare(place)}; });
+      return function(text,many){
+        var q=bare(text), words=q.split(" ").filter(function(w,i,a){ return a.length===1||!/^(university|of|the)$/.test(w); }), key=words.join(" ");
+        if(!q) return all.slice(0,many).map(function(s){ return s.out.slice(); });
+        function has(t){ return words.every(function(w){ return t.indexOf(" "+w)>=0; }); }
+        // First an exact short name ("nait") or one of the usual ones, then names that start with it, then names that have it. A province or state comes last. Ties: bigger schools
+        function rank(s){ return (s.short.indexOf(" "+q+" ")>=0?0:s.i<n?1:s.name.indexOf(key)===0?2:has(s.own)?3:4)*1e5+s.i; }
+        return all.filter(function(s){ return has(s.find); }).sort(function(a,b){ return rank(a)-rank(b); }).slice(0,many).map(function(s){ return s.out.slice(); });
+      };
+    }).catch(function(e){ list=null; throw e; });
+  }
+
+  window.LevUI={schools:schools,liveStreak:liveStreak,addXP:addXP,bumpStreak:bumpStreak,applyProfile:applyProfile,still:still,num:num,day:day,ago:ago,isoDay:isoDay,roll:roll,pill:pill,morph:morph,swap:swap,reorder:reorder,toast:toast,swipe:swipe};
 })();

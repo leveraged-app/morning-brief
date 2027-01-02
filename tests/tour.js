@@ -21,7 +21,7 @@ const BARE = ".story,.dcheck{display:none!important}";
 const checks = {
   // (the real thing, from the last set-up question to the first lesson)
   async "the walkthrough moves on when they tap the real thing, and no lesson opens until they start it"(open){
-    const p = await open("/start.html", {signed: A, unfinished: true, store: {"lev-setup": {uid: A, step: "club", name: "Jo", terms: "2027-01-01", aim: "ib", level: "intern"}}});
+    const p = await open("/start.html", {signed: A, unfinished: true, store: {"lev-setup": {uid: A, step: "school", name: "Jo", username: "jo", terms: "2027-01-01", aim: "ib", level: "intern"}}});
     await p.click("text=Skip for now");
     for (const [title, tap] of WALK) {
       await tip(p, title); must(!await p.$(".q"), "a lesson is open at " + title);
@@ -32,6 +32,33 @@ const checks = {
       must(!r.covers && !r.off && r.skip, title + ": " + JSON.stringify(r)); await p.click(tap || ".lt-tip .btn");
     }
     await p.waitForSelector(".q"); must(await gone(p) && !await p.$("[inert]"), "the page isn't free again");
+  },
+  async "set-up asks for a username, and ends at the school"(open){
+    const p = await open("/start.html", {signed: A, unfinished: true, taken: ["jo", "sam"], store: {"lev-setup": {uid: A, step: "username", name: "Jo Lee", terms: "2027-01-01"}}});
+    const main = ".a-f .btn", said = t => p.waitForFunction(t => document.querySelector("#username-m").textContent === t, t);
+    await p.waitForSelector("#username"); await said("Available"); must(await p.inputValue("#username") === "jolee", "suggested " + await p.inputValue("#username"));
+    await p.fill("#username", "Sam"); await said("Taken. Try another."); must(await p.isDisabled(main), "a taken one can be used");
+    await p.fill("#username", "a!"); await said("Use 3 to 20 letters, numbers or underscores."); must(await p.inputValue("#username") === "a" && await p.isDisabled(main), "bad ones get through");
+    await p.fill("#username", "Jo_Lee 7"); await said("Available"); must(await p.inputValue("#username") === "jo_lee7", "not tidied");
+    await p.click(main); await p.click("input[value=pe]"); await p.click(main); await p.click("input[value=intern]"); await p.click(main);
+    await p.fill("[type=search]", "nait"); await p.click("input[value^='Northern Alberta']"); must(await p.$("text=Other / not listed"), "no way to say it isn't listed");
+    await p.click(main); await p.waitForURL("**/index.html"); must(p.saved.p_school === "Northern Alberta Institute of Technology" && p.saved.p_step === "done", JSON.stringify(p.saved));
+  },
+  async "a taken name gets a few digits added"(open){
+    const p = await open("/start.html", {signed: A, unfinished: true, taken: ["jolee"], store: {"lev-setup": {uid: A, step: "username", name: "Jo Lee", terms: "2027-01-01"}}});
+    await p.waitForFunction(() => (document.querySelector("#username-m") || {}).textContent === "Available");
+    must(/^jolee\d\d$/.test(await p.inputValue("#username")), "suggested " + await p.inputValue("#username"));
+  },
+  async "set-up still works before sql/08 is run, and a school that isn't listed can be typed"(open){
+    const p = await open("/start.html", {signed: A, unfinished: true, noNames: true, store: {"lev-setup": {uid: A, step: "username", name: "Jo", terms: "2027-01-01", level: "intern"}}});
+    await p.waitForSelector("text=Pick your track"); await p.click("input[value=consulting]"); await p.click(".a-f .btn"); await p.click("input[value=intern]"); await p.click(".a-f .btn");
+    await p.fill("[type=search]", "Zzyzx College"); await p.click("label:has-text('not listed') input"); await p.click(".a-f .btn"); await p.waitForURL("**/index.html");
+    must(p.saved.p_school === "Zzyzx College", JSON.stringify(p.saved));
+  },
+  async "a club invite opens the club's code on Network after set-up, with the tour waiting on Today"(open){
+    const p = await open("/start.html?join=abc234", {signed: A, unfinished: true, store: {"lev-setup": {uid: A, step: "school", name: "Jo", username: "jo", terms: "2027-01-01", aim: "ib", level: "intern"}}});
+    await p.click("text=Skip for now"); await p.waitForURL("**/network.html?join=ABC234"); await p.waitForSelector("#clcode"); await sleep(300);
+    must(await p.inputValue("#clcode") === "ABC234" && await gone(p), "the code isn't ready to use"); await p.click(".tabbar >> text=Today"); await p.waitForSelector(".lt-tip.on");
   },
   async "a day with no written brief, and a Network that can't load, still lead on"(open){
     const p = await open("/index.html", {signed: A, tour: [A], css: BARE, block: /rest\/v1/});
@@ -100,11 +127,16 @@ const checks = {
       if (o.down) return r.abort();
       if (/save_onboarding/.test(url) && JSON.parse(r.request().postData()).p_step === "done") finished = true;
       if (o.slow) await sleep(o.slow);
+      if (/\/(username_available|choose_username)$/.test(url)) {
+        if (o.noNames) return r.fulfill({status: 404, headers, contentType: "application/json", body: JSON.stringify({code: "PGRST202", message: "Could not find the function"})});
+        return r.fulfill({headers, contentType: "application/json", body: JSON.stringify(!(o.taken || []).includes(JSON.parse(r.request().postData()).p_username))});
+      }
+      if (/save_onboarding/.test(url)) p.saved = {...p.saved, ...JSON.parse(r.request().postData())};
       if (/\/(league_room|friends_today)$/.test(url)) return r.fulfill({status: 404, headers, contentType: "application/json", body: JSON.stringify({code: "PGRST202", message: "Could not find the function"})});
       const profile = {id: o.signed, display_name: "Jo", username: "jo", track: "ib", level: "intern", xp_total: 0, streak: 0, best_streak: 0, freezes: 0};
       if (/\/auth\/v1\/user/.test(url)) return r.fulfill({headers, contentType: "application/json", body: JSON.stringify(session(o.signed).user)});
       if (/\/rest\/v1\/profiles/.test(url)) return r.fulfill({headers, contentType: "application/json", body: JSON.stringify(/object/.test(r.request().headers().accept) ? profile : [profile])});
-      return r.fulfill({headers, contentType: "application/json", body: /onboarding/.test(url) ? JSON.stringify({new: !finished, step: "club", track: "ib", level: "intern"}) : "[]"});
+      return r.fulfill({headers, contentType: "application/json", body: /onboarding/.test(url) ? JSON.stringify({new: !finished, step: "school", track: "ib", level: "intern"}) : "[]"});
     });
     const store = {"lev-start": "seen", ...o.store};
     if (o.signed) store[TOKEN] = session(o.signed);

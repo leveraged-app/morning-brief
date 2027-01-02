@@ -106,7 +106,8 @@ declare
   f record; g text;
   app text[] := array['award_xp','league_week','school_week','friends_list','friends_feed','react','my_cheers','profile_card','create_club',
     'join_club','leave_club','my_clubs','club_leaderboard','delete_my_account','league_room','friends_today','nudge','start_friend_streak',
-    'end_friend_streak','profile_look','save_look','finish_daily_check','onboarding_state','save_onboarding','club_by_code','is_admin'];
+    'end_friend_streak','profile_look','save_look','finish_daily_check','onboarding_state','save_onboarding','club_by_code','is_admin',
+    'username_available','choose_username'];
 begin
   for f in
     select p.oid, p.oid::regprocedure as sig, p.proname::text as name, has_function_privilege('authenticated', p.oid, 'execute') as member,
