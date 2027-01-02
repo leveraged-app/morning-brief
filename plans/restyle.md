@@ -9,7 +9,7 @@ daily brief stay as they are.
 
 ## Decisions
 1. **The sign-in screen leads with the beam and one headline.** The email box sits right below, so there's no extra tap.
-2. **Learn leads with today's XP toward the daily goal**, because the next lesson moves it. The streak is in the top bar.
+2. **Learn leads with today's lesson, due or done** (until January 2, 2027 it was XP toward a daily goal). The streak is in the top bar.
    There's no chart of the week, because the app doesn't save past days' XP on the phone and we don't show made-up data.
 3. **The light is only on the sign-in screen.** Lesson finished and streak screens end on one big gold number instead.
 4. **Gold is only for** the main button, the one key number or bar, streaks and top tiers. Other progress is plain ink.

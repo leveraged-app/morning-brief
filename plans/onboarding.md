@@ -70,16 +70,16 @@ resumes at the same step.
 | Change it anytime      |   |                        |
 +------------------------+   +------------------------+
 
-7 DAILY GOAL                 8 SCHOOL (optional)
-+------------------------+   +------------------------+
-| <  Pick a daily goal   |   | <  Add your school     |
-| Casual       30 XP   > |   | [ Search schools     ] |
-| Regular      60 XP   > |   | School email           |
-|   Good place to start  |   | [________@mylaurier.ca]|
-| Serious     120 XP   > |   | We won't show it.      |
-| Intense     200 XP   > |   | [   Email me a code  ] |
-|                        |   | Skip for now           |
-+------------------------+   +------------------------+
+7 DAILY GOAL (removed)       8 SCHOOL (optional)
+                             +------------------------+
+ One lesson a day for        | <  Add your school     |
+ everyone, so there is       | [ Search schools     ] |
+ nothing to pick.            | School email           |
+                             | [________@mylaurier.ca]|
+                             | We won't show it.      |
+                             | [   Email me a code  ] |
+                             | Skip for now           |
+                             +------------------------+
 
 9 CLUB (optional)            10 FIRST LESSON
 +------------------------+   +------------------------+
@@ -110,11 +110,17 @@ resumes at the same step.
   - The captions only promise what exists: the brief comes on weekdays, and PE and S&T join the lessons caption when their lessons do.
 - Jack approved the intro, Log in, Create account and code screens. Google's button uses its official "G" and button colours.
 - On phones the headline "Learn finance in minutes a day" sits above the demo phone.
-- The set-up questions are `name` (only for people who haven't ticked the 16+/Terms box, such as Google joiners), `track`, `level`, `goal`, `school` and `club`, then question 1 of the
+- The set-up questions are `name` (only for people who haven't ticked the 16+/Terms box, such as Google joiners), `track`, `level`, `school` and `club`, then question 1 of the
   first lesson. Back from the first one signs out and returns to Welcome. Answers already on the phone are skipped.
 - "Log in" and "Create account" are separate views. Create account asks for name, email and the 16+/Terms box together, so screen 4 is gone.
 - There are six tracks: Investment Banking, Private Equity, Sales & Trading, Consulting, Accounting and Equity Research. Private Equity and
   Sales & Trading say "Lessons coming soon" until their lessons are added.
+
+**Changed January 2, 2027, by Jack:**
+- **No daily goal.** The target is one lesson a day for everyone, and that is also what keeps the streak. XP is for leagues and badges.
+  `sql/04` still needs a goal before it makes a profile, so `start.html` sends a fixed 60 that nobody sees. That is safer than new SQL, because the
+  page works with the database as it is and there is no order to get wrong. A goal saved on a phone or account before this is ignored.
+- **Every lesson is 5 questions, about 4 minutes.** Half the lessons already had 5. Short ones are filled from their own unit.
 
 ## 2. Sign-in
 - **Email uses a 6-digit code** typed in the app, instead of a magic link.
@@ -174,7 +180,7 @@ Google's screen will show the supabase.co address until there's a paid custom Su
 | Uses Apple with a hidden email | Would create a second account, so ask "Used Leveraged before?" first and allow adding Apple in Settings |
 | Used the app without an account | Sees "Keep your 6-day streak" with **Save my progress**. "Later" works for 14 days, then an account is required |
 
-- **Nothing on the phone is deleted**, even after 14 days. People skip the track, level and goal questions they've already answered.
+- **Nothing on the phone is deleted**, even after 14 days. People skip the track and level questions they've already answered.
 - **Copying progress:** a new account gets the phone's XP once (20,000 maximum, as today) and all finished lessons. If the
   account already has XP, lessons are merged but XP isn't added twice.
 - **Streaks:** the import must carry them over too. Test this against the exported function code.
@@ -249,7 +255,7 @@ All have row-level security on and **no direct access**. Pages go through checke
 | `school_requests` | "My school isn't listed" |
 | `school_codes` | Scrambled code, tries, 10-minute expiry |
 | `school_verifications` | Person, school, date, email fingerprint |
-| `onboarding` | Finished steps, daily goal, Terms version and date accepted |
+| `onboarding` | Finished steps, track, level, Terms version and date accepted |
 | `club_details` | School, status (group, pending, official, suspended), join rule |
 | `club_roles` | Owner and admins |
 | `club_titles`, `title_requests` | Approved titles with end dates, and pending ones |

@@ -252,7 +252,7 @@ function noteCode(c){ lastCode = c; try { if (c) sessionStorage.setItem(CODE_KEY
 // ---------- moving between screens ----------
 // The phone's own Back button and the arrow do the same thing
 let view = "", step = 0;
-const FLOW = ["name", "track", "level", "goal", "school", "club"];   // the set-up questions, in order
+const FLOW = ["name", "track", "level", "school", "club"];   // the set-up questions, in order
 const ORDER = {welcome:0, login:1, create:2, code:3}; FLOW.forEach((v, i) => { ORDER[v] = i + 4; });
 function go(v, how){
   if (!how) { step++; history.pushState({v, step}, ""); } else if (how === "replace") history.replaceState({v, step}, "");
@@ -294,7 +294,7 @@ function draw(v, message){
   if (q >= 0) {
     const done = Math.round(Math.max(q, .5) / FLOW.length * 100);   // making the account already counts, so the bar never starts empty
     $("bar").setAttribute("aria-valuenow", done); $("bar").firstChild.style.width = done + "%";
-    remember(); return ({name: askName, track: askTrack, level: askLevel, goal: askGoal, school: askSchool, club: askClub})[v]();
+    remember(); return ({name: askName, track: askTrack, level: askLevel, school: askSchool, club: askClub})[v]();
   }
   if (!sb) screen("Can't connect", ["Logging in needs the internet. Check your connection, then try again."], [el("button", {class:"btn", type:"button", onclick: () => location.reload()}, "Try again")], []);
   else if (v === "code") drawCode(codeSent()); else drawForm(v, message);
@@ -579,15 +579,18 @@ const LESSONS_FOR = {ib:"ib", pe:"ib", st:"markets", consulting:"consulting", ac
 const AIM_FOR = {ib:"ib", consulting:"consulting", accounting:"accounting", markets:"er"};
 function remember(){
   store(SETUP_KEY, {uid: user.id, step: view, ...A});
-  const s = onPhone(); if (A.aim) s.track = LESSONS_FOR[A.aim]; if (A.level) s.level = A.level; if (A.goal) s.goal = A.goal; store(LEARN_KEY, s);
+  const s = onPhone(); if (A.aim) s.track = LESSONS_FOR[A.aim]; if (A.level) s.level = A.level; store(LEARN_KEY, s);
 }
+// Nobody picks a daily goal any more: one lesson a day is the target for everyone. sql/04 still asks for a goal before it
+// makes a profile, so the page always sends this one. It is never shown or used.
+const GOAL = 60;
 // Sends every answer so far. One at a time, so an older answer never lands on top of a newer one
 function save(done){
   return saving = saving.then(async () => {
     const s = onPhone();
     try {
       const { data, error } = await sb.rpc("save_onboarding", {p_step: done ? "done" : view, p_name: A.name || null, p_terms: A.terms || null, p_aim: A.aim || null, p_level: A.level || null,
-        p_goal: A.goal || null, p_school: A.school || null, p_phone: {xp: s.xp || 0, streak: LevUI.liveStreak(s), best: s.best || 0, last: s.last || null, freezes: s.freezes || 0}});
+        p_goal: GOAL, p_school: A.school || null, p_phone: {xp: s.xp || 0, streak: LevUI.liveStreak(s), best: s.best || 0, last: s.last || null, freezes: s.freezes || 0}});
       return error ? {error} : {data};
     } catch (error) { return {error}; }
   });
@@ -619,9 +622,6 @@ function askTrack(){
 }
 function askLevel(){
   ask("Pick your level", "This sets your lessons and how your brief is explained.", choices("level", [["intern", "I'm new", "Start from the basics"], ["analyst", "I know the basics", "Interview-level questions"], ["partner", "I'm advanced", "Deep and technical"]]));
-}
-function askGoal(){
-  ask("Pick a daily goal", "One lesson a day keeps your streak, whatever you pick.", choices("goal", [[30, "Casual, 30 XP", "A quick lesson most days"], [60, "Regular, 60 XP", "About a lesson a day. A good place to start"], [120, "Serious, 120 XP", "About two lessons a day"], [200, "Intense, 200 XP", "Three or more lessons a day"]]));
 }
 // name, then other things people type to find it
 const SCHOOLS = [["Wilfrid Laurier (Lazaridis)", "wlu"], ["Waterloo", "uw uwaterloo"], ["Western (Ivey)", "uwo"], ["Queen's (Smith)", ""], ["Toronto (Rotman)", "uoft u of t"], ["York (Schulich)", ""], ["McGill (Desautels)", ""], ["UBC (Sauder)", "british columbia"],
@@ -685,16 +685,16 @@ async function signedIn(session){
   const d = r.data, s = onPhone();
   if (!d.new) {
     LevGate.done(user.id);
-    const mine = onPhone(); mine.track = mine.track || d.track || "ib"; mine.level = mine.level || d.level || "analyst"; mine.goal = mine.goal || d.goal || 60; store(LEARN_KEY, mine);
+    const mine = onPhone(); mine.track = mine.track || d.track || "ib"; mine.level = mine.level || d.level || "analyst"; store(LEARN_KEY, mine);
     const next = nextPage(); return location.replace(joinCode() ? "network.html" : next || "learn.html");
   }
   let kept = read(SETUP_KEY); if (kept.uid !== user.id) kept = {};
   let agreed = false; try { agreed = !!sessionStorage.getItem(AGREED_KEY); sessionStorage.removeItem(AGREED_KEY); } catch (e) {}
   const meta = user.user_metadata || {};
   A = {name: clean(kept.name || d.name || (sent && sent.from === "create" && sent.name) || meta.display_name || meta.full_name || meta.name, 40), terms: d.terms || kept.terms || (sent && sent.from === "create" ? TERMS : ""),
-    aim: kept.aim || d.aim || AIM_FOR[s.track] || "", level: kept.level || d.level || s.level || "", goal: kept.goal || d.goal || ([30, 60, 120, 200].includes(s.goal) ? s.goal : 0), school: kept.school || d.school || ""};
+    aim: kept.aim || d.aim || AIM_FOR[s.track] || "", level: kept.level || d.level || s.level || "", school: kept.school || d.school || ""};
   typed.agree = agreed;
-  const open = !A.name || !A.terms ? "name" : !A.aim ? "track" : !A.level ? "level" : !A.goal ? "goal" : (kept.step || d.step) === "club" ? "club" : "school";
+  const open = !A.name || !A.terms ? "name" : !A.aim ? "track" : !A.level ? "level" : (kept.step || d.step) === "club" ? "club" : "school";
   go(open, "replace"); save();
 }
 

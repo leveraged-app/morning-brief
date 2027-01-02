@@ -77,6 +77,9 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
       each fit only one group.
     - The app shuffles everything. Each type is one "board" function in `learn.html` (see `BOARDS`). Anything that can be dragged
       must also work by tapping and with a keyboard.
+  - **Every lesson is 5 questions, about 4 minutes** (`LESSON_SIZE`, Jack's rule of January 2, 2027). Write new lessons with exactly 5. `lessonsOf()` fills shorter ones from the same unit.
+    `"extra": true` marks what a longer one leaves out (used as fill, and when the lesson is repeated). `"follows": true` marks a question that needs the one before it. `tests/test_lessons.py` checks this.
+  - **The daily target is one lesson a day for everyone.** Nobody picks a goal. XP is for leagues and badges only.
   - **Sources.** New questions carry `source: {url: "https://…", fact: "the fact this question tests"}` so any answer can be traced
     back. It isn't shown to users. Questions written before this field existed leave it out.
   - `const GUIDE` in `learn.html` holds one key idea per lesson id (the "Guide" link). Add one for every new lesson.
@@ -104,9 +107,9 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   account (`shouldCreateUser: false`), because only "Create account" asks for 16+ and the Terms. Google shows only when it is on in Supabase, and never inside TikTok or Instagram.
 - **Welcome** is the first view in `start.html`: a phone playing through Today, a lesson and the league (`PARTS`, with made-up numbers). If those screens change
   their look, update it. Captions may only promise what the app does today. Google's "G" and button colours are Google's own, the one place a page has hex codes.
-- **Set-up questions** are also in `start.html` (`FLOW`): `name, track, level, goal, school, club`, one per screen, then `learn.html#first` opens question 1 of the first lesson.
+- **Set-up questions** are also in `start.html` (`FLOW`): `name, track, level, school, club`, one per screen, then `learn.html#first` opens question 1 of the first lesson.
   `signedIn()` picks where to resume. `name` shows only when the 16+/Terms box hasn't been ticked (Google joiners). Answers save on the device first (`lev-setup`) and on the
-  account in the background (`save_onboarding`). Private Equity and Sales & Trading use `ib` and `markets` lessons until they have their own (`LESSONS_FOR`, and the same rule in the SQL).
+  account in the background (`save_onboarding`). There is no daily goal: `GOAL` is a fixed number the page sends because `sql/04` needs one before it makes a profile. Private Equity and Sales & Trading use `ib` and `markets` lessons until they have their own (`LESSONS_FOR`, and the same rule in the SQL).
   When the Terms change in a way people must accept, change `TERMS` there and the date in `terms.html` together.
   - `sql/04_onboarding.sql`: table `onboarding` (no direct access) with `onboarding_state`, `save_onboarding` and `club_by_code`. Someone with a profile and no row joined before it existed and skips set-up.
   - `sql/05_close_profile_insert.sql` stops pages making profiles directly. Run it after any re-run of `01`.
@@ -116,7 +119,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   - School is optional. Network's Schools tab lets people add one later, and hides people without one from the rankings.
 - **Sign-in bot check**: `TURNSTILE_SITE_KEY` in `start.html` (public site key; empty = off).
 - **Device storage:** `localStorage["leveraged-learn-v1"]` holds `xp, streak, last, freezes,
-  best, done, daily, goal, track, level, sound, badgesSeen, chests, owedXP, joined`. `chests` = opened chests by the lesson id they
+  best, done, daily, lessonDay, turn, track, level, sound, badgesSeen, chests, owedXP, joined`. `lessonDay` = the last day a lesson was finished here, `turn` = which set a repeated long lesson shows next. Older phones may still hold an unused `goal`. `chests` = opened chests by the lesson id they
   follow (`true` = opened by this person, `"away"` = finished on another device, so treated as opened); `owedXP` = chest XP a
   signed-in user gets on their account with the next finished lesson; `joined` = a note from Network to Learn about lessons that
   came from the account, used to settle chests. Pages share this storage, so keep the shape backward compatible.
@@ -185,12 +188,12 @@ passes WCAG AA (4.5:1, or 3:1 for titles, hero numbers and outlines).
 **The restyle (see `plans/restyle.md`).** Jack's brief of January 1, 2027. Every screen is done. Where it differs from older notes here, it wins. On restyled screens:
 - **The focus ring** is for people using a keyboard, and is plain ink, never gold.
 - **Shared parts** (in `theme.css`, each explained there): `.lv-hero`, `.lv-display`, `.lv-lead`, `.lv-land` and `.lv-beam` for sign-in;
-  `.lv-panel`, `.lv-stat`, `.lv-num`, `.lv-meter`, `.lv-seg`, `.lv-choices` and `.lv-choice` for cards, numbers, progress and pickers;
+  `.lv-panel`, `.lv-seg`, `.lv-choices` and `.lv-choice` for cards, numbers, progress and pickers;
   `.lv-text` (a text link that acts as a button), `.lv-check` and `.lv-code` (slashed zeros). Onboarding must use these.
 - **The beam** is only on sign-in. Words stop short of it. Finish and streak screens have one big gold number and no light.
 - **Gold only for** the main button, the one key number or bar, streaks, the active tab and top tiers. Other progress is plain ink.
 - **Text is 14 px or larger**, never below weight 400. Button labels never wrap. Full-height screens use `svh`.
-- **Learn** opens at the top with today's XP (`dayCard()`), and "Start lesson" starts the lesson marked with the gold ring on the path.
+- **Learn** opens at the top with today's lesson in words, due or done (`dayCard()`), and "Start lesson" starts the lesson marked with the gold ring on the path.
 - **Every page needs** a title, a description and the preview image `assets/social.png` (1200 × 630). Every page has them.
 - **Settings:** one card per section. Rows are `.lv-choice` and the whole row is the button. Delete account is a small text link that asks twice, so it can't be
   set off by accident. The only main button is "Join" when signed out (or "Try again" when the account didn't load).
@@ -245,7 +248,7 @@ are saved in the database, so never rename those.
 bull is the logo: `logo.svg`, the small gold bull-head mark in the header (`.mark` colours it), and the matching favicon and
 app icon. The bull character in `VIDEOS.md` is for videos only.
 
-**Celebration screens** (streak, daily goal, badge, chest) all use `celebrate()` in `learn.html`: a gold hero number, a small slate
+**Celebration screens** (streak, badge, chest) all use `celebrate()` in `learn.html`: a gold hero number, a small slate
 label if the number needs one, a title, one line of text and one button at the bottom. No confetti, emoji or pictures. When several queue up, the backdrop and button stay and only the content
 crossfades.
 

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0E14">
 <title>Leveraged: Settings</title>
-<meta name="description" content="Change your level, daily goal, track, theme and account.">
+<meta name="description" content="Change your level, track, theme and account.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Leveraged">
 <meta property="og:title" content="Leveraged: Settings">
-<meta property="og:description" content="Change your level, daily goal, track, theme and account.">
+<meta property="og:description" content="Change your level, track, theme and account.">
 <meta property="og:url" content="https://leveraged-app.github.io/morning-brief/settings.html">
 <meta property="og:image" content="https://leveraged-app.github.io/morning-brief/assets/social.png">
 <meta property="og:image:width" content="1200">
@@ -73,8 +73,6 @@ h3{font-size:var(--t-md);font-weight:600;margin:0}
   <div class="lv-card">
     <div class="set"><h3 id="lvl-h">Level</h3>
       <div class="segc" role="radiogroup" aria-labelledby="lvl-h" id="levels"></div><p class="sub" id="lvl-d" aria-live="polite"></p></div>
-    <div class="set"><h3 id="goal-h">Daily goal in XP</h3>
-      <div class="segc" role="radiogroup" aria-labelledby="goal-h" id="goals"></div><p class="sub" id="goal-d" aria-live="polite"></p></div>
     <div class="set"><h3 id="trk-h">Track</h3>
       <div role="radiogroup" aria-labelledby="trk-h" id="tracks"></div></div>
   </div>
@@ -119,8 +117,6 @@ const LEVELS = {
   analyst: {name:"Analyst", desc:"You know the basics. Interview-level brief and technical lessons."},
   partner: {name:"Partner", desc:"Deep and technical. Second-order analysis and advanced lessons."}
 };
-const GOALS = {"30":{name:"30",desc:"Casual: a quick lesson most days."},"60":{name:"60",desc:"Regular: about one full lesson a day."},
-  "120":{name:"120",desc:"Serious: about two lessons a day."},"200":{name:"200",desc:"Intense: three or more lessons a day."}};
 const THEMES = {dark:{name:"Dark"}, light:{name:"Light"}, auto:{name:"Match phone"}};
 const TRACKS = {
   ib: {name:"Investment Banking", desc:"Valuation, DCF, M&A, LBOs and the deal process"},
@@ -181,7 +177,6 @@ async function pushToProfile(fields){
 function render(){
   const s = state();
   choice("levels", LEVELS, s.level || "analyst", "lvl-d", k => { const st = state(); st.level = k; saveState(st); pushToProfile({level: k}); });
-  choice("goals", GOALS, String(s.goal || 60), "goal-d", k => { const st = state(); st.goal = Number(k); saveState(st); });
   choice("theme", THEMES, window.LevTheme ? LevTheme.get() : "dark", null, k => { if (window.LevTheme) LevTheme.set(k); });
   trackList(s.track || "ib");
   const snd = document.getElementById("sound");

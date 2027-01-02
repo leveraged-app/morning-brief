@@ -105,8 +105,6 @@ footer a{color:var(--muted)}
 /* ---- the restyle's shared parts. Sign-in and Learn use them now, onboarding next, then the other screens one at a time ----
    .lv-hero     landing and sign-in: .lv-display and .lv-lead, then .lv-land, which holds the light and the card it lands on
    .lv-panel    the large rounded card
-   .lv-stat     a card's one number: .lv-num, then what it's out of
-   .lv-meter    the key progress bar: gold for what's done, grey for what's left. Set --p to the share done, 0 to 1
    .lv-seg      progress in steps, such as questions in a check: one <i> per step, .on when it's done
    .lv-choices  a panel of .lv-choice rows to pick from: .lv-choice-t (<b> and <span>), then a chevron
    .lv-text     a text button, for anything that isn't the filled or the one outlined button of a screen */
@@ -128,10 +126,6 @@ footer a{color:var(--muted)}
 body:has(.lv-beam){overflow-x:clip}
 .wrap:has(.lv-beam){overflow-x:visible}
 .wrap:has(.lv-beam) .gear{background:var(--bg)}  /* stays clear where the light passes */
-.lv-stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.lv-num{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-num);line-height:1;letter-spacing:-.01em;font-variant-numeric:normal;color:var(--ink)}
-.lv-meter{height:12px;border-radius:999px;overflow:hidden;background:var(--card2)}
-.lv-meter>div{height:100%;border-radius:999px;background:var(--accent);transform:translateX(calc((var(--p,0) - 1)*100%));transition:transform .6s var(--ease)}
 .lv-seg{display:flex;gap:4px}
 .lv-seg i{flex:1;max-width:40px;height:4px;border-radius:999px;background:var(--card2)}
 .lv-seg i.on{background:var(--ink)}
