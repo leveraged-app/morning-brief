@@ -64,15 +64,19 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   indicator), `morph` (a panel that grows out of what was tapped), `swap` (icon morph), `reorder` (rows sliding to new
   places), `toast` (with Undo), `swipe` (drag a sheet closed), `day` and `ago` (human dates), and
   `liveStreak`, `addXP`, `bumpStreak` and `applyProfile` (the one place XP and streaks on the device change). Reuse these.
-  - Lesson content lives in `learn.html` as `const DATA = [...]` (units → lessons → questions).
+  - Lesson content lives in `learn.html` as `const DATA = [...]` (units → lessons → questions). Units written from 2027 on are in `DATA_2`, just below `GUIDE`,
+    **one unit per line**, and join `DATA` when the page loads. Add new units there: each lands at the end of its level, so nobody's opened chests move.
     Question fields: `id, step, q, exp, hint, options (4), answer (index)`; "Say it out loud"
     questions have no options. Every answer must be factually correct, and every calculation
     double-checked.
   - **Question types.** Every question has `id, step, q, exp, hint`. No `type` means multiple choice (above). The others:
+    - Multiple choice: the right option must not stand out by length. Write wrong options as full and as specific as the right one, in
+      the same shape, from mistakes people really make. In each track it may be the longest in at most 30% of questions (a test checks this).
     - `tf` (true or false): `q` is the statement, `answer` is `true` or `false`, `exp` is one short sentence saying why.
     - `fill` (tap the missing word or number): `text` with one `___` per blank, `answer` = the right words in order,
       `bank` = those words plus 2–3 wrong ones, no repeats. Word it so only one order is right.
-    - `match` (pairs): `pairs: [[term, meaning], …]`, 3–4 pairs, meanings under about 40 characters.
+    - `match` (pairs): `pairs: [[term, meaning], …]`, 3–4 pairs, meanings under about 40 characters. Before Check, tapping a matched piece undoes its pair and keeps
+      it picked, so the next tap pairs it again.
     - `order` (drag into order): `items` listed in the right order, 3–5 of them, with only one correct order.
     - `sort` (drag into groups): `buckets: [name, …]` (2–3) and `items: [[text, bucket index], …]`, up to 6 short items that
       each fit only one group.
@@ -85,6 +89,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     back. It isn't shown to users. Questions written before this field existed leave it out.
   - `const GUIDE` in `learn.html` holds one key idea per lesson id (the "Guide" link). Add one for every new lesson.
   - A unit belongs to one `track`. `"also": ["st"]` shows it in another track too: Sales & Trading builds on three Markets units this way.
+    Units for everyone (interview prep, mental math, reading a 10-K) use the track `core`.
   - Each track's "tiny world" is a name in `WORLDS`. A treasure chest follows every 5th lesson of a level.
   - `network.html` has `const LESSONS = {lessonId: {t: title, u: unitTitle}}`. When lessons are
     added or renamed in `learn.html`, update this map too.
@@ -100,8 +105,14 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     Never weaken security rules.
 - **Database SQL** is in `sql/`: `01_security_hardening.sql` (safe to run twice), `02_security_audit.sql`
   (read-only report), `03_network.sql` (safe to run twice; see "Network and Daily check")
-  `04_onboarding.sql`, `05_close_profile_insert.sql`, `06_pe_st_tracks.sql` and `08_usernames.sql` (all safe to run twice; see "Set-up questions"). After any database change, Jack runs the audit again. A future admin page must check
+  `04_onboarding.sql`, `05_close_profile_insert.sql`, `06_pe_st_tracks.sql` and `08_usernames.sql` (all safe to run twice; see "Set-up questions"),
+  and `07_xp_limits_and_helpers.sql` (safe to run twice; run it after any re-run of `03`). After any database change, Jack runs the audit again. A future admin page must check
   `is_admin()` inside its database functions.
+  - **XP limits** (`sql/07`): `award_xp` takes only a lesson id or `import`. Each lesson pays once a day, and a day pays up to 600 XP from lessons. `import` works only while the
+    account has no XP. Over a limit it adds nothing and gives no error, and Learn's finish screen says so. The Daily check pays only through `finish_daily_check`. New lesson ids must look like
+    `uIB1l2`. The original `award_xp`, `league_week` and `school_week` live on as `lev_…` helpers that the app can't call.
+  - **Internal helpers** can't be run by anyone using the app. A new function for the pages must be added to the list in both `sql/07` and `sql/02`, or the audit reports FIX
+    (`tests/test_sql.py` checks the lists against the pages).
 - **supabase-js** is self-hosted in `docs/vendor/` with the version in the file name. Dependabot can't see it: to
   update, copy `dist/umd/supabase.js` from the npm package and change the `<script>` tag in all three pages.
 - **Sign-in emails** are in `emails/` (subjects and rules in its README). Jack pastes them into Supabase by hand, so say so whenever they change.
@@ -125,7 +136,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     opened), and anyone with unfinished set-up carries on. It asks the account once per phone (`lev-ok`) and never blocks a signed-in person if the account can't be reached. People with progress but no
     account get the 14-day notice. It isn't a security lock: the site's files are public.
   - `sql/08_usernames.sql` lets people pick their username: `username_available`, `choose_username` and a rule that no two people can have the same one, whatever the
-    capitals. Until it is run, the page skips that step and a username is made from the name, as before. Run it after any re-run of `04` or `07`.
+    capitals. Until it is run, the page skips that step and a username is made from the name, as before. Run it after `07`, and again after any re-run of `04`.
   - **Schools** are in `assets/schools.json` (about 50 KB to download), read by `LevUI.schools()` only when someone reaches that step or Network's school box. `python tools/build_schools.py`
     makes it (free, about once a year) from two official lists: the US Department of Education's IPEDS file HD2024 (nces.ed.gov) and the Directory of Educational
     Institutions in Canada (cicic.ca), both fetched January 2, 2027. Never edit it by hand, and never rename a school in `TOP`: people have those on their profiles.

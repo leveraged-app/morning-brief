@@ -1,7 +1,7 @@
 -- Leveraged Network: weekly league tiers, friend streaks, nudges, profile looks and the daily check.
 -- Safe to run more than once. It never deletes or changes anyone's XP, streak, follows, clubs or feed.
 -- How to run: Supabase → SQL Editor → Run SQL → paste this whole file → Run.
--- If anything fails, nothing is changed. Afterwards run 02_security_audit.sql again.
+-- If anything fails, nothing is changed. Afterwards run 07_xp_limits_and_helpers.sql, then 02_security_audit.sql.
 --
 -- How it stays safe: every new table has row-level security on and no direct access at all. The pages can only
 -- use the eight functions in section 8, which check who is calling. No existing table, rule or function is changed.
