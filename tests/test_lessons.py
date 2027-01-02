@@ -73,6 +73,22 @@ class Lessons(unittest.TestCase):
                         else:
                             self.assertIsNone(kind)   # "Say it out loud"
 
+    def test_the_right_option_cannot_be_guessed_by_its_length(self):
+        # With four options, pure chance is 25%. Above about 30% people can pick the longest (or shortest) without reading
+        tracks = {}
+        for unit in UNITS:
+            for lesson in unit["lessons"]:
+                for q in lesson["questions"]:
+                    if q.get("options"):
+                        sizes = [len(o) for o in q["options"]]
+                        right = sizes.pop(q["answer"])
+                        tracks.setdefault(unit["track"], []).append((right > max(sizes), right < min(sizes)))
+        for track, rows in tracks.items():
+            for i, word in enumerate(("longest", "shortest")):
+                share = sum(r[i] for r in rows) / len(rows)
+                with self.subTest(track=track, word=word):
+                    self.assertLessEqual(share, .30, f"{track}: the right option is the {word} in {share:.0%} of questions")
+
     def test_private_equity_and_sales_trading(self):
         network = (DOCS / "network.html").read_text(encoding="utf-8")
         titles = json.loads(re.search(r"^const LESSONS = (\{.*?\});?$", network, re.M).group(1))

@@ -165,6 +165,9 @@ C$69–79/year for new subscribers only.
 **Must be done before charging:** market data commercial licence, BDO side-project policy check, and Stripe + Vercel Pro.
 
 ### Checklist
+- [ ] **One lesson a day on Free** (Jack's decision of January 2, 2027; don't build it before Pro exists). Free accounts get
+      1 new lesson a day and Pro has no limit. The limit must be enforced on the server (a database function that counts
+      lessons per account per day), not only in the browser. Update the table above and the Terms at the same time
 - [ ] **Market data licence**: get a display licence for live prices (FMP) and the S&P/Dow closes, or switch to
       sources that allow it
 - [ ] **BDO side-project policy check**: confirm a paid side project is allowed before taking any money

@@ -69,10 +69,13 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     questions have no options. Every answer must be factually correct, and every calculation
     double-checked.
   - **Question types.** Every question has `id, step, q, exp, hint`. No `type` means multiple choice (above). The others:
+    - Multiple choice: the right option must not stand out by length. Write wrong options as full and as specific as the right one, in
+      the same shape, from mistakes people really make. In each track it may be the longest in at most 30% of questions (a test checks this).
     - `tf` (true or false): `q` is the statement, `answer` is `true` or `false`, `exp` is one short sentence saying why.
     - `fill` (tap the missing word or number): `text` with one `___` per blank, `answer` = the right words in order,
       `bank` = those words plus 2–3 wrong ones, no repeats. Word it so only one order is right.
-    - `match` (pairs): `pairs: [[term, meaning], …]`, 3–4 pairs, meanings under about 40 characters.
+    - `match` (pairs): `pairs: [[term, meaning], …]`, 3–4 pairs, meanings under about 40 characters. Before Check, tapping a matched piece undoes its pair and keeps
+      it picked, so the next tap pairs it again.
     - `order` (drag into order): `items` listed in the right order, 3–5 of them, with only one correct order.
     - `sort` (drag into groups): `buckets: [name, …]` (2–3) and `items: [[text, bucket index], …]`, up to 6 short items that
       each fit only one group.
