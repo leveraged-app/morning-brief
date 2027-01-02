@@ -83,7 +83,7 @@ The full plan and your decisions are in `plans/onboarding.md`, with click-by-cli
 
 **Build steps (Claude Code)**
 - [x] **Step 1: Email codes** on the current sign-in page. The email link still works as a fallback
-- [ ] **Step 2: Onboarding** (`start.html`), saved progress and the 14-day notice for people without accounts
+- [ ] **Step 2: Onboarding** (`start.html`), saved progress and the 14-day notice for people without accounts. Built, approved and connected in PR 18. Live once you merge it
 - [ ] **Step 3: Google sign-in**, then Apple when you're ready
 - [ ] **Step 4: School verification** with a code sent to a school email
 - [ ] **Step 5: Clubs, titles and your admin screen**

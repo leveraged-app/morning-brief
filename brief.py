@@ -1129,7 +1129,7 @@ def send_email(subject, text, html_body=None):
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
 SOURCES_SHOWN = 6  # links listed on the page before "All 25 sources"
-ASSETS_VERSION = "20270101f"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20270102a"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [
@@ -1159,7 +1159,7 @@ html{scroll-behavior:smooth}
   .day>.tall{grid-row:span 2}  /* markets, with the stories and the interview line beside it */
   .hero .lv-title{max-width:20ch;font-size:72px;line-height:1}
 }
-/* streak and daily goal: one quiet line under the header */
+/* streak: one quiet line under the header */
 .nudge{display:flex;align-items:center;gap:8px;min-height:48px;color:var(--ink);text-decoration:none;transition:opacity var(--fast)}
 .nudge .nf{flex:none;display:flex;color:var(--accent)}.nudge.ok .nf{color:var(--muted)}.nudge .nf svg{width:20px;height:20px}
 .nudge .nt{font-weight:600}
@@ -1365,17 +1365,17 @@ SITE_JS = r"""
   document.querySelectorAll('[data-day]').forEach(function(x){ x.textContent=UI.day(x.getAttribute('data-day'), x.hasAttribute('data-noyear')); });
   // the header only needs the date when the brief isn't today's
   var top=document.querySelector('.barr .pill'); if(top&&top.textContent==='Today') top.hidden=true;
-  // Learn nudge: streak and daily goal, from this device's Learn progress
+  // Learn nudge: today's lesson and the streak, from this device's Learn progress
   function drawNudge(){ var n=document.getElementById('nudge'); if(!n) return;
     try{ var st=JSON.parse(localStorage.getItem('leveraged-learn-v1')||'{}'); if(!st.track) return;
       var d=new Date(), t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       var gap=st.last?Math.round((new Date(t+'T12:00:00')-new Date(st.last+'T12:00:00'))/864e5):99;
-      var streak=(st.streak&&gap<=1+(st.freezes||0))?st.streak:0, goal=st.goal||60, xp=(st.daily&&st.daily.date===t)?st.daily.xp:0;
-      var title, ok=false;
-      if(xp>=goal){ ok=true; title='Daily goal done'; }
-      else if(streak && st.last!==t){ title='Due today: one lesson for your '+streak+'-day streak'; }
-      else if(streak){ title=(goal-xp)+' XP to today\u2019s goal'; }
-      else { title='Start a streak today'; }
+      var streak=(st.streak&&gap<=1+(st.freezes||0))?st.streak:0;
+      var title, ok=st.last===t;
+      if(st.lessonDay===t) title='Today\u2019s lesson is done';
+      else if(ok) title='Your streak is safe today';   // a Daily check, or a lesson on another phone
+      else if(streak) title='Due today: one lesson to keep your streak';
+      else title='Start a streak today';
       n.hidden=false; n.classList.toggle('ok',ok);
       n.innerHTML='<span class="nf" aria-hidden="true">'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.5 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-2.2 1-3.8 2.2-5 .3 1.7 1.1 2.6 2.2 2.8C10 8.5 10.5 5.5 12 3z"/></svg>')+'</span><span class="nt"></span><span class="ng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
       n.querySelector('.nt').textContent=title;
@@ -1490,7 +1490,7 @@ SITE_JS = r"""
       if(practice){ side.textContent=''; var p=put(make('h3','',right===3?'All 3 right':right+' of 3 right'), make('p','','This was practice, so no XP.'), button('btn ghost','Try again',function(){ i=right=0; ask(); })); p.tabIndex=-1; p.style.outline='none'; p.focus({preventScroll:true}); return; }
       var st=getState(), xp=5+5*right; if(st.check&&st.check.day>=iso) return finished(st.check);   // finished in another tab
       UI.addXP(st, xp); var s=UI.bumpStreak(st); st.check={day:iso, right:right, xp:xp}; saveState(st); drawNudge();
-      var n=make('div','hero-n'), days=UI.liveStreak(st), note=make('p','',s.newDay?(days===1?'Your streak starts today.':'Your streak is now '+days+' days.'):'Added to today\u2019s goal.'), go=make('a','btn ghost','Next lesson'); go.href='learn.html';
+      var n=make('div','hero-n'), days=UI.liveStreak(st), note=make('p','',s.newDay?(days===1?'Your streak starts today.':'Your streak is now '+days+' days.'):'Your streak is safe today.'), go=make('a','btn ghost','Next lesson'); go.href='learn.html';
       side.textContent=''; put(n, make('div','hero-l','XP earned'), make('h3','',right===3?'All 3 right':right+' of 3 right'), note, go).tabIndex=-1;
       UI.roll(n, xp, {pre:'+'}); box.firstChild.style.outline='none'; box.firstChild.focus({preventScroll:true});
       pay(iso, right, xp).then(function(r){ if(!r) return; if(r.already) note.textContent='You already did this check on another device, so its XP is counted once.';
@@ -1534,6 +1534,7 @@ def page(title, body, root, active, wide=False, desc=PAGE_DESC):
 <script src="{root}assets/theme.js?v={ASSETS_VERSION}"></script>
 <link rel="stylesheet" href="{root}assets/theme.css?v={ASSETS_VERSION}">
 <script src="{root}assets/ui.js?v={ASSETS_VERSION}"></script>
+<script src="{root}assets/gate.js?v={ASSETS_VERSION}"></script>
 <style>{SITE_CSS}</style></head>
 <body><div class="wrap{' wide' if wide else ''}">
 <div class="appbar"><div class="brand"><span class="mark" aria-hidden="true"></span>{SITE_NAME}</div>
@@ -2132,7 +2133,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2027-01-01r"
+BRIEF_VERSION = "2027-01-02b"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."

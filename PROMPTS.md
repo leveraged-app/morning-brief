@@ -104,7 +104,7 @@ People will arrive from my TikTok/Reels/Shorts videos through the "link in bio".
 - Headline in Lev's voice ("Learn finance in 3 minutes a day"), with an animated Lev that matches the video
   version (mint-green, big oval eyes, cream horns, black hoodie; see VIDEOS.md)
 - Three quick feature cards (daily brief, Duolingo-style lessons, leagues with friends) with short animations
-- One big "Start your first lesson" button that drops them straight into a beginner lesson with no sign-up
+- One big "Start your first lesson" button that drops them straight into a beginner lesson (now Welcome in `start.html`, and an account comes first)
 - Make it the first thing new visitors see; returning users go straight to Today
 Fast to load on phones, honest claims only. Test at 390 px wide and show me screenshots.
 

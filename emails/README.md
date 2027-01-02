@@ -17,7 +17,7 @@ the new version into Supabase by hand.
 
 ## Rules for editing
 - Supabase fills in `{{ .Token }}` (the code) and `{{ .ConfirmationURL }}` (the link). Keep both exactly as written.
-- "10 minutes" must match **Email OTP expiration** in Supabase (600 seconds) and `CODE_MINUTES` in `docs/network.html`.
+- "10 minutes" must match **Email OTP expiration** in Supabase (600 seconds) and `CODE_MINUTES` in `docs/start.html`.
 - Tables and inline styles only. Outlook and Gmail ignore or strip much of the rest, and HTML comments may be removed.
 - Don't put spaces inside the code. The gaps are `letter-spacing`, so it still copies as six digits.
 - The logo is `docs/assets/apple-touch-icon.png` on the live site. If the site moves to a new address, change it in both files.

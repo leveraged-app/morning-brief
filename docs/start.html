@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0E14">
+<title>Leveraged: Get started</title>
+<meta name="description" content="Short finance lessons, a daily market brief and weekly leagues with friends. Free for students.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Leveraged">
+<meta property="og:title" content="Learn finance in minutes a day">
+<meta property="og:description" content="Short finance lessons, a daily market brief and weekly leagues with friends. Free for students.">
+<meta property="og:url" content="https://leveraged-app.github.io/morning-brief/start.html">
+<meta property="og:image" content="https://leveraged-app.github.io/morning-brief/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leveraged: learn finance in minutes a day">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>
+// The short logo intro plays once, before Welcome is drawn. Skipped for anyone who has used the app here, and with reduced motion
+try { if (!localStorage.getItem("lev-start") && !localStorage.getItem("leveraged-learn-v1") && !localStorage.getItem("sb-dhgkaxebqwqoqdjmrkqi-auth-token") && !/[#&?](error|access_token|code|login|save)\b/.test(location.href) && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.className = "intro"; } catch (e) {}
+</script>
+<script src="assets/theme.js?v=20270102a"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102a">
+<script src="assets/ui.js?v=20270102a"></script>
+<script src="assets/gate.js?v=20270102a"></script>
+<style>
+/* Colours, buttons, the headline, the light and the card live in assets/theme.css */
+.appbar{justify-content:flex-start;gap:8px;margin:0 0 8px}
+.back{margin:0 -8px 0 -12px;padding:0;border:0;background:none;cursor:pointer}
+.wrap{display:flex;flex-direction:column;min-height:100svh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.lv-hero{margin-top:0}
+/* the card stays where it is when the words above it change */
+#head{display:flex;flex-direction:column;justify-content:flex-end;min-height:168px}
+#head h1{outline:none}
+#head b{font-weight:600;overflow-wrap:anywhere}
+.field{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.field>label{font-size:var(--t-sm);font-weight:600}
+.in{position:relative}
+.in svg{position:absolute;left:16px;top:18px;width:20px;height:20px;color:var(--muted);pointer-events:none}
+.input{display:block;width:100%;min-height:56px;padding:0 16px 0 48px;border:1px solid var(--field);border-radius:var(--r-in);background:var(--bg);font-size:16px}
+.input:focus{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:0}
+.input:-webkit-autofill{-webkit-text-fill-color:var(--ink);box-shadow:inset 0 0 0 99px var(--bg)}
+.help{font-size:var(--t-sm);color:var(--muted)}
+/* what went wrong, in words, under the thing to fix */
+.bad{display:flex;gap:8px;font-size:var(--t-sm);font-weight:600}
+.bad svg,.msg svg{flex:none;width:20px;height:20px}
+.agree{display:flex;align-items:flex-start;gap:16px;min-height:44px;margin:0 0 16px;font-size:var(--t-sm);cursor:pointer}
+.agree .lv-check{margin-top:-1px}
+/* one calm message for anything else, good or bad */
+.msg{display:flex;gap:16px;margin:0 0 16px;padding:16px;border-radius:var(--r-in);background:var(--card2);font-size:var(--t-sm);text-wrap:pretty}
+.btn[aria-busy="true"]{pointer-events:none}
+.spin{width:20px;height:20px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.or{display:flex;align-items:center;gap:16px;margin:16px 0;font-size:var(--t-sm);color:var(--muted)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line2)}
+.social{display:flex;justify-content:center;gap:16px}
+.social button{display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border:1px solid #8E918F;border-radius:var(--r-in);background:#131314;cursor:pointer;transition:transform .1s,opacity .1s}  /* Google's own button colours */
+[data-theme="light"] .social button{border-color:#747775;background:#FFFFFF}
+.social button:active{transform:scale(.94);opacity:.8}
+.social svg{width:20px;height:20px}
+/* ---- Welcome: a phone playing through the app, one caption, one button ---- */
+#welcome{display:flex;flex-direction:column;min-height:calc(100svh - 80px - env(safe-area-inset-top))}
+#welcome h1{outline:none}
+.w-show{position:relative;flex:1 1 0;min-height:280px;max-height:560px;margin-top:16px}
+.w-say{flex:none;padding-top:16px}
+.w-cap{min-height:64px;margin:0;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-xl);line-height:32px;text-wrap:balance}
+.w-dots{display:flex;margin:0 0 8px -16px}
+.w-dots button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-16px;padding:0;border:0;background:none;cursor:pointer}
+.w-dots i{width:8px;height:8px;border-radius:50%;background:var(--field);transition:transform var(--mid) var(--ease)}
+.w-dots [aria-current] i{background:var(--ink);transform:scale(1.25)}
+.w-dots button:active i{transform:scale(.8)}
+.w-in{display:flex;margin:8px auto 0}
+/* the phone rises out of the bottom edge of its card */
+.w-card{position:relative;height:100%;overflow:hidden;border-radius:var(--r);background:var(--card)}
+.phone{--edge-c:var(--field);position:absolute;top:24px;bottom:0;left:50%;width:min(300px,calc(100% - 32px));transform:translateX(-50%);border:6px solid var(--edge-c);border-bottom:0;border-radius:40px 40px 0 0;overflow:hidden;background:var(--bg)}
+.scr{position:absolute;inset:0;padding:24px 16px 0;opacity:0;transform:translateX(24px);transition:opacity var(--mid) var(--ease),transform var(--mid) var(--ease)}
+.scr.on{opacity:1;transform:none}.scr.was{transform:translateX(-24px)}
+.scr p{margin:0}.scr b{font-weight:600}
+.big{font-family:var(--font-display);font-weight:var(--w-display);font-size:48px;line-height:1;letter-spacing:-.01em}
+.quiet{font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
+/* part 1, Today */
+.d-c{display:flex;gap:16px;align-items:baseline;margin-top:4px}
+.d-c b{font-variant-numeric:tabular-nums}.d-c i{font-style:normal;color:var(--ok)}
+.d-g{display:block;width:100%;height:72px;margin:16px 0 24px;overflow:visible;fill:none}
+.d-g path{stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.d-g circle{fill:var(--ok);opacity:0;transition:opacity var(--fast)}
+.go .d-g path{stroke-dashoffset:0;transition:stroke-dashoffset .6s var(--ease)}.go .d-g circle{opacity:1;transition-delay:.5s}
+.d-s .quiet{display:block;padding-top:4px}
+/* part 2, a lesson */
+.d-q{margin:24px 0 16px!important;font-size:var(--t-lg);font-weight:600;line-height:1.3;text-wrap:balance}
+.d-o{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:8px;padding:0 16px;border:1px solid transparent;border-radius:var(--r-in);background:var(--card);transition:background var(--fast),border-color var(--fast)}
+.d-o.sel{border-color:var(--ink);background:var(--card2)}.d-o.right{border-color:transparent;font-weight:600}
+.d-o svg,.d-f svg{width:20px;height:20px;color:var(--ok)}.d-o svg{opacity:0;transition:opacity var(--fast)}.d-o.right svg{opacity:1}
+.d-f{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:16px;background:var(--card2);transform:translateY(100%);transition:transform var(--mid) var(--ease)}
+.d-f.up{transform:none}
+.d-f b{display:flex;align-items:center;gap:8px;font-size:var(--t-lg)}
+.d-x{font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-xl);color:var(--accent)}
+/* part 3, streak and league */
+.d-k{display:flex;align-items:center;gap:8px}
+.d-k .big{color:var(--accent)}.d-k svg{width:24px;height:24px;color:var(--accent)}
+.d-l{margin:24px 0 8px!important;font-size:var(--t-lg);font-weight:600}
+.d-r{position:relative;display:flex;align-items:center;gap:16px;height:40px;margin:0 -8px;padding:0 8px;border-radius:var(--r-in);font-variant-numeric:tabular-nums}
+.d-r.me{background:var(--card2)}
+.d-r span:first-child{width:16px;font-weight:600;color:var(--muted)}.d-r.me span:first-child{color:var(--accent)}
+.d-r b{flex:1}
+.scr .d-m{margin-top:24px}
+.d-t{display:none}
+/* most phones, once the browser's own bars are on screen: a smaller run-through, so the headline and both buttons stay in view */
+@media (max-height:760px) and (max-width:999px){
+  #welcome h1{font-size:36px}.w-show{min-height:200px;margin-top:8px}.w-say{padding-top:8px}.w-cap{min-height:56px;font-size:var(--t-lg);line-height:28px}
+  .phone{top:16px}.scr{padding-top:16px}.scr .big{font-size:40px}.d-g{height:36px;margin:8px 0}
+  .d-q{margin:8px 0!important;font-size:var(--t-md)}.d-o{min-height:40px;margin-top:4px}.d-f{padding:8px 16px}
+  .d-l{margin:8px 0 0!important}.d-r{height:36px}.w-dots{margin-bottom:0}.w-in{margin-top:0}
+}
+@media (max-height:600px) and (max-width:999px){#welcome h1{font-size:28px}.d-g{display:none}.w-show{min-height:180px}.w-cap{min-height:48px;font-size:var(--t-md);line-height:24px}}
+/* with reduced motion nothing plays: three finished screens in a row to swipe through */
+.w-row{display:flex;gap:16px;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--r)}
+.w-row::-webkit-scrollbar{display:none}
+.w-row>*{flex:0 0 100%;scroll-snap-align:center}
+@media (max-width:999px){#welcome .lv-beam{display:none}}
+/* ---- the set-up questions: one per screen, a bar for how far along, and rows to tap ---- */
+#bar{flex:1;margin-right:8px}#bar>div{background:var(--ink)}
+#ask{padding-bottom:24px}
+.a-h{margin:16px 0 24px}.a-h h1{outline:none;text-wrap:balance}
+.a-h p{margin:8px 0 0;color:var(--muted);text-wrap:pretty}
+.a-b .lv-choice{min-height:64px;padding:8px 0}.a-b .lv-choice-t span{text-wrap:balance}
+.a-b>.lv-text{display:flex;min-height:48px;margin:8px auto 0}
+.a-b .lv-choice svg{width:20px;height:20px}
+.find .in{margin:8px 0}.find .lv-choice{min-height:56px}
+.code6{padding:0 16px;font-size:var(--t-lg);text-transform:uppercase}
+.wait{display:grid;place-items:center;min-height:40svh}
+#swap{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 8px;margin:8px 0 0;font-size:var(--t-sm);color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin:8px 0 0}
+.more>div:empty{display:none}
+.more .lv-text{font-variant-numeric:tabular-nums}
+.more p{flex-basis:100%;margin:8px 0 0;font-size:var(--t-sm);color:var(--muted)}
+footer{margin:auto 0 0;padding-top:24px}footer .flinks{margin:0}
+.slide{animation:lv-side var(--mid) var(--ease) backwards}
+/* the intro: the logo arrives once, then moves up to its place in the header */
+#intro{display:none}
+.intro #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg)}
+#intro .mark{width:96px;height:96px;animation:arrive .4s var(--ease) backwards}
+@keyframes arrive{from{opacity:0;transform:scale(.8)}}
+.intro .lv-beam{animation-play-state:paused}
+.intro .brand .mark{visibility:hidden}
+/* six boxes drawn under one real, see-through input, so paste, code autofill and the keyboard all work as usual */
+.otp{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:384px}
+.otp i{display:flex;align-items:center;justify-content:center;height:56px;border:1px solid var(--field);border-radius:var(--r-in);background:var(--card);font-size:var(--t-xl);font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
+.otp i.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.otp input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:var(--r-in);outline:none;background:none;font-size:16px;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;cursor:text}
+.otp input::selection{background:transparent}
+.otp input:-webkit-autofill{transition:background-color 99999s}
+.otp:has(input:disabled) i{border-color:var(--line)}
+@media (max-width:359px){.otp{gap:4px}.lv-panel{padding:16px}}
+@media (max-height:700px) and (max-width:999px){#head{min-height:128px}}
+@media (min-width:1000px){
+  #head{display:block;min-height:0}
+  .lv-hero{padding-top:max(48px,14svh)}
+  #ask{display:grid;grid-template-columns:minmax(0,1fr) 480px;column-gap:96px;align-items:start;padding-top:max(48px,10svh)}
+  .a-h{margin:0}#bar{max-width:480px;margin-left:auto}
+  #welcome{display:grid;grid-template:auto 1fr/minmax(0,1fr) 440px;column-gap:96px;align-items:start;min-height:0;padding-top:max(48px,14svh)}
+  #welcome h1{padding-top:24px}.w-show{grid-area:1/2/3/3;margin:0;height:clamp(440px,calc(100svh - 300px),640px);max-height:none}
+  .w-card{overflow:visible;background:none}
+  .phone{top:0;width:320px;border-bottom:6px solid var(--edge-c);border-radius:40px}
+  .scr{padding:32px 24px 0}
+  .d-t{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;height:64px;background:var(--bg)}
+  .d-t svg{width:24px;height:24px;color:var(--muted)}.d-t .on{color:var(--accent)}
+  .d-f{z-index:1}
+  .w-say{padding:0}.w-cap{max-width:24ch;margin-top:24px}
+  .w-say .btn{max-width:320px}.w-in{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true"><span class="mark"></span></div>
+<div class="wrap wide">
+  <div class="appbar"><button class="back" id="back" type="button" aria-label="Back" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="brand"><span class="mark" aria-hidden="true"></span>Leveraged</div><div id="bar" class="lv-bar" role="progressbar" aria-label="Set-up" aria-valuemin="0" aria-valuemax="100" hidden><div></div></div></div>
+  <main>
+  <section id="welcome" hidden></section>
+  <section id="ask" hidden></section>
+  <section class="lv-hero" id="auth" hidden>
+    <div id="head"></div>
+    <div class="lv-land"><div class="lv-beam" aria-hidden="true"></div><div class="lv-panel"><div id="card"></div></div><div id="swap"></div></div>
+  </section>
+  </main>
+  <footer>For education only, not investment advice.<span class="flinks"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:leveragedbrief@gmail.com">Contact</a></span></footer>
+</div>
+
+<script src="vendor/supabase-js-2.121.0.js"></script>
+<script>
+const SB_URL = "https://dhgkaxebqwqoqdjmrkqi.supabase.co";
+const SB_KEY = "sb_publishable_vXGHGR5nhC8sl6qeEr0rKw_339O-zOh";
+// Sign-in bot check (Cloudflare Turnstile), the same public site key as network.html. Empty = off.
+const TURNSTILE_SITE_KEY = "";
+// CODE_MINUTES must match "Email OTP expiration" in Supabase (600 seconds). RESEND_SECONDS is Supabase's wait between emails.
+const CODE_MINUTES = 10, RESEND_SECONDS = 60;
+const TERMS = "2027-01-01";     // the date on terms.html. Change both together when the Terms change in a way people must accept
+// "seen" = the intro has played, "member" = someone has signed in on this device, so Log in comes first
+const SEEN_KEY = "lev-start", CODE_KEY = "lev-code", AGREED_KEY = "lev-agreed";
+const LEARN_KEY = "leveraged-learn-v1", SETUP_KEY = "lev-setup", JOIN_KEY = "lev-join";   // progress on this device, set-up answers so far, club invite
+
+// A sign-in link that has expired or was already used comes back with an error in the address
+const badLink = /[#&?]error(_code|_description)?=/.test(location.href);
+if (badLink) history.replaceState(null, "", location.pathname);
+let sb = null;
+try { sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}}); } catch (e) { sb = null; }
+
+// ---------- helpers ----------
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") n.className = v;
+    else if (k === "html") n.innerHTML = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; n.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return n;
+}
+// Tidy text people type: no angle brackets, control or invisible characters, single spaces (sql/01 checks the same)
+function clean(v, max){ return String(v || "").normalize("NFC").replace(/[<>\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "").replace(/\s+/g, " ").trim().slice(0, max); }
+const {still: reduceMotion} = LevUI;
+const $ = id => document.getElementById(id);
+const line = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
+const ICON = {
+  person: line('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'),
+  mail: line('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 8l9 6 9-6"/>'),
+  alert: line('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/>'),
+  check: line('<circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.700 2.700L16 9.500"/>'),
+  // Google's own logo in its own colours. Their rules don't allow it to be redrawn or recoloured
+  google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>'
+};
+const icon = k => el("span", {html: ICON[k], style:"display:contents"});
+function seen(v){ try { if (localStorage.getItem(SEEN_KEY) !== "member") localStorage.setItem(SEEN_KEY, v); } catch (e) {} }
+function member(){ try { return localStorage.getItem(SEEN_KEY) === "member"; } catch (e) { return false; } }
+
+// What has been typed so far, so nothing is lost when switching screens
+const typed = {name:"", email:"", agree:false};
+// The address a code went to and when, for this tab only, so opening the email app doesn't lose the code screen
+let lastCode = null;
+function codeSent(){
+  let c = lastCode; try { c = c || JSON.parse(sessionStorage.getItem(CODE_KEY)); } catch (e) {}
+  return c && typeof c.email === "string" && Date.now() - c.at < 30 * 60000 ? c : null;   // long enough to say it expired
+}
+function noteCode(c){ lastCode = c; try { if (c) sessionStorage.setItem(CODE_KEY, JSON.stringify(c)); else sessionStorage.removeItem(CODE_KEY); } catch (e) {} }
+
+// ---------- moving between screens ----------
+// The phone's own Back button and the arrow do the same thing
+let view = "", step = 0;
+const FLOW = ["name", "track", "level", "school", "club"];   // the set-up questions, in order
+const ORDER = {welcome:0, login:1, create:2, code:3}; FLOW.forEach((v, i) => { ORDER[v] = i + 4; });
+function go(v, how){
+  if (!how) { step++; history.pushState({v, step}, ""); } else if (how === "replace") history.replaceState({v, step}, "");
+  draw(v);
+}
+addEventListener("popstate", ev => { const s = ev.state; if (!s) return; step = s.step;
+  if (user && !FLOW.includes(s.v)) return earlier();   // signed in, so Back goes through the questions, not the sign-in screens
+  go(!user && FLOW.includes(s.v) ? "login" : s.v === "code" && !codeSent() ? "login" : s.v, "pop"); });
+$("back").addEventListener("click", () => { if (step > 0) history.back(); else if (user) earlier(); else { const c = codeSent(); go(view === "code" ? c && c.from === "create" ? "create" : "login" : "welcome", "replace"); } });
+
+// The question before this one. Before the first one is Welcome, which means signing out
+async function earlier(){
+  const i = FLOW.indexOf(view); if (i > 0) return go(FLOW[i - 1], "replace");
+  user = null; store(SETUP_KEY, null); try { await sb.auth.signOut({scope:"local"}); } catch (e) {}
+  go("welcome", "replace");
+}
+function screen(title, lead, card, swap){
+  const first = !view0;
+  $("head").replaceChildren(el("h1", {class:"lv-display", tabindex:"-1"}, title), el("p", {class:"lv-lead"}, ...lead));
+  $("card").replaceChildren(...card); $("swap").replaceChildren(...swap);
+  if (first) return;
+  slide($("head"), $("card"), $("swap"));
+  $("head").firstChild.focus({preventScroll:true});   // screen readers hear the new title
+}
+function slide(...parts){
+  for (const n of parts) { n.classList.remove("slide"); void n.offsetWidth; n.classList.add("slide"); }
+  scrollTo(0, 0);
+}
+let view0 = "";   // the screen before this one
+function draw(v, message){
+  document.documentElement.style.setProperty("--from", ORDER[v] >= (ORDER[view] || 0) ? "24px" : "-24px");
+  view0 = view; view = v;
+  $("back").hidden = v === "welcome" || (v === "login" && step === 0 && member());
+  const q = FLOW.indexOf(v);
+  $("welcome").hidden = v !== "welcome"; $("ask").hidden = $("bar").hidden = q < 0; document.querySelector(".brand").hidden = q >= 0;
+  $("auth").hidden = v === "welcome" || q >= 0;
+  if (v === "welcome") return drawWelcome();
+  demo.stop();
+  if (q >= 0) {
+    const done = Math.round(Math.max(q, .5) / FLOW.length * 100);   // making the account already counts, so the bar never starts empty
+    $("bar").setAttribute("aria-valuenow", done); $("bar").firstChild.style.width = done + "%";
+    remember(); return ({name: askName, track: askTrack, level: askLevel, school: askSchool, club: askClub})[v]();
+  }
+  if (!sb) screen("Can't connect", ["Logging in needs the internet. Check your connection, then try again."], [el("button", {class:"btn", type:"button", onclick: () => location.reload()}, "Try again")], []);
+  else if (v === "code") drawCode(codeSent()); else drawForm(v, message);
+}
+
+// ---------- parts ----------
+// A label, a leading icon, and a message in words when something needs fixing. bad(): the problem, or ""
+function field(id, label, ic, attrs, bad, help){
+  const input = el("input", {class:"input", id, "aria-describedby": id + "-m", required:true, ...attrs});
+  const m = el("div", {id: id + "-m", "aria-live":"polite"}), tip = help && el("span", {class:"help"}, help);
+  function say(t){ input.setAttribute("aria-invalid", t ? "true" : "false"); m.replaceChildren(...(t ? [el("div", {class:"bad"}, icon("alert"), t)] : tip ? [tip] : [])); m.hidden = !m.firstChild; }
+  say("");
+  input.addEventListener("input", () => { typed[id] = input.value; if (input.getAttribute("aria-invalid") === "true" && !bad(input.value)) say(""); });
+  input.addEventListener("change", () => { if (input.value.trim()) say(bad(input.value)); });
+  return {node: el("div", {class:"field"}, el("label", {for:id}, label), el("div", {class:"in"}, icon(ic), input), m), input,
+    check(){ const t = bad(input.value); say(t); return !t; }};
+}
+// "I'm 16 or older and agree…". It starts ticked only if they have already ticked it
+function consent(box){
+  const input = el("input", {class:"lv-check", type:"checkbox", id:"agree", required:true, checked: box.agree, "aria-describedby":"agree-m"}), m = el("div", {id:"agree-m", "aria-live":"polite"});
+  function check(){
+    input.setAttribute("aria-invalid", input.checked ? "false" : "true");
+    m.replaceChildren(...(input.checked ? [] : [el("div", {class:"bad", style:"margin-bottom:16px"}, icon("alert"), "Tick the box to continue.")])); return input.checked;
+  }
+  input.addEventListener("change", () => { box.agree = input.checked; if (input.checked) check(); });
+  return {node: el("div", {}, el("label", {class:"agree", for:"agree"}, input,
+    el("span", {}, "I'm 16 or older and agree to the ", el("a", {href:"terms.html"}, "Terms"), " and ", el("a", {href:"privacy.html"}, "Privacy Policy"), ".")), m), input, check};
+}
+function banner(){
+  const n = el("div", {role:"status"});
+  n.say = (text, good) => n.replaceChildren(...(text ? [el("div", {class:"msg"}, icon(good ? "check" : "alert"), el("span", {}, text))] : []));
+  return n;
+}
+// The main button shows a spinner and ignores more taps while it works
+function busy(btn, on, label){ btn.setAttribute("aria-busy", on ? "true" : "false"); btn.replaceChildren(...(on ? [el("span", {class:"spin", "aria-hidden":"true"}), label] : [label])); }
+
+// Loads the bot check into `box`. Returns {token(), reset()}; does nothing while TURNSTILE_SITE_KEY is empty.
+function botCheck(box, say){
+  let token = "", id = null;
+  if (!TURNSTILE_SITE_KEY) return {token: () => "", reset(){}};
+  box.style.cssText = "min-height:65px;margin-bottom:16px";
+  const fail = () => { token = ""; say("The bot check couldn't load. Refresh the page and try again."); };
+  const show = () => { if (!box.isConnected) return;
+    id = window.turnstile.render(box, {sitekey: TURNSTILE_SITE_KEY, theme: document.documentElement.dataset.theme === "light" ? "light" : "dark", size: "flexible",
+      callback: t => { token = t; say(""); }, "expired-callback": () => { token = ""; }, "error-callback": fail}); };
+  if (window.turnstile) show();
+  else { const s = el("script", {src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"});
+    s.onload = show; s.onerror = fail; document.head.append(s); }
+  return {token: () => token, reset(){ token = ""; if (id !== null) window.turnstile.reset(id); }};
+}
+function sendError(error){
+  const code = error.code || "";
+  if (code === "otp_disabled" || code === "signup_disabled") return "No account uses this email. Check the spelling, or create an account.";
+  if (error.status === 429 || /rate_limit/.test(code)) return "Too many tries. Wait a minute, then try again.";
+  if (code === "captcha_failed") return "The bot check didn't go through. Please try again.";
+  if (/^email_address/.test(code) || code === "validation_failed") return "That email address didn't work. Check it and try again.";
+  return "Couldn't send the email. Check your connection, then try again.";
+}
+// Log in never makes an account: only Create account asks for age and the Terms
+async function sendCode(email, from, check){
+  const name = clean(typed.name, 40), options = {emailRedirectTo: location.origin + location.pathname, captchaToken: check.token() || undefined, shouldCreateUser: from === "create"};
+  if (from === "create" && name) options.data = {display_name: name};
+  let error;
+  try { ({ error } = await sb.auth.signInWithOtp({email, options})); } catch (e) { error = e; }
+  check.reset();
+  if (!error) noteCode({email, from, name, at: Date.now()});
+  return error;
+}
+
+// ---------- Google: shown only when it's switched on in Supabase, and never inside TikTok or Instagram, where Google blocks it ----------
+const inApp = /Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|BytedanceWebview|Snapchat|; wv\)/i.test(navigator.userAgent);
+const google = inApp || !sb ? Promise.resolve(false) : fetch(SB_URL + "/auth/v1/settings", {headers:{apikey: SB_KEY}}).then(r => r.json()).then(s => !!(s.external && s.external.google), () => false);
+
+// ---------- Welcome ----------
+// The three parts of the run-through, drawn with the app's own styles and made-up numbers. set() puts a part back to its
+// start, and steps say what happens next: [milliseconds in, what to do]
+const PARTS = [() => {
+  const n = el("span"), body = el("div", {class:"fold"}, el("div", {}, el("span", {class:"quiet"}, "Banks can earn more on loans when rates are high.")));
+  const more = ["Oil slips as supply grows", "A busy week for earnings", "The loonie holds steady"].map(x => el("p", {class:"d-m"}, el("b", {}, x)));
+  const node = el("div", {class:"scr"}, el("p", {}, el("b", {}, "S&P 500")), el("p", {class:"big"}, n),
+    el("p", {class:"d-c"}, el("b", {}, el("i", {}, "▲"), " 0.62%"), el("span", {class:"quiet"}, "Sample day")),
+    el("div", {style:"display:contents", html:'<svg class="d-g" viewBox="0 0 240 72"><path pathLength="1" d="M2 58L28 50L52 55L80 38L106 44L134 27L160 34L188 18L212 22L234 8"/><circle cx="234" cy="8" r="5"/></svg>'}),
+    el("div", {class:"d-s"}, el("b", {}, "Banks climb as rates stay high"), body), more);
+  return {cap: "A 5-minute market brief every weekday", node, set(){ node.classList.remove("go"); body.classList.remove("open"); n.textContent = "6,869.20"; },
+    steps: [[400, () => { node.classList.add("go"); LevUI.roll(n, 6911.79, {from: 6869.2, dp: 2}); }], [1700, () => body.classList.add("open")]]};
+}, () => {
+  const bar = el("div"), xp = el("span", {class:"d-x"}), tick = () => el("span", {html: TICK, style:"display:contents"});
+  const opts = ["Depreciation", "Salaries", "Rent", "Interest on a loan"].map(t => el("div", {class:"d-o"}, t, tick())), foot = el("div", {class:"d-f"}, el("b", {}, tick(), "Correct"), xp);
+  return {cap: "Bite-size lessons for IB, consulting, accounting and ER", node: el("div", {class:"scr"}, el("div", {class:"lv-bar"}, bar), el("p", {class:"d-q"}, "Which of these is a non-cash expense?"), opts, foot),
+    set(){ bar.style.cssText = "width:60%;background:var(--ink)"; opts[0].className = "d-o"; foot.classList.remove("up"); xp.textContent = "+0 XP"; },
+    steps: [[1300, () => opts[0].classList.add("sel")], [1900, () => { opts[0].classList.add("right"); foot.classList.add("up"); bar.style.width = "80%"; LevUI.roll(xp, 10, {pre:"+", suf:" XP"}); }]]};
+}, () => {
+  const days = el("span", {class:"big"}), place = el("p", {class:"d-l"}), list = el("div");
+  const row = (name, mine) => { const at = el("span"), xp = el("span"), r = el("div", {class:"d-r" + (mine ? " me" : "")}, at, el("b", {}, name), xp); return {r, at, xp}; };
+  const maya = row("Maya"), noah = row("Noah"), you = row("You", true), rest = [["Ava", 240], ["Leo", 215], ["Zoe", 190]].map(([n, x]) => { const y = row(n); y.xp.textContent = x + " XP"; return y; }), order = (...a) => { const x = a.concat(rest); list.append(...x.map(y => y.r)); x.forEach((y, i) => { y.at.textContent = i + 2; }); };
+  maya.xp.textContent = "310 XP"; noah.xp.textContent = "285 XP";
+  return {cap: "Keep your streak and climb your league", node: el("div", {class:"scr"}, el("div", {class:"d-k"}, el("span", {html: FLAME, style:"display:contents"}), days, el("span", {class:"quiet"}, "Day streak")), place, list),
+    set(){ days.textContent = "6d"; place.textContent = "4th in Silver"; you.xp.textContent = "270 XP"; order(maya, noah, you); },
+    steps: [[900, () => LevUI.roll(days, 7, {from: 6, suf:"d"})], [1700, () => LevUI.roll(you.xp, 300, {from: 270, suf:" XP"})],
+      [2000, () => { LevUI.reorder(list, () => order(maya, you, noah)); place.textContent = "3rd in Silver"; }]]};
+}];
+const TICK = line('<path d="M5 12.500l4.500 4.500L19 7.500"/>'), FLAME = line('<path d="M12 3c1 3.500 5.500 5.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 1-3.500 2-4.500 .5 1.500 1.500 2 2 2C10 8 10.500 5 12 3z"/>');
+// The app's own tabs: Today, Learn and Network
+const TABS = [line('<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'), line('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.500 9 2.500 12 0v-5"/>'), line('<circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17.500" cy="9" r="2.500"/><path d="M16 14.200c2.900.300 5 2.600 5 5.800"/>')];
+const PART_MS = 4000;
+// The loop runs on its own clock, which stops when the tab is hidden, during the intro, and for good once someone picks a part
+const demo = {timer: 0, stop(){ clearInterval(this.timer); this.timer = 0; }};
+function drawWelcome(){
+  demo.stop();
+  const parts = PARTS.map(f => f()), cap = el("p", {class:"w-cap"}), box = $("welcome");
+  const dots = parts.map((p, i) => el("button", {type:"button", "aria-label": "Show: " + p.cap, onclick: () => pick(i)}, el("i")));
+  const bar = on => el("div", {class:"d-t"}, TABS.map((d, i) => el("span", {html: d.replace("<svg", i === on ? '<svg class="on"' : "<svg"), style:"display:contents"})));
+  let at = 0, t = 0, next = 0, held = false, show, pick;
+  const name = i => { at = i; cap.textContent = parts[i].cap; dots.forEach((d, n) => { if (n === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); }); };
+  if (reduceMotion) {
+    parts.forEach(p => { p.set(); p.steps.forEach(s => s[1]()); p.node.classList.add("on"); });
+    show = el("div", {class:"w-row"}, parts.map((p, i) => el("div", {class:"w-card"}, el("div", {class:"phone"}, p.node, bar(i)))));
+    pick = i => { show.scrollTo({left: show.children[i].offsetLeft - show.children[0].offsetLeft}); name(i); };
+    show.addEventListener("scroll", () => { const i = Math.round(show.scrollLeft / (show.clientWidth + 16)); if (i !== at && parts[i]) name(i); });
+  } else {
+    show = el("div", {class:"w-card"}, el("div", {class:"phone"}, parts.map(p => p.node), bar(0)));
+    const tabs = show.querySelectorAll(".d-t svg");
+    const open = i => { parts.forEach((p, n) => { p.node.classList.toggle("was", n === at && n !== i); p.node.classList.toggle("on", n === i); tabs[n].classList.toggle("on", n === i); }); parts[i].set(); name(i); t = next = 0; };
+    pick = i => { held = true; open(i); };
+    let x0 = null;
+    show.addEventListener("pointerdown", ev => { x0 = ev.clientX; });
+    show.addEventListener("pointerup", ev => { const d = x0 === null ? 0 : ev.clientX - x0; x0 = null; if (Math.abs(d) > 32) pick((at + (d < 0 ? 1 : 2)) % 3); });
+    show.style.touchAction = "pan-y";
+    open(0);
+    demo.timer = setInterval(() => {
+      if (document.hidden || document.documentElement.classList.contains("intro")) return;
+      t += 100; const s = parts[at].steps;
+      while (s[next] && t >= s[next][0]) s[next++][1]();
+      if (t >= PART_MS && !held) open((at + 1) % 3);
+    }, 100);
+  }
+  show.setAttribute("aria-hidden", "true");
+  const title = el("h1", {class:"lv-display", tabindex:"-1"}, "Learn finance in minutes a day"), say = el("div", {class:"w-say"}, cap, el("div", {class:"w-dots"}, dots),
+    el("button", {class:"btn", type:"button", onclick: () => go("create")}, "Get started"), el("button", {class:"lv-text w-in", type:"button", onclick: () => go("login")}, "I already have an account"));
+  box.replaceChildren(title, el("div", {class:"w-show"}, el("div", {class:"lv-beam", "aria-hidden":"true"}), show), say);
+  name(0); if (view0) { slide(box); title.focus({preventScroll:true}); }
+}
+
+// ---------- Log in, and Create account ----------
+function drawForm(v, message){
+  const create = v === "create", msg = banner();
+  const name = create && field("name", "Name", "person", {type:"text", autocomplete:"name", autocapitalize:"words", maxlength:"40", enterkeyhint:"next", value: typed.name},
+    t => clean(t, 40) ? "" : "Enter your name.", "Shown on leaderboards");
+  const email = field("email", "Email", "mail", {type:"email", autocomplete:"email", inputmode:"email", autocapitalize:"none", spellcheck:"false", enterkeyhint:"send", value: typed.email},
+    t => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t.trim()) ? "" : t.trim() ? "Enter a full email, like name@school.ca." : "Enter your email.");
+  const agree = create && consent(typed);
+  const btn = el("button", {class:"btn", type:"submit"}, "Email me a code"), box = el("div");
+  let working = false;
+  const form = el("form", {novalidate:true, onsubmit: async ev => {
+    ev.preventDefault(); if (working) return;
+    msg.say("");
+    const bad = [name && !name.check() && name.input, !email.check() && email.input, agree && !agree.check() && agree.input].find(Boolean);
+    if (bad) { bad.focus(); return; }
+    const to = email.input.value.trim(), sent = codeSent();
+    if (sent && sent.email === to && Date.now() - sent.at < RESEND_SECONDS * 1000) return go("code");   // that code still works
+    if (TURNSTILE_SITE_KEY && !check.token()) { msg.say("Finish the bot check above, then try again."); return; }
+    working = true; busy(btn, true, "Sending");
+    const error = await sendCode(to, v, check);
+    working = false; if (!form.isConnected) return;
+    busy(btn, false, "Email me a code");
+    if (error) { msg.say(sendError(error)); return; }
+    go("code");
+  }}, name && name.node, email.node, agree && agree.node, box, msg, btn);
+  const social = el("div", {hidden:true}, el("div", {class:"or"}, "or continue with"), el("div", {class:"social"},
+    el("button", {type:"button", "aria-label":"Continue with Google", html: ICON.google, onclick: async () => {
+      if (working) return; if (agree && !agree.check()) { agree.input.focus(); return; }
+      try { if (agree) sessionStorage.setItem(AGREED_KEY, "1"); else sessionStorage.removeItem(AGREED_KEY); } catch (e) {}
+      working = true; msg.say("");
+      let error; try { ({ error } = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo: location.origin + location.pathname}})); } catch (e) { error = e; }
+      working = false; if (error) msg.say("Google didn't open. Use your email instead.");
+    }})));
+  screen(create ? "Create your account" : "Welcome back",
+    [create ? (onPhone().xp > 0 ? "Everything on this phone comes with you." : "Finance lessons and a daily market brief, in minutes a day.") : "Log in to pick up where you left off."],
+    [form, social],
+    create ? ["Already have an account?", el("button", {class:"lv-text", type:"button", onclick: () => go("login")}, "Log in")]
+           : ["New here?", el("button", {class:"lv-text", type:"button", onclick: () => go("create")}, "Create an account")]);
+  if (message) msg.say(message);
+  const check = botCheck(box, msg.say);
+  google.then(on => { social.hidden = !on; });
+}
+
+// ---------- the 6-digit code ----------
+function drawCode(sent){
+  const expired = () => Date.now() - sent.at >= CODE_MINUTES * 60000;
+  const code = el("input", {id:"otp", type:"text", inputmode:"numeric", autocomplete:"one-time-code", required:true, "aria-describedby":"code-m"});
+  const cells = Array.from({length: 6}, () => el("i", {"aria-hidden":"true"})), boxes = el("div", {class:"otp lv-code"}, cells, code);
+  const msg = banner(); msg.id = "code-m";
+  const btn = el("button", {class:"btn", type:"submit"});
+  const again = el("button", {class:"lv-text", type:"button", onclick: () => resend()});
+  const box = el("div"), tip = el("p", {}, "Nothing there? Check spam.");
+  let working = false, said = "", old = false, check = null, timer = 0;
+  const say = (m, good) => { said = m; msg.say(m, good); code.setAttribute("aria-invalid", m && !good ? "true" : "false"); };
+  function paint(){
+    const from = code.selectionStart, to = Math.max(code.selectionEnd, from + 1), on = document.activeElement === code && !code.disabled;
+    cells.forEach((c, i) => { c.textContent = code.value[i] || ""; c.classList.toggle("on", on && i >= from && i < to); });
+  }
+  // Stand on box i. A box that has a digit gets it selected, so typing replaces it
+  function stand(i){ const n = code.value.length; i = Math.max(0, Math.min(i, n, 5)); code.setSelectionRange(i, Math.min(i + 1, n)); paint(); }
+  function fill(v, i){ code.value = v.replace(/\D/g, "").slice(0, 6); stand(i == null ? 5 : i); if (said) say(""); tick(); if (code.value.length === 6) verify(); }
+  // Once the code has expired, the one main button sends a new one
+  function tick(){
+    if (!form.isConnected) { clearInterval(timer); return; }
+    const wait = Math.ceil((sent.at + RESEND_SECONDS * 1000 - Date.now()) / 1000);
+    if (expired() !== old && !working) { old = !old; say(old ? "This code has expired. Get a new one." : ""); if (old) code.value = ""; }
+    if (!working) { busy(btn, false, old ? "Send new code" : "Continue"); btn.disabled = !old && code.value.length < 6; }
+    code.disabled = old; paint();
+    again.hidden = tip.hidden = old; again.disabled = working || wait > 0;
+    again.textContent = wait > 0 ? "Send a new code in " + Math.floor(wait / 60) + ":" + String(wait % 60).padStart(2, "0") : "Send a new code";
+    if (wait <= 0 && !check) { check = botCheck(box, say); }
+  }
+  async function resend(){
+    if (working) return;
+    if (TURNSTILE_SITE_KEY && !check.token()) { say("Finish the bot check below, then try again."); return; }
+    working = true; say(""); btn.disabled = false; busy(btn, true, "Sending"); tick();
+    const error = await sendCode(sent.email, sent.from, check);
+    if (!form.isConnected) return;
+    working = false;
+    if (error) { tick(); say(sendError(error)); return; }
+    sent = codeSent(); old = false; code.value = ""; tick(); code.focus(); stand(0);
+    say("New code sent. Use the latest email.", true);
+  }
+  async function verify(){
+    if (working) return;
+    if (code.value.length !== 6) { say("Enter all 6 digits."); code.focus(); return; }
+    working = true; say(""); busy(btn, true, "Checking"); code.readOnly = true; tick();
+    let error;
+    try { ({ error } = await sb.auth.verifyOtp({email: sent.email, token: code.value, type:"email"})); } catch (e) { error = e; }
+    if (!error) return;   // onAuthStateChange in boot() moves on
+    if (!form.isConnected) return;
+    working = false; code.readOnly = false; tick();
+    if (old) return;
+    // Supabase gives the same answer for a wrong code and one replaced by a newer email
+    const limited = error.status === 429 || /rate_limit/.test(error.code || ""), wrong = !limited && (error.code === "otp_expired" || error.status === 403);
+    if (wrong) {
+      code.value = ""; tick();
+      if (!reduceMotion && boxes.animate) boxes.animate([0, -6, 6, -4, 4, 0].map(x => ({transform: "translateX(" + x + "px)"})), {duration: 240, easing: "ease-out"});
+    }
+    say(limited ? "Too many tries. Wait a few minutes and try again."
+      : wrong ? "That code didn't work. Check the latest email and try again."
+      : "Couldn't check the code. Check your connection and try again.");
+    code.focus(); stand(5);
+  }
+  code.addEventListener("input", ev => {
+    const at = code.selectionStart, back = ev.inputType === "deleteContentBackward" && at < code.value.length;
+    fill(code.value, back ? at - 1 : at);
+  });
+  code.addEventListener("paste", ev => {
+    ev.preventDefault(); if (working) return;
+    const d = ev.clipboardData.getData("text").replace(/\D/g, ""), from = code.selectionStart; if (!d) return;
+    if (d.length >= 6) fill(d); else fill(code.value.slice(0, from) + d + code.value.slice(code.selectionEnd), from + d.length);
+  });
+  code.addEventListener("keydown", ev => {
+    const i = code.selectionStart, to = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: 5}[ev.key];
+    if (to == null || ev.shiftKey || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    ev.preventDefault(); stand(to);
+  });
+  code.addEventListener("keyup", paint);
+  code.addEventListener("blur", paint);
+  code.addEventListener("focus", paint);
+  code.addEventListener("click", ev => { const r = code.getBoundingClientRect(); stand(Math.floor((ev.clientX - r.left) / r.width * 6)); });
+  const form = el("form", {novalidate:true, onsubmit: ev => { ev.preventDefault(); if (old) resend(); else verify(); }},
+    el("div", {class:"field"}, el("label", {for:"otp"}, "6-digit code"), boxes), msg, btn);
+  screen("Check\u00a0your email", ["We sent a code to ", el("b", {}, sent.email), "."],
+    [form, el("div", {class:"more"}, again, el("button", {class:"lv-text", type:"button", onclick: () => $("back").click()}, "Change email"), box, tip)], []);
+  tick(); timer = setInterval(tick, 1000);
+  if (!old) { code.focus(); stand(0); }
+}
+
+// ---------- the set-up questions ----------
+// Every answer is saved on this device at once and on the account in the background, so the next question never waits
+let user = null, A = {}, saving = Promise.resolve();
+function read(k){ try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+function store(k, v){ try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) {} }
+function onPhone(){ return read(LEARN_KEY); }
+// Private Equity and Sales & Trading use the closest lessons until they have their own (sql/04 does the same)
+const LESSONS_FOR = {ib:"ib", pe:"ib", st:"markets", consulting:"consulting", accounting:"accounting", er:"markets"};
+const AIM_FOR = {ib:"ib", consulting:"consulting", accounting:"accounting", markets:"er"};
+function remember(){
+  store(SETUP_KEY, {uid: user.id, step: view, ...A});
+  const s = onPhone(); if (A.aim) s.track = LESSONS_FOR[A.aim]; if (A.level) s.level = A.level; store(LEARN_KEY, s);
+}
+// Nobody picks a daily goal any more: one lesson a day is the target for everyone. sql/04 still asks for a goal before it
+// makes a profile, so the page always sends this one. It is never shown or used.
+const GOAL = 60;
+// Sends every answer so far. One at a time, so an older answer never lands on top of a newer one
+function save(done){
+  return saving = saving.then(async () => {
+    const s = onPhone();
+    try {
+      const { data, error } = await sb.rpc("save_onboarding", {p_step: done ? "done" : view, p_name: A.name || null, p_terms: A.terms || null, p_aim: A.aim || null, p_level: A.level || null,
+        p_goal: GOAL, p_school: A.school || null, p_phone: {xp: s.xp || 0, streak: LevUI.liveStreak(s), best: s.best || 0, last: s.last || null, freezes: s.freezes || 0}});
+      return error ? {error} : {data};
+    } catch (error) { return {error}; }
+  });
+}
+function answer(k, v){ A[k] = v; go(FLOW[FLOW.indexOf(view) + 1]); save(); }
+function ask(title, lead, ...body){
+  const h = el("h1", {class:"lv-title", tabindex:"-1"}, title);
+  $("ask").replaceChildren(el("div", {class:"a-h"}, h, lead && el("p", {}, ...[lead].flat())), el("div", {class:"a-b"}, ...body));
+  slide($("ask")); h.focus({preventScroll:true});
+}
+const NEXT = line('<path d="M9 6l6 6-6 6"/>');
+const choice = (name, text, on, pick) => el("button", {class:"lv-choice", type:"button", "aria-pressed": on == null ? null : on ? "true" : "false", onclick: pick},
+  el("span", {class:"lv-choice-t"}, el("b", {}, name), text && el("span", {}, text)), el("span", {html: on ? TICK : NEXT}));
+const choices = (k, list) => el("div", {class:"lv-panel lv-choices"}, list.map(([v, name, text]) => choice(name, text, A[k] === v, () => answer(k, v))));
+
+function askName(){
+  typed.name = A.name || ""; typed.agree = !!A.terms || typed.agree;
+  const name = field("name", "Name", "person", {type:"text", autocomplete:"name", autocapitalize:"words", maxlength:"40", enterkeyhint:"done", value: typed.name}, t => clean(t, 40) ? "" : "Enter your name.", "Shown on leaderboards");
+  const agree = consent(typed);
+  ask("What's your name?", "", el("form", {class:"lv-panel", novalidate:true, onsubmit: ev => {
+    ev.preventDefault(); const a = name.check(), b = agree.check(); if (!a || !b) { (a ? agree : name).input.focus(); return; }
+    A.terms = TERMS; answer("name", clean(name.input.value, 40));
+  }}, name.node, agree.node, el("button", {class:"btn", type:"submit"}, "Continue")));
+}
+function askTrack(){
+  ask("Pick your track", "You can change it anytime.", choices("aim", [["ib", "Investment Banking", "Valuation, M&A and LBOs"], ["pe", "Private Equity", "Lessons coming soon. Start with IB"],
+    ["st", "Sales & Trading", "Lessons coming soon. Start with ER"], ["consulting", "Consulting", "Cases, market sizing and fit"], ["accounting", "Accounting", "Audit, IFRS and Big 4 interviews"],
+    ["er", "Equity Research", "Stock pitches and markets"]]));
+}
+function askLevel(){
+  ask("Pick your level", "This sets your lessons and how your brief is explained.", choices("level", [["intern", "I'm new", "Start from the basics"], ["analyst", "I know the basics", "Interview-level questions"], ["partner", "I'm advanced", "Deep and technical"]]));
+}
+// name, then other things people type to find it
+const SCHOOLS = [["Wilfrid Laurier (Lazaridis)", "wlu"], ["Waterloo", "uw uwaterloo"], ["Western (Ivey)", "uwo"], ["Queen's (Smith)", ""], ["Toronto (Rotman)", "uoft u of t"], ["York (Schulich)", ""], ["McGill (Desautels)", ""], ["UBC (Sauder)", "british columbia"],
+  ["TMU (Ted Rogers)", "toronto metropolitan ryerson"], ["McMaster (DeGroote)", ""], ["Ottawa (Telfer)", "uottawa"], ["Carleton (Sprott)", ""], ["Concordia (John Molson)", "jmsb"], ["Alberta", "ualberta"], ["Calgary (Haskayne)", "ucalgary"], ["Guelph (Lang)", ""], ["Brock (Goodman)", ""], ["Dalhousie (Rowe)", "dal"]];
+function askSchool(){
+  const plain = t => t.normalize("NFD").toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\b(university|of)\b/g, "").replace(/ +/g, " ").trim();
+  const list = el("div"), find = el("input", {class:"input", type:"search", "aria-label":"Search schools", placeholder:"Search schools", autocomplete:"off", maxlength:"80", enterkeyhint:"done"});
+  const pick = v => answer("school", v);
+  function draw(){
+    const q = plain(find.value), own = clean(find.value, 80), hits = SCHOOLS.filter(x => plain(x.join(" ")).includes(q)).slice(0, 5);
+    if (!q && A.school) { const i = hits.findIndex(x => x[0] === A.school); if (i >= 0) hits.splice(i, 1); else hits.pop(); hits.unshift([A.school]); }
+    list.replaceChildren(...hits.map(([x]) => choice(x, "", A.school === x, () => pick(x))), ...(own.length > 1 && !hits.length ? [choice("Use “" + own + "”", "", null, () => pick(own))] : []));
+  }
+  find.addEventListener("input", draw); draw();
+  ask("Add your school", "It shows on your profile and counts in school rankings.", el("form", {class:"lv-panel lv-choices find", role:"search", onsubmit: ev => { ev.preventDefault(); const b = list.querySelector("button"); if (find.value.trim() && b) b.click(); }},
+    el("div", {class:"in"}, el("span", {html: line('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'), style:"display:contents"}), find), list),
+    el("button", {class:"lv-text", type:"button", onclick: () => go("club")}, A.school ? "Continue" : "Skip for now"));
+  invited();
+}
+// The name of the club behind an invite link, if there is one. Asked for once
+let invite = null;
+const joinCode = () => { try { return localStorage.getItem(JOIN_KEY) || ""; } catch (e) { return ""; } };
+function invited(){ const c = joinCode(); return invite = invite || (c.length === 6 ? save().then(r => r.error ? null : sb.rpc("club_by_code", {p_code: c})).then(r => r && r.data || "", () => "") : Promise.resolve("")); }
+function askClub(name){
+  const msg = banner(), known = typeof name === "string" && name, code = el("input", {class:"input lv-code code6", id:"club", maxlength:"6", autocapitalize:"characters", autocomplete:"off", spellcheck:"false", enterkeyhint:"go", placeholder:"ABC234", value: joinCode()});
+  code.addEventListener("input", () => { msg.say(""); code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+  const btn = el("button", {class:"btn", type:"submit"}, "Join club"), skip = el("button", {class:"lv-text", type:"button", onclick: () => run(false)}, "Skip for now");
+  let working = false, joined = false;
+  const fail = text => { working = false; busy(btn, false, joined ? "Start first lesson" : "Join club"); skip.disabled = false; skip.hidden = joined; msg.say(text); };
+  async function run(join){
+    if (working) return;
+    const v = code.value.trim(); if (join && v.length !== 6) { msg.say("Codes are 6 letters and numbers."); code.focus(); return; }
+    working = true; msg.say(""); skip.disabled = true; if (join) busy(btn, true, "Joining");
+    if (join && !joined) {
+      const r = await save(); if (r.error) return fail("Couldn't save. Check your connection and try again.");
+      let error; try { ({ error } = await sb.rpc("join_club", {p_code: v})); } catch (e) { error = e; }
+      if (error) return fail(error.code === "P0001" && /club|code|full|up to/i.test(error.message || "") ? error.message.slice(0, 120) : "Couldn't join. Check the code and try again.");
+      joined = true; try { localStorage.removeItem(JOIN_KEY); } catch (e) {}
+    }
+    const r = await save(true); if (r.error) return fail("Couldn't save. Check your connection and try again.");
+    if (!join) try { localStorage.removeItem(JOIN_KEY); } catch (e) {}
+    LevGate.done(user.id); nextPage(); location.replace("learn.html#first");
+  }
+  ask(known ? "Join this club?" : "Join your club", known ? ["You were invited to ", el("b", {}, known), "."] : "Ask a member for the code, or join one later in Network.",
+    el("form", {class: known ? "" : "lv-panel", novalidate:true, onsubmit: ev => { ev.preventDefault(); run(true); }}, !known && el("div", {class:"field"}, el("label", {for:"club"}, "Club code"), code), msg, btn), skip);
+  if (!known) invited().then(n => { if (n && code.isConnected && code.value === joinCode() && !working) askClub(n); });
+}
+
+// The page they opened before being asked to log in (gate.js notes it). Only ever a page of this app, and used once
+function nextPage(){ try { const p = sessionStorage.getItem("lev-next") || "", root = new URL(".", location.href).href; sessionStorage.removeItem("lev-next"); return p.startsWith(root) && !/\/start\.html/.test(p) ? p : ""; } catch (e) { return ""; } }
+// Someone is signed in: on to the app, or to the first question they haven't answered
+async function signedIn(session){
+  if (user) return;
+  user = session.user; const sent = codeSent();
+  LevGate.use(user.id); seen("member"); noteCode(null);
+  let r; try { r = await sb.rpc("onboarding_state"); } catch (error) { r = {error}; }
+  if (r.error || !r.data) {
+    user = null; $("welcome").hidden = $("auth").hidden = true; $("ask").hidden = false; demo.stop();
+    return ask("Couldn't load your account", "Check your connection, then try again.", el("button", {class:"btn", type:"button", onclick: () => location.reload()}, "Try again"));
+  }
+  const d = r.data, s = onPhone();
+  if (!d.new) {
+    LevGate.done(user.id);
+    const mine = onPhone(); mine.track = mine.track || d.track || "ib"; mine.level = mine.level || d.level || "analyst"; store(LEARN_KEY, mine);
+    const next = nextPage(); return location.replace(joinCode() ? "network.html" : next || "learn.html");
+  }
+  let kept = read(SETUP_KEY); if (kept.uid !== user.id) kept = {};
+  let agreed = false; try { agreed = !!sessionStorage.getItem(AGREED_KEY); sessionStorage.removeItem(AGREED_KEY); } catch (e) {}
+  const meta = user.user_metadata || {};
+  A = {name: clean(kept.name || d.name || (sent && sent.from === "create" && sent.name) || meta.display_name || meta.full_name || meta.name, 40), terms: d.terms || kept.terms || (sent && sent.from === "create" ? TERMS : ""),
+    aim: kept.aim || d.aim || AIM_FOR[s.track] || "", level: kept.level || d.level || s.level || "", school: kept.school || d.school || ""};
+  typed.agree = agreed;
+  const open = !A.name || !A.terms ? "name" : !A.aim ? "track" : !A.level ? "level" : (kept.step || d.step) === "club" ? "club" : "school";
+  go(open, "replace"); save();
+}
+
+// ---------- start ----------
+// Tapping outside a field closes the phone's keyboard. A scroll doesn't count as a tap
+document.addEventListener("pointerup", ev => { const a = document.activeElement; if (ev.pointerType === "touch" && a && a.tagName === "INPUT" && !ev.target.closest("input,button,a,label,.otp")) a.blur(); });
+
+function intro(){
+  const root = document.documentElement, box = $("intro"); if (!root.classList.contains("intro")) return;
+  let over = false;
+  const end = () => {
+    if (over) return; over = true;
+    const big = box.firstElementChild, a = big.getBoundingClientRect(), b = document.querySelector(".brand .mark").getBoundingClientRect();
+    const to = "translate(" + (b.left + b.width / 2 - a.left - a.width / 2) + "px," + (b.top + b.height / 2 - a.top - a.height / 2) + "px) scale(" + b.width / a.width + ")";
+    box.style.pointerEvents = "none";   // taps go through to the page from here on
+    if (!box.animate) { root.classList.remove("intro"); return; }
+    const bg = getComputedStyle(box).backgroundColor;
+    box.animate([{backgroundColor: bg}, {backgroundColor: "transparent"}], {duration: 300, easing:"ease-out", fill:"forwards"});
+    big.animate([{transform:"none"}, {transform: to}], {duration: 300, easing:"cubic-bezier(.2,.8,.2,1)", fill:"forwards"}).onfinish = () => root.classList.remove("intro");
+  };
+  box.addEventListener("pointerdown", end); setTimeout(end, 700);
+}
+async function boot(){
+  const j = (new URLSearchParams(location.search).get("join") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); try { if (j) localStorage.setItem(JOIN_KEY, j); } catch (e) {}
+  let maybeIn = /[#&?](access_token|code)=/.test(location.href); try { maybeIn = maybeIn || !!localStorage.getItem("sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token"); } catch (e) {}
+  if (sb && maybeIn) { const { data } = await sb.auth.getSession(); if (data && data.session) { $("ask").hidden = false; $("ask").replaceChildren(el("div", {class:"wait", role:"status", "aria-label":"Loading"}, el("span", {class:"spin"}))); return signedIn(data.session); } }
+  const sent = codeSent();
+  if (sent) { typed.email = sent.email; typed.name = sent.name || ""; typed.agree = sent.from === "create"; }
+  const open = badLink ? "login" : sent ? "code" : member() || /[?&]login\b/.test(location.search) ? "login" : /[?&]save\b/.test(location.search) ? "create" : "welcome";
+  history.replaceState({v: open, step}, ""); draw(open, badLink ? "That link has expired or was already used. Get a new code." : "");
+  if (sb) sb.auth.onAuthStateChange((event, session) => { if (session) setTimeout(() => signedIn(session), 0); });   // Supabase must finish its own work before it can take a request
+}
+boot(); intro(); seen("seen");
+</script>
+</body>
+</html>

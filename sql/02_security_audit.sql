@@ -28,7 +28,7 @@ with tables as (
   union all
   select 'FIX', 'People can write to a functions-only table', name, '' from tables
   where name in ('xp_events','clubs','club_members','activities','reactions','admins','league_weeks','league_tiers','league_seats',
-                 'friend_streaks','nudges','profile_looks','daily_checks','action_counts')
+                 'friend_streaks','nudges','profile_looks','daily_checks','action_counts','onboarding')
     and (has_any_column_privilege('authenticated', oid, 'insert, update') or has_table_privilege('authenticated', oid, 'delete'))
   union all
   select 'FIX', 'Signed-out visitors can run this privileged function', sig, '' from functions

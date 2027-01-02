@@ -20,7 +20,7 @@
     return day(isoDay(t));
   }
 
-  // ---------- XP, daily goal and streak saved on this device (S = "leveraged-learn-v1"). Learn and Today share these rules ----------
+  // ---------- XP and streak saved on this device (S = "leveraged-learn-v1"). Learn and Today share these rules ----------
   function gap(a,b){ return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5); }
   function liveStreak(S){ if(!S.last||!S.streak) return 0; return gap(S.last,isoDay(new Date()))<=1+(S.freezes||0)?S.streak:0; }
   function addXP(S,n){ var t=isoDay(new Date()); S.xp=(S.xp||0)+n; if(!S.daily||S.daily.date!==t) S.daily={date:t,xp:0}; S.daily.xp+=n; }

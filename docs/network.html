@@ -20,55 +20,17 @@
 <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20270101f"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20270101f">
-<script src="assets/ui.js?v=20270101f"></script>
+<script src="assets/theme.js?v=20270102a"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102a">
+<script src="assets/ui.js?v=20270102a"></script>
+<script src="assets/gate.js?v=20270102a"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
-.hero{margin:40px 0 0}
-.sub{color:var(--ink);margin:0 0 32px;text-wrap:pretty}
-.field{display:flex;flex-direction:column;gap:8px;margin:0 0 24px}
-.field label{font-size:14px;font-weight:600}
-.field .hint{font-size:13px;color:var(--muted)}
 .input{width:100%;min-height:56px;border-radius:16px;border:1px solid var(--field);background:var(--card);padding:0 16px;font-size:16px;color:var(--ink)}
 .input::placeholder{color:var(--muted)}
 .input:focus{outline:none;border-color:var(--ink)}
 .input.code{text-transform:uppercase}
 .input.code::placeholder{text-transform:none}
-.sel{position:relative;display:block}
-.sel::after{content:"";position:absolute;right:20px;top:22px;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
-.sel select{appearance:none;-webkit-appearance:none;padding-right:44px}
-.err{font-size:14px;font-weight:600;min-height:32px}
-/* sign-in: email, then the emailed code */
-.si b{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
-.si .input,.otp i{background:var(--bg)}.si .input{border-radius:var(--r-in)}
-.si .input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.si .field,.si .agree{margin-bottom:16px}
-.si .err:empty{min-height:8px}
-/* six boxes drawn under one real, see-through input, so paste, code autofill and the keyboard all work as usual */
-.otp{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:384px}
-.otp i{display:flex;align-items:center;justify-content:center;height:56px;border:1px solid var(--field);border-radius:var(--r-in);background:var(--card);font-size:var(--t-xl);font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
-.otp i.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.otp input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:var(--r-in);outline:none;background:none;font-size:16px;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;cursor:text}
-.otp input::selection{background:transparent}
-.otp input:-webkit-autofill{transition:background-color 99999s}
-.otp:has(input:disabled) i{border-color:var(--line)}
-@media (max-width:359px){.otp{gap:4px}}
-.si .err:not(:empty){padding-bottom:16px}
-.si-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.si-more{align-items:center}.si-more .lv-text{padding:0 8px}.si-more .btn-s{flex:1 1 auto;min-height:48px;font-variant-numeric:tabular-nums}.si-more .btn-s:disabled{color:var(--muted);cursor:default;transform:none;background:none}
-.si-more>div:empty{display:none}.si-more>div{flex-basis:100%}
-.si-more p{flex-basis:100%;margin:8px 0 0;font-size:14px;color:var(--muted);text-wrap:pretty}
-.err:not(:empty)::before{content:"!";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:8px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px}
-.link{background:none;border:0;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px}
-.link:active{color:var(--ink)}
-.tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tracks.t4{grid-template-columns:repeat(2,minmax(0,1fr))}
-.tr{min-height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-size:14px;font-weight:600;cursor:pointer;padding:8px}
-.tr[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--accent)}
-.agree{display:flex;gap:16px;align-items:flex-start;margin:0 0 16px;padding:4px 0;font-size:14px;color:var(--muted);cursor:pointer}
-/* ---- everything above this line is the sign-in and set-up screens. Everything below is for people who are signed in ---- */
-.beam{display:none}.lit .beam{display:block}
 /* where you stand: your league place is the headline, and your picture opens your profile */
 .nh{margin:32px 0 0}
 .nh-t{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px}
@@ -254,9 +216,8 @@
 </style>
 </head>
 <body>
-<div class="beam" aria-hidden="true"></div>
-<div class="wrap">
-  <div class="appbar"><div class="brand"><span class="mark" aria-hidden="true"></span>Leveraged</div><div class="barr"><span class="pill" id="pill">Network</span><a class="gear" href="settings.html" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></div>
+<div class="wrap wide">
+  <div class="appbar"><div class="brand"><span class="mark" aria-hidden="true"></span>Leveraged</div><div class="barr"><a class="gear" href="settings.html" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></div>
   <main id="app"><div class="nh" role="status" aria-label="Loading"><div class="nh-t"><div class="skel"></div></div><div class="skel" style="height:44px;margin-top:40px"></div><div class="skel" style="height:240px;margin-top:32px"></div></div></main>
   <footer>For education only, not investment advice.<span class="flinks"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:leveragedbrief@gmail.com">Contact</a></span></footer>
 </div>
@@ -271,11 +232,8 @@
 <script>
 const SB_URL = "https://dhgkaxebqwqoqdjmrkqi.supabase.co";
 const SB_KEY = "sb_publishable_vXGHGR5nhC8sl6qeEr0rKw_339O-zOh";
-// Sign-in bot check (Cloudflare Turnstile). Paste the *site key* here: it's meant to be public. Empty = off.
-// The secret key goes only in Supabase (Authentication → Attack Protection). Publish this key before turning it on there.
-const TURNSTILE_SITE_KEY = "";
 const LOCAL_KEY = "leveraged-learn-v1";
-const SCHOOLS = ["Wilfrid Laurier (Lazaridis)","Waterloo","Western (Ivey)","Queen's (Smith)","Toronto (Rotman)","York (Schulich)","McGill (Desautels)","UBC (Sauder)","TMU (Ted Rogers)","McMaster (DeGroote)","Ottawa (Telfer)","Carleton (Sprott)","Concordia (John Molson)","Alberta","Calgary (Haskayne)","Guelph (Lang)","Brock (Goodman)","Dalhousie (Rowe)","Other"];
+const SCHOOLS = ["Wilfrid Laurier (Lazaridis)","Waterloo","Western (Ivey)","Queen's (Smith)","Toronto (Rotman)","York (Schulich)","McGill (Desautels)","UBC (Sauder)","TMU (Ted Rogers)","McMaster (DeGroote)","Ottawa (Telfer)","Carleton (Sprott)","Concordia (John Molson)","Alberta","Calgary (Haskayne)","Guelph (Lang)","Brock (Goodman)","Dalhousie (Rowe)"];
 const TRACKS = {ib:"Investment Banking", consulting:"Consulting", accounting:"Accounting", markets:"ER & Markets"};
 const LESSONS = {"uI1l1": {"t": "Stocks, bonds and indexes", "u": "Markets 101"}, "uI1l2": {"t": "Money basics", "u": "Markets 101"}, "uI1l3": {"t": "Reading market news", "u": "Markets 101"}, "u0l1": {"t": "Interest rates and central banks", "u": "How markets move"}, "u0l2": {"t": "Bond yields", "u": "How markets move"}, "u0l3": {"t": "Oil and commodities", "u": "How markets move"}, "u0l4": {"t": "Currencies and the loonie", "u": "How markets move"}, "u0l5": {"t": "Earnings season", "u": "How markets move"}, "u0l6": {"t": "Economic data", "u": "How markets move"}, "u1l1": {"t": "The income statement", "u": "Accounting"}, "u1l2": {"t": "The balance sheet", "u": "Accounting"}, "u1l3": {"t": "The cash flow statement", "u": "Accounting"}, "u1l4": {"t": "Linking the 3 statements", "u": "Accounting"}, "u1l5": {"t": "Single-step changes", "u": "Accounting"}, "u1l6": {"t": "Multi-step scenarios", "u": "Accounting"}, "uC1l1": {"t": "What a case interview is", "u": "Case interview basics"}, "uC1l2": {"t": "Structuring and MECE", "u": "Case interview basics"}, "uC1l3": {"t": "Common frameworks", "u": "Case interview basics"}, "uC3l1": {"t": "Behavioural answers", "u": "Fit interviews"}, "uC3l2": {"t": "Why consulting", "u": "Fit interviews"}, "uA1l1": {"t": "What an audit is", "u": "Audit basics"}, "uA1l2": {"t": "Materiality and risk", "u": "Audit basics"}, "uA1l3": {"t": "Assertions and evidence", "u": "Audit basics"}, "uA3l1": {"t": "The Big 4 and service lines", "u": "Big 4 interviews"}, "uA3l2": {"t": "Big 4 interview questions", "u": "Big 4 interviews"}, "u2l1": {"t": "Equity value", "u": "Equity value & EV"}, "u2l2": {"t": "Enterprise value", "u": "Equity value & EV"}, "u2l3": {"t": "Diluted shares", "u": "Equity value & EV"}, "u2l4": {"t": "The EV bridge", "u": "Equity value & EV"}, "u2l5": {"t": "Which multiple to use", "u": "Equity value & EV"}, "u3l1": {"t": "The main valuation methods", "u": "Valuation"}, "u3l2": {"t": "Comparable companies", "u": "Valuation"}, "u3l3": {"t": "Precedent transactions", "u": "Valuation"}, "u3l4": {"t": "Valuation multiples", "u": "Valuation"}, "u3l5": {"t": "Putting it together", "u": "Valuation"}, "u4l1": {"t": "DCF basics", "u": "DCF"}, "u4l2": {"t": "Unlevered free cash flow", "u": "DCF"}, "u4l3": {"t": "The discount rate (WACC)", "u": "DCF"}, "u4l4": {"t": "Terminal value", "u": "DCF"}, "u4l5": {"t": "What moves a DCF", "u": "DCF"}, "u5l1": {"t": "Why companies buy", "u": "Merger model"}, "u5l2": {"t": "Accretion and dilution", "u": "Merger model"}, "u5l3": {"t": "Paying with cash, debt or stock", "u": "Merger model"}, "u5l4": {"t": "Deal accounting", "u": "Merger model"}, "u6l1": {"t": "What an LBO is", "u": "LBO"}, "u6l2": {"t": "Sources and uses", "u": "LBO"}, "u6l3": {"t": "Paying down debt", "u": "LBO"}, "u6l4": {"t": "LBO returns", "u": "LBO"}, "u7l1": {"t": "The sell-side process", "u": "The M&A deal process"}, "u7l2": {"t": "Bids and agreements", "u": "The M&A deal process"}, "u7l3": {"t": "Pitch books & comps", "u": "The M&A deal process"}, "uC2l1": {"t": "Market sizing", "u": "Market sizing & case math"}, "uC2l2": {"t": "Breakeven and margins", "u": "Market sizing & case math"}, "uC2l3": {"t": "Case math", "u": "Market sizing & case math"}, "uC4l1": {"t": "Profitability cases", "u": "Frameworks & synthesis"}, "uC4l2": {"t": "Market entry & pricing", "u": "Frameworks & synthesis"}, "uC4l3": {"t": "Synthesis", "u": "Frameworks & synthesis"}, "uA2l1": {"t": "IFRS vs ASPE", "u": "Key standards: IFRS & ASPE"}, "uA2l2": {"t": "Revenue recognition (IFRS 15)", "u": "Key standards: IFRS & ASPE"}, "uA2l3": {"t": "Leases and long-lived assets", "u": "Key standards: IFRS & ASPE"}, "uA4l1": {"t": "Planning the audit", "u": "Audit in practice"}, "uA4l2": {"t": "Controls and testing", "u": "Audit in practice"}, "uA4l3": {"t": "Wrapping up the audit", "u": "Audit in practice"}, "uP1l1": {"t": "Deferred taxes and NOLs", "u": "Advanced accounting & EV"}, "uP1l2": {"t": "Stock comp and investments", "u": "Advanced accounting & EV"}, "uP1l3": {"t": "Convertibles and dilution", "u": "Advanced accounting & EV"}, "uP2l1": {"t": "DCF fine-tuning", "u": "Advanced valuation & DCF"}, "uP2l2": {"t": "Betas and capital structure", "u": "Advanced valuation & DCF"}, "uP2l3": {"t": "Special situations", "u": "Advanced valuation & DCF"}, "uP3l1": {"t": "Advanced M&A", "u": "Advanced M&A, LBO & restructuring"}, "uP3l2": {"t": "Advanced LBO", "u": "Advanced M&A, LBO & restructuring"}, "uP3l3": {"t": "Restructuring", "u": "Advanced M&A, LBO & restructuring"}, "uPCl1": {"t": "Pricing and growth cases", "u": "Advanced cases"}, "uPCl2": {"t": "Case math under pressure", "u": "Advanced cases"}, "uPCl3": {"t": "Synthesis", "u": "Advanced cases"}, "uPAl1": {"t": "Consolidation and investments", "u": "Advanced reporting & audit"}, "uPAl2": {"t": "Impairment and deferred taxes", "u": "Advanced reporting & audit"}, "uPAl3": {"t": "Audit judgment", "u": "Advanced reporting & audit"}, "uM1l1": {"t": "What equity research does", "u": "Equity research basics"}, "uM1l2": {"t": "Reading a research report", "u": "Equity research basics"}, "uM1l3": {"t": "Valuation multiples", "u": "Equity research basics"}, "uM2l1": {"t": "Asset classes", "u": "Global markets 101"}, "uM2l2": {"t": "Markets around the world", "u": "Global markets 101"}, "uM2l3": {"t": "Sales & trading", "u": "Global markets 101"}, "uM3l1": {"t": "Sector KPIs", "u": "Reading a company like an analyst"}, "uM3l2": {"t": "Building the earnings model", "u": "Reading a company like an analyst"}, "uM3l3": {"t": "Earnings calls & guidance", "u": "Reading a company like an analyst"}, "uM4l1": {"t": "Rates and the curve", "u": "Macro & cross-asset"}, "uM4l2": {"t": "Currencies & commodities", "u": "Macro & cross-asset"}, "uM4l3": {"t": "Risk-on, risk-off", "u": "Macro & cross-asset"}, "uM5l1": {"t": "The thesis", "u": "Building a stock pitch"}, "uM5l2": {"t": "Valuing the idea", "u": "Building a stock pitch"}, "uM5l3": {"t": "Pitching it", "u": "Building a stock pitch"}, "uM6l1": {"t": "Risk & return", "u": "Portfolio & trading desk"}, "uM6l2": {"t": "Options basics", "u": "Portfolio & trading desk"}, "uM6l3": {"t": "Bonds & hedging", "u": "Portfolio & trading desk"}};
 // m: what the badge shows, a number like the badge screen in Learn, or the name of an icon in MARKS
@@ -292,9 +250,6 @@ const BADGES = {
 };
 const LEVELS = {intern:"Intern", analyst:"Analyst", partner:"Partner"};
 
-// A sign-in link that has expired or was already used comes back with an error in the address
-let badLink = /[#&?]error(_code|_description)?=/.test(location.hash);
-if (badLink) history.replaceState(null, "", location.pathname + location.search);
 let sb = null;
 try { sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}}); } catch (e) { sb = null; }
 
@@ -530,9 +485,9 @@ async function openProfile(uid){
 
 // ---------- boot ----------
 // Nothing else can show until this is fixed, so it's the whole screen
-function stuck(title, text){
-  app.replaceChildren(el("section", {class:"nh", role:"alert"}, el("h1", {class:"lv-title"}, title), el("p", {}, text),
-    el("button", {class:"btn sm", type:"button", style:"margin-top:24px", onclick: () => location.reload()}, "Try again")));
+function stuck(title, text, action){
+  app.replaceChildren(el("section", {class:"nh", role: action ? null : "alert"}, el("h1", {class:"lv-title"}, title), el("p", {}, text),
+    action || el("button", {class:"btn sm", type:"button", style:"margin-top:24px", onclick: () => location.reload()}, "Try again")));
 }
 async function boot(){
   if (!sb) {
@@ -548,20 +503,18 @@ async function boot(){
   route();
 }
 
-function frame(signedIn, lit = !signedIn){ document.body.classList.toggle("lit", lit); document.querySelector(".wrap").classList.toggle("wide", signedIn); document.getElementById("pill").hidden = signedIn; }
 async function route(){
   Object.keys(kept).forEach(k => delete kept[k]);
   if (!app.querySelector(".skel")) app.replaceChildren(el("div", {class:"nh"}, skeleton(5)));
-  if (!me) {
-    const sent = codeSent();
-    if (badLink) { badLink = false; noteCode(null); return renderSignIn(sent ? sent.email : "", "That link has expired or was already used. Get a new code."); }
-    return sent ? renderCode(sent) : renderSignIn();   // back from the email app: carry on where they were
+  if (!me) {   // signed out just now, or still inside the 14 days without an account (gate.js sends everyone else to start.html)
+    let was = ""; try { was = localStorage.getItem("lev-start"); } catch (e) {}
+    if (was === "member") return location.replace("start.html?login");
+    return stuck("Join the Network", "Weekly leagues, friends and clubs need a free account. Everything on this phone comes with you.", el("a", {class:"btn sm", href:"start.html?save", style:"margin-top:24px"}, "Create account"));
   }
-  noteCode(null);
   const { data, error } = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle();
   if (error) return stuck("Couldn't load your profile", "Check your connection, then try again.");
   profile = data || null;
-  if (!profile) return renderSetup();
+  if (!profile) return location.replace("start.html");   // set-up was never finished
   await syncLocal();
   await finishLeave();
   renderHome();
@@ -590,218 +543,10 @@ async function syncLocal(){
   } catch (e) { /* not critical */ }
 }
 
-// ---------- sign in ----------
-// Loads the bot check into `box`. Returns {token(), reset()}; does nothing while TURNSTILE_SITE_KEY is empty.
-function botCheck(box, err){
-  let token = "", id = null;
-  if (!TURNSTILE_SITE_KEY) return {token: () => "", reset(){}};
-  const fail = () => { token = ""; err.textContent = "The bot check couldn't load. Refresh the page and try again."; };
-  const show = () => { if (!box.isConnected) return;
-    id = window.turnstile.render(box, {sitekey: TURNSTILE_SITE_KEY, theme: document.documentElement.dataset.theme === "light" ? "light" : "dark", size: "flexible",
-      callback: t => { token = t; err.textContent = ""; }, "expired-callback": () => { token = ""; }, "error-callback": fail}); };
-  if (window.turnstile) show();
-  else { const s = el("script", {src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"});
-    s.onload = show; s.onerror = fail; document.head.append(s); }
-  return {token: () => token, reset(){ token = ""; if (id !== null) window.turnstile.reset(id); }};
-}
-function signInError(error){
-  const code = error.code || "";
-  if (error.status === 429 || /rate_limit/.test(code)) return "Too many tries. Wait a minute and try again.";
-  if (code === "captcha_failed") return "The bot check didn't go through. Please try again.";
-  if (/^email_address/.test(code) || code === "validation_failed") return "That email address didn't work. Check it and try again.";
-  return "Couldn't send the email. Check your connection and try again.";
-}
-// People get a 6-digit code by email and type it here. The link in the same email still works too.
-// CODE_MINUTES must match "Email OTP expiration" in Supabase (600 seconds). RESEND_SECONDS is Supabase's wait between emails.
-const CODE_MINUTES = 10, RESEND_SECONDS = 60;
-// The address a code went to and when, for this tab only, so opening the email app doesn't lose the code screen
-const CODE_KEY = "lev-code";
-let lastCode = null;
-function codeSent(){
-  let c = lastCode; try { c = c || JSON.parse(sessionStorage.getItem(CODE_KEY)); } catch (e) {}
-  return c && typeof c.email === "string" && Date.now() - c.at < 30 * 60000 ? c : null;   // long enough to say it expired
-}
-function noteCode(c){ lastCode = c; try { if (c) sessionStorage.setItem(CODE_KEY, JSON.stringify(c)); else sessionStorage.removeItem(CODE_KEY); } catch (e) {} }
-async function sendCode(email, check){
-  let error;
-  try { ({ error } = await sb.auth.signInWithOtp({email, options: {emailRedirectTo: location.origin + location.pathname, captchaToken: check.token() || undefined}})); }
-  catch (e) { error = e; }
-  check.reset();
-  if (!error) noteCode({email, at: Date.now()});
-  return error;
-}
-// Landing and sign-in: one headline, with the light landing on the card
-function hero(title, lead, ...card){
-  frame(false, false); document.querySelector(".wrap").classList.add("wide"); document.getElementById("pill").hidden = true;
-  app.replaceChildren(el("section", {class:"si lv-hero"}, el("div", {}, el("h1", {class:"lv-display"}, title), el("p", {class:"lv-lead"}, ...lead)),
-    el("div", {class:"lv-land"}, el("div", {class:"lv-beam", "aria-hidden":"true"}), el("div", {class:"lv-panel"}, ...card))));
-}
-function renderSignIn(was, message){
-  const email = el("input", {class:"input", id:"email", type:"email", autocomplete:"email", inputmode:"email", placeholder:"you@school.ca", required:true, value: was || null, "aria-describedby":"si-err"});
-  const err = el("div", {class:"err", id:"si-err", role:"alert"}, message);
-  const agree = el("input", {class:"lv-check", type:"checkbox", id:"agree", required:true, checked: !!was});
-  const agreeRow = el("label", {class:"agree", for:"agree"}, agree,
-    el("span", {}, "I'm 16 or older and agree to the ", el("a", {href:"terms.html"}, "Terms"), " and ", el("a", {href:"privacy.html"}, "Privacy Policy"), "."));
-  const btn = el("button", {class:"btn", type:"submit"}, "Email me a code");
-  const box = el("div", {style: TURNSTILE_SITE_KEY ? "min-height:65px;margin-bottom:16px" : null});
-  const form = el("form", {novalidate:true, onsubmit: async (ev) => {
-    ev.preventDefault(); if (btn.disabled) return;
-    err.textContent = "";
-    const v = email.value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { err.textContent = "Enter a valid email address."; email.focus(); return; }
-    if (!agree.checked) { err.textContent = "Please confirm you're 16 or older and agree to the Terms."; agree.focus(); return; }
-    const sent = codeSent();
-    if (sent && sent.email === v && Date.now() - sent.at < RESEND_SECONDS * 1000) return renderCode(sent);   // that code still works
-    if (TURNSTILE_SITE_KEY && !check.token()) { err.textContent = "Finish the bot check above, then try again."; return; }
-    btn.disabled = true; btn.textContent = "Sending…";
-    const error = await sendCode(v, check);
-    if (!form.isConnected) return;
-    btn.disabled = false; btn.textContent = "Email me a code";
-    if (error) { err.textContent = signInError(error); return; }
-    renderCode(codeSent());
-  }}, el("div", {class:"field"}, el("label", {for:"email"}, "Email"), email), agreeRow, box, err, btn);
-  hero("Learn finance in minutes a day", ["Short lessons, a daily market brief and weekly leagues."], form);
-  const check = botCheck(box, err);
-}
-function renderCode(sent){
-  const expired = () => Date.now() - sent.at >= CODE_MINUTES * 60000;
-  const code = el("input", {id:"otp", type:"text", inputmode:"numeric", autocomplete:"one-time-code", required:true, "aria-describedby":"si-err"});
-  const cells = Array.from({length: 6}, () => el("i", {"aria-hidden":"true"})), boxes = el("div", {class:"otp lv-code"}, cells, code);
-  const err = el("div", {class:"err", id:"si-err", role:"alert"});
-  const btn = el("button", {class:"btn", type:"submit"});
-  const again = el("button", {class:"btn-s", type:"button", onclick: () => resend()});
-  const box = el("div"), tip = el("p", {}, "Nothing there? Check spam.");
-  let busy = false, old = false, check = null, timer = 0;
-  const say = m => { err.textContent = m; code.setAttribute("aria-invalid", m ? "true" : "false"); };
-  function paint(){
-    const from = code.selectionStart, to = Math.max(code.selectionEnd, from + 1), on = document.activeElement === code && !code.disabled;
-    cells.forEach((c, i) => { c.textContent = code.value[i] || ""; c.classList.toggle("on", on && i >= from && i < to); });
-  }
-  // Stand on box i. A box that has a digit gets it selected, so typing replaces it
-  function stand(i){ const n = code.value.length; i = Math.max(0, Math.min(i, n, 5)); code.setSelectionRange(i, Math.min(i + 1, n)); paint(); }
-  function fill(v, i){ code.value = v.replace(/\D/g, "").slice(0, 6); stand(i == null ? 5 : i); if (err.textContent) say(""); draw(); if (code.value.length === 6) verify(); }
-  // Once the code has expired, the one main button sends a new one
-  function draw(){
-    if (!form.isConnected) { clearInterval(timer); return; }
-    const wait = Math.ceil((sent.at + RESEND_SECONDS * 1000 - Date.now()) / 1000);
-    if (expired() !== old && !busy) { old = !old; say(old ? "This code has expired. Get a new one to sign in." : ""); if (old) code.value = ""; }
-    if (!busy) { btn.textContent = old ? "Send new code" : "Sign in"; btn.disabled = !old && code.value.length < 6; }
-    code.disabled = old; paint();
-    again.hidden = tip.hidden = old; again.disabled = busy || wait > 0;
-    again.textContent = wait > 0 ? "Send a new code in " + Math.floor(wait / 60) + ":" + String(wait % 60).padStart(2, "0") : "Send a new code";
-    if (wait <= 0 && !check) { if (TURNSTILE_SITE_KEY) box.style.minHeight = "65px"; check = botCheck(box, err); }
-  }
-  async function resend(){
-    if (busy) return;
-    if (TURNSTILE_SITE_KEY && !check.token()) { say("Finish the bot check below, then try again."); return; }
-    busy = true; say(""); btn.disabled = true; btn.textContent = "Sending…"; draw();
-    const error = await sendCode(sent.email, check);
-    if (!form.isConnected) return;
-    busy = false;
-    if (error) { draw(); say(signInError(error)); return; }
-    sent = codeSent(); old = false; code.value = ""; draw(); code.focus(); stand(0);
-    toast("New code sent. Use the latest email.");
-  }
-  async function verify(){
-    if (busy) return;
-    if (code.value.length !== 6) { say("Enter all 6 digits."); code.focus(); return; }
-    busy = true; say(""); btn.disabled = true; btn.textContent = "Signing in…"; code.readOnly = true; draw();
-    let error;
-    try { ({ error } = await sb.auth.verifyOtp({email: sent.email, token: code.value, type:"email"})); } catch (e) { error = e; }
-    if (!error) { noteCode(null); return; }   // onAuthStateChange in boot() opens the Network
-    if (!form.isConnected) return;
-    busy = false; code.readOnly = false; draw();
-    if (old) return;
-    // Supabase gives the same answer for a wrong code and one replaced by a newer email
-    const limited = error.status === 429 || /rate_limit/.test(error.code || ""), wrong = !limited && (error.code === "otp_expired" || error.status === 403);
-    if (wrong) {
-      code.value = ""; draw();
-      if (!reduceMotion && boxes.animate) boxes.animate([0, -6, 6, -4, 4, 0].map(x => ({transform: "translateX(" + x + "px)"})), {duration: 240, easing: "ease-out"});
-    }
-    say(limited ? "Too many tries. Wait a few minutes and try again."
-      : wrong ? "That code didn't work. Check the latest email and try again."
-      : "Couldn't check the code. Check your connection and try again.");
-    code.focus(); stand(5);
-  }
-  code.addEventListener("input", ev => {
-    const at = code.selectionStart, back = ev.inputType === "deleteContentBackward" && at < code.value.length;
-    fill(code.value, back ? at - 1 : at);
-  });
-  code.addEventListener("paste", ev => {
-    ev.preventDefault(); if (busy) return;
-    const d = ev.clipboardData.getData("text").replace(/\D/g, ""), from = code.selectionStart; if (!d) return;
-    if (d.length >= 6) fill(d); else fill(code.value.slice(0, from) + d + code.value.slice(code.selectionEnd), from + d.length);
-  });
-  code.addEventListener("keydown", ev => {
-    const i = code.selectionStart, to = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: 5}[ev.key];
-    if (to == null || ev.shiftKey || ev.metaKey || ev.ctrlKey || ev.altKey) return;
-    ev.preventDefault(); stand(to);
-  });
-  code.addEventListener("keyup", paint);
-  code.addEventListener("blur", paint);
-  code.addEventListener("focus", paint);
-  code.addEventListener("click", ev => { const r = code.getBoundingClientRect(); stand(Math.floor((ev.clientX - r.left) / r.width * 6)); });
-  const form = el("form", {novalidate:true, onsubmit: ev => { ev.preventDefault(); if (old) resend(); else verify(); }},
-    el("div", {class:"field", style:"margin-bottom:16px"}, el("label", {for:"otp"}, "6-digit code"), boxes), err, btn);
-  hero("Check your email", ["We sent a code to ", el("b", {}, sent.email), "."], form,
-    el("div", {class:"si-more"}, again, el("button", {class:"lv-text", type:"button", onclick: () => renderSignIn(sent.email)}, "Change email"), box, tip));
-  draw(); timer = setInterval(draw, 1000);
-  if (!old) { code.focus(); stand(0); }
-}
-
-// ---------- first-time profile ----------
-function renderSetup(){
-  frame(false);
-  document.getElementById("pill").textContent = "Set up";
-  const s = local();
-  let track = s.track || "ib";
-  let level = s.level || "analyst";
-  const name = el("input", {class:"input", id:"dn", maxlength:"40", autocomplete:"name", placeholder:"Jack L."});
-  const user = el("input", {class:"input", id:"un", maxlength:"20", autocapitalize:"none", autocomplete:"username", placeholder:"jack_l"});
-  const school = el("select", {class:"input", id:"sc"}, el("option", {value:""}, "Choose your school"), SCHOOLS.map(x => el("option", {value:x}, x)));
-  const other = el("input", {class:"input", id:"so", maxlength:"80", placeholder:"School name", hidden:true});
-  school.addEventListener("change", () => { other.hidden = school.value !== "Other"; });
-  const club = el("input", {class:"input", id:"cl", maxlength:"80", placeholder:"e.g. Laurier Accounting Association"});
-  const trackBtns = Object.entries(TRACKS).map(([k, v]) => el("button", {class:"tr", type:"button", "aria-pressed": k === track ? "true" : "false", onclick: (e) => {
-    track = k; e.currentTarget.parentNode.querySelectorAll(".tr").forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget ? "true" : "false"));
-  }}, v));
-  const levelBtns = Object.entries(LEVELS).map(([k, v]) => el("button", {class:"tr", type:"button", "aria-pressed": k === level ? "true" : "false", onclick: (e) => {
-    level = k; e.currentTarget.parentNode.querySelectorAll(".tr").forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget ? "true" : "false"));
-  }}, v));
-  user.addEventListener("input", () => { user.value = user.value.toLowerCase().replace(/[^a-z0-9_]/g, ""); });
-  const err = el("div", {class:"err", role:"alert"});
-  const btn = el("button", {class:"btn", type:"submit"}, "Join the network");
-  const form = el("form", {onsubmit: async (ev) => {
-    ev.preventDefault(); err.textContent = "";
-    const dn = clean(name.value, 40), un = user.value.trim();
-    const sc = school.value === "Other" ? clean(other.value, 80) : school.value;
-    if (!dn) { err.textContent = "Add your name."; return; }
-    if (!/^[a-z0-9_]{3,20}$/.test(un)) { err.textContent = "Usernames are 3-20 characters: letters, numbers or _."; return; }
-    if (!sc) { err.textContent = "Choose your school so you can count toward its ranking."; return; }
-    btn.disabled = true; btn.textContent = "Saving…";
-    const { error } = await sb.from("profiles").insert({id: me.id, display_name: dn, username: un, school: sc, club: clean(club.value, 80) || null, track, level});
-    btn.disabled = false; btn.textContent = "Join the network";
-    if (error) { err.textContent = error.code === "23505" ? "That username is taken. Try another." : error.code === "23514" ? "Something in your profile has characters or a length we can't save. Shorten or simplify it." : "Couldn't save your profile. Check your connection and try again."; return; }
-    const st = local(); st.track = track; st.level = level; saveLocal(st);
-    route();
-  }},
-    el("div", {class:"field"}, el("label", {for:"dn"}, "Name"), name, el("span", {class:"hint"}, "Shown on leaderboards.")),
-    el("div", {class:"field"}, el("label", {for:"un"}, "Username"), user, el("span", {class:"hint"}, "Friends find you with this.")),
-    el("div", {class:"field"}, el("label", {for:"sc"}, "School"), el("span", {class:"sel"}, school), other),
-    el("div", {class:"field"}, el("label", {}, "Track"), el("div", {class:"tracks t4", role:"group", "aria-label":"Track"}, trackBtns)),
-    el("div", {class:"field"}, el("label", {}, "Level"), el("div", {class:"tracks", role:"group", "aria-label":"Level"}, levelBtns),
-      el("span", {class:"hint"}, "Intern: new to markets · Analyst: knows the basics · Partner: deep and technical")),
-    el("div", {class:"field"}, el("label", {for:"cl"}, "Club (optional)"), club),
-    err, btn);
-  app.replaceChildren(el("section", {class:"hero"}, el("div", {class:"eyebrow"}, "Almost there"), el("h1", {class:"hl"}, "Set up your profile"), form),
-    el("button", {class:"link", type:"button", onclick: async () => { await sb.auth.signOut(); }}, "Sign out"));
-}
-
 // ---------- signed-in home ----------
 const TABS = [["feed", "Feed"], ["league", "League"], ["clubs", "Clubs"], ["friends", "Friends"], ["schools", "Schools"], ["call", "Market call"]];
 let segPill = null;
 function renderHome(){
-  frame(true);
   const streak = liveStreak(profile);
   const head = el("section", {class:"nh"},
     el("div", {class:"nh-t"}, el("h1", {class:"lv-title", id:"place"}, el("div", {class:"skel", role:"status", "aria-label":"Loading"})),
@@ -1048,7 +793,7 @@ async function tabClubs(box){
   const start = cards.length || error ? null : note("No clubs yet", "Start one for your finance society or study group, then share the code.", el("div", {class:"acts", style:"margin-bottom:0"}, plus));
   if (start) fold.style.marginTop = "16px";
   show(box, el("div", {class:"ph mid"}, el("h2", {}, "Your clubs"), cards.length ? plus : null), start, fold, error ? failed("your clubs") : el("div", {class:"lv-list"}, cards));
-  if (JOIN_CODE && !clubs.some(c => c.code === JOIN_CODE)) open(true, true);
+  if (JOIN_CODE && !clubs.some(c => c.code === JOIN_CODE)) { open(true, true); jn.classList.remove("ghost"); }
 }
 async function clubDetail(box, c){
   const { data, error } = await sb.rpc("club_leaderboard", {p_club: c.club_id});
@@ -1083,10 +828,20 @@ function leaveClub(c){
   leaving = c.club_id; noteLeave(c.club_id); openClub = null; redraw();
 }
 
+// School is optional when joining, so it can be added here
+function addSchool(done){
+  const name = el("input", {class:"input", id:"sch", maxlength:"80", list:"schs", autocomplete:"off", placeholder:"School name"}), btn = el("button", {class:"btn", type:"submit"}, "Add school");
+  return el("form", {class:"cl-form lv-card", onsubmit: async ev => {
+    ev.preventDefault(); const v = clean(name.value, 80); if (v.length < 2) { toast("Enter your school"); name.focus(); return; }
+    btn.disabled = true; const { error } = await sb.from("profiles").update({school: v}).eq("id", me.id); btn.disabled = false;
+    if (error) { toast("Couldn't save. Try again."); return; }
+    profile.school = v; toast("School added"); done();
+  }}, el("label", {for:"sch"}, "Add your school"), name, el("datalist", {id:"schs"}, SCHOOLS.map(x => el("option", {value: x}))), btn);
+}
 async function tabSchools(box){
   const { data, error } = await sb.rpc("school_week");
-  const rows = (data || []).map((r, i) => rowEl(i + 1, r.school, count(r.members, "active member"), xpEl(r.xp), r.school === profile.school));
-  show(box, el("div", {class:"ph"}, el("h2", {}, "School rankings"), el("span", {}, "This week")),
+  const rows = (data || []).filter(r => r.school).map((r, i) => rowEl(i + 1, r.school, count(r.members, "active member"), xpEl(r.xp), r.school === profile.school));
+  show(box, profile.school ? null : addSchool(() => tabSchools(box)), el("div", {class:"ph"}, el("h2", {}, "School rankings"), el("span", {}, "This week")),
     error ? failed("school rankings") : rows.length ? el("div", {class:"lv-list lv-stagger"}, rows) :
       note("No school has XP yet this week", "Finish a lesson to put yours on the board.", el("div", {class:"acts"}, lessonBtn())));
 }

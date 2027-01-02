@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0E14">
 <title>Leveraged: Settings</title>
-<meta name="description" content="Change your level, daily goal, track, theme and account.">
+<meta name="description" content="Change your level, track, theme and account.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Leveraged">
 <meta property="og:title" content="Leveraged: Settings">
-<meta property="og:description" content="Change your level, daily goal, track, theme and account.">
+<meta property="og:description" content="Change your level, track, theme and account.">
 <meta property="og:url" content="https://leveraged-app.github.io/morning-brief/settings.html">
 <meta property="og:image" content="https://leveraged-app.github.io/morning-brief/assets/social.png">
 <meta property="og:image:width" content="1200">
@@ -20,9 +20,10 @@
 <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20270101f"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20270101f">
-<script src="assets/ui.js?v=20270101f"></script>
+<script src="assets/theme.js?v=20270102a"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102a">
+<script src="assets/ui.js?v=20270102a"></script>
+<script src="assets/gate.js?v=20270102a"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 h2{font-size:var(--t-lg);font-weight:600;margin:var(--gap) 0 0}
@@ -72,8 +73,6 @@ h3{font-size:var(--t-md);font-weight:600;margin:0}
   <div class="lv-card">
     <div class="set"><h3 id="lvl-h">Level</h3>
       <div class="segc" role="radiogroup" aria-labelledby="lvl-h" id="levels"></div><p class="sub" id="lvl-d" aria-live="polite"></p></div>
-    <div class="set"><h3 id="goal-h">Daily goal in XP</h3>
-      <div class="segc" role="radiogroup" aria-labelledby="goal-h" id="goals"></div><p class="sub" id="goal-d" aria-live="polite"></p></div>
     <div class="set"><h3 id="trk-h">Track</h3>
       <div role="radiogroup" aria-labelledby="trk-h" id="tracks"></div></div>
   </div>
@@ -118,8 +117,6 @@ const LEVELS = {
   analyst: {name:"Analyst", desc:"You know the basics. Interview-level brief and technical lessons."},
   partner: {name:"Partner", desc:"Deep and technical. Second-order analysis and advanced lessons."}
 };
-const GOALS = {"30":{name:"30",desc:"Casual: a quick lesson most days."},"60":{name:"60",desc:"Regular: about one full lesson a day."},
-  "120":{name:"120",desc:"Serious: about two lessons a day."},"200":{name:"200",desc:"Intense: three or more lessons a day."}};
 const THEMES = {dark:{name:"Dark"}, light:{name:"Light"}, auto:{name:"Match phone"}};
 const TRACKS = {
   ib: {name:"Investment Banking", desc:"Valuation, DCF, M&A, LBOs and the deal process"},
@@ -180,7 +177,6 @@ async function pushToProfile(fields){
 function render(){
   const s = state();
   choice("levels", LEVELS, s.level || "analyst", "lvl-d", k => { const st = state(); st.level = k; saveState(st); pushToProfile({level: k}); });
-  choice("goals", GOALS, String(s.goal || 60), "goal-d", k => { const st = state(); st.goal = Number(k); saveState(st); });
   choice("theme", THEMES, window.LevTheme ? LevTheme.get() : "dark", null, k => { if (window.LevTheme) LevTheme.set(k); });
   trackList(s.track || "ib");
   const snd = document.getElementById("sound");
@@ -194,7 +190,7 @@ async function account(){
   if (!sb) return ask("Your account didn't load", "Check your connection. The settings on this page still work.", el("button", {class:"btn", type:"button", onclick: () => location.reload()}, "Try again"));
   const { data } = await sb.auth.getSession();
   me = data && data.session ? data.session.user : null;
-  if (!me) return ask("Not signed in", "Join the Network to save progress across devices.", el("a", {class:"btn", href:"network.html"}, "Join"));
+  if (!me) return ask("Not signed in", "A free account saves your progress across devices.", el("a", {class:"btn", href:"start.html?save"}, "Join"));
   const r = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle();
   profile = r.data || null;
   if (profile) {
@@ -206,7 +202,7 @@ async function account(){
   }
   box.replaceChildren(
     el("a", {class:"lv-choice", href:"network.html"}, words(profile ? profile.display_name : "Signed in", profile ? "@" + profile.username + (profile.school ? ", " + profile.school : "") : me.email || ""), el("span", {html: icon('<path d="M9 6l6 6-6 6"/>')})),
-    el("button", {class:"lv-choice", type:"button", onclick: async () => { await sb.auth.signOut(); toast("Signed out"); account(); }}, words("Sign out", "Lessons on this device stay")),
+    el("button", {class:"lv-choice", type:"button", onclick: async () => { await sb.auth.signOut({scope:"local"}); location.replace("start.html?login"); }}, words("Sign out", "Lessons on this device stay")),
     el("div", {class:"row"}, words("Delete account", "Removes your profile, XP, follows, clubs and calls for good. Lessons on this device stay."), delBtn()));
 }
 
@@ -218,6 +214,7 @@ function delBtn(){
     const { error } = await sb.rpc("delete_my_account");
     if (error) { b.disabled = false; armed = false; b.textContent = "Delete"; toast("Couldn't delete. Try again, or email leveragedbrief@gmail.com"); return; }
     try { await sb.auth.signOut(); } catch (e) {}
+    LevGate.forget();
     toast("Your account was deleted"); profile = null; me = null; account();
   }}, "Delete");
   return b;
