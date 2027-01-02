@@ -45,9 +45,9 @@
 
   // Mid-tour: dim the page before it draws, then let tour.js take over
   function touring(){
-    var key=TOUR+":"+(id||""); if(!get(key)||!/^(index|learn|network|archive)\.html$/.test(page)) return;
-    var dim=document.documentElement.classList; dim.add("touring");
-    function undim(){ if(!document.querySelector(".lv-tour[open]")) dim.remove("touring"); }
+    var key=TOUR+":"+(id||""), t=get(key); if(!t||!(/^(index|learn|network|archive)\.html$/.test(page)||t.day&&/\/days\//.test(location.pathname))) return;   // day: the walkthrough opened that brief
+    var dim=document.documentElement.classList; dim.add("touring"); if(!("onpagereveal" in window)) dim.add("fade");   // can't blend two pages into each other
+    function undim(){ if(!document.querySelector(".lv-tour")) dim.remove("touring","fade"); }
     var x=document.createElement("script"); x.src=here.replace("gate.js","tour.js"); x.dataset.key=key; x.onerror=undim; document.head.append(x);
     setTimeout(undim,WAIT);   // too slow: give the page back. tour.js then stays away, and the next page tries again
   }

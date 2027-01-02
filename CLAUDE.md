@@ -124,9 +124,11 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     opened), and anyone with unfinished set-up carries on. It asks the account once per phone (`lev-ok`) and never blocks a signed-in person if the account can't be reached. People with progress but no
     account get the 14-day notice. It isn't a security lock: the site's files are public.
   - School is optional. Network's Schools tab lets people add one later, and hides people without one from the rankings.
-- **App tour** (`assets/tour.js`, loaded by `gate.js` only while a tour is on): one sentence per tab over the real page, in the order Today, Network, Archive, Learn. The page decides the step. It ends on
-  Learn with "Start your first lesson", and never opens a lesson by itself. Finishing set-up turns it on, and that happens once per account, so it needs no SQL. Settings has "Replay the tour". If a tab
-  changes what it offers, update its sentence in `STEPS`.
+- **App tour** (`assets/tour.js`, loaded by `gate.js` only while a tour is on): a walkthrough of the real pages, in the order Today, Network, Archive (and one past brief), Learn. Everything is dimmed
+  except one lit spot, a small tip beside it says what it is in one plain sentence, and most steps move on when they **tap the real thing** ("Next" only where there is nothing to tap). Steps are in
+  `STEPS`: `see` is what to light up, `tap` is the part they can use. A step with nothing to light up is left out (a day with no written brief, a finished Daily check, Network offline). Rules: the tip never covers the
+  lit spot, everything else is `inert`, and only `transform` and `opacity` move. The page decides where it starts, so Back, reloading and coming back later work. It ends on Learn with their own tap on "Start lesson", and
+  never opens a lesson by itself. Finishing set-up turns it on, once per account, so it needs no SQL. Settings has "Replay the tour". If a page it visits changes its layout or class names, check `STEPS`.
 - **Sign-in bot check**: `TURNSTILE_SITE_KEY` in `start.html` (public site key; empty = off).
 - **Device storage:** `localStorage["leveraged-learn-v1"]` holds `xp, streak, last, freezes,
   best, done, daily, lessonDay, turn, track, level, sound, badgesSeen, chests, owedXP, joined`. `lessonDay` = the last day a lesson was finished here, `turn` = which set a repeated long lesson shows next. Older phones may still hold an unused `goal`. `chests` = opened chests by the lesson id they
@@ -137,7 +139,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   - `sessionStorage["lev-next"]` = the page to go back to after logging in.
   - `sessionStorage["lev-code"]` = the address a sign-in code went to and when, for that tab only.
   - `owner` in `leveraged-learn-v1` = the account the progress belongs to. Someone else's is put away in `leveraged-learn-v1:<their id>`, never deleted.
-  - Other keys: `lev-tour:<their id>` (the tour is on for that person), `lev-setup` (set-up answers until finished), `lev-notice` (`from` = first day of the 14-day notice, `seen` = last day shown), `lev-ok` (the account whose set-up is known to be finished), `leveraged-theme`, `lev-start` (`seen` = the logo intro has played, `member` = someone has signed in here, so Log in opens first), `lev-join`, `lev-cheers-seen`, `lev-league-seen`, `lev-league-result`, `lev-leave`.
+  - Other keys: `lev-tour:<their id>` (the tour is on for that person; `fresh` = straight after set-up, `day` = it opened a past brief), `lev-setup` (set-up answers until finished), `lev-notice` (`from` = first day of the 14-day notice, `seen` = last day shown), `lev-ok` (the account whose set-up is known to be finished), `leveraged-theme`, `lev-start` (`seen` = the logo intro has played, `member` = someone has signed in here, so Log in opens first), `lev-join`, `lev-cheers-seen`, `lev-league-seen`, `lev-league-result`, `lev-leave`.
 - **Network and Daily check** (`sql/03_network.sql`). Tables `league_weeks, league_tiers, league_seats, friend_streaks, nudges,
   profile_looks, daily_checks, action_counts` have RLS on and no direct access. Pages use only `league_room`, `friends_today`,
   `nudge`, `start_friend_streak`, `end_friend_streak`, `profile_look`, `save_look` and `finish_daily_check`; `lev_*` are private helpers.

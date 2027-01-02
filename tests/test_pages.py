@@ -70,10 +70,19 @@ class Pages(unittest.TestCase):
         self.assertIn('level: kept.level || d.level || ""', text)
 
     def test_tour_points_at_real_tabs(self):
-        steps = re.findall(r'\["(\w+)","(\w+)","[^"]+\."\]', (DOCS / "assets/tour.js").read_text())
-        self.assertEqual([s[0] for s in steps], ["index", "network", "archive", "learn"])
-        for name, label in steps:
-            self.assertRegex(self.html("settings"), rf'<a href="{name}\.html">.*</svg>{label}</a>')
+        text = (DOCS / "assets/tour.js").read_text()
+        self.assertIn('ORDER=["index","network","archive","learn"]', text)
+        hops = re.findall(r'tab\("(\w+)"', text)
+        self.assertEqual(hops, ["network", "archive", "learn", "learn"])
+        for name in hops:
+            self.assertRegex(self.html("settings"), rf'<a href="{name}\.html">.*</svg>{name.title()}</a>')
+
+    def test_tour_sentences(self):
+        """Every step says what it is in one plain sentence"""
+        said = re.findall(r'(?:p:|tab\("\w+",)"([^"]+)"', (DOCS / "assets/tour.js").read_text())
+        self.assertGreaterEqual(len(said), 18)
+        for line in said:
+            self.assertRegex(line, r"^[A-Z][^.!]*\.$")
 
 
     def test_every_page_asks_for_the_same_shared_files(self):

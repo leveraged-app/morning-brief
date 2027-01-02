@@ -1195,7 +1195,7 @@ def send_email(subject, text, html_body=None):
 # ---------------------------------------------------------------------------
 SITE_NAME = "Leveraged"
 SOURCES_SHOWN = 6  # links listed on the page before "All 25 sources"
-ASSETS_VERSION = "20270102b"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
+ASSETS_VERSION = "20270102c"  # same as ?v= in the pages in docs/. Change them all when an assets file changes
 
 # Which numbers appear under each tab on the Today page
 MARKET_TABS = [

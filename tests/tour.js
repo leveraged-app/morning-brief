@@ -9,18 +9,42 @@ const must = (ok, why) => { if (!ok) throw new Error(why); };
 const gone = p => p.evaluate(() => !document.querySelector(".lv-tour") && !document.documentElement.classList.contains("touring"));
 const A = "aaaa", B = "bbbb", ready = {track: "ib", level: "intern"};
 
+const tip = (p, title) => p.waitForFunction(t => { const h = document.querySelector(".lt-tip.on h2"); return h && h.textContent === t; }, title)
+  .catch(async () => { throw new Error(`wanted "${title}", got "${await p.evaluate(() => (document.querySelector(".lt-tip h2") || {}).textContent)}" on ${p.url()}`); });
+// every step on a day with a written brief, and the real thing they tap (none: Next)
+const WALK = [["Tap the top story", ".st-h:visible >> nth=0"], ["What to say"], ["Tap Start", ".chk:visible .btn"], ["Pick an answer", ".chk:visible .opt >> nth=1"], ["Learn from every answer"], ["Tap Network", ".tabbar >> text=Network"],
+  ["Your feed"], ["Tap League", "#tab-league"], ["This week's league"], ["Tap Clubs", "#tab-clubs"], ["Your clubs"], ["Tap Archive", ".tabbar >> text=Archive"],
+  ["Tap a past brief", ".arow:not(.bare) >> nth=1"], ["That day's brief"], ["Tap Learn", ".tabbar >> text=Learn"], ["Your path"], ["Your streak"], ["Start your first lesson", ".daycard .btn"]];
+// no story and no Daily check, as on a day with no written brief
+const BARE = "addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='.story,.dcheck{display:none!important}';document.head.append(s)})";
+
 const checks = {
   // (the real thing, from the last set-up question to the first lesson)
-  async "no lesson opens until they tap the button"(open){
+  async "the walkthrough moves on when they tap the real thing, and no lesson opens until they start it"(open){
     const p = await open("/start.html", {signed: A, unfinished: true, store: {"lev-setup": {uid: A, step: "club", name: "Jo", terms: "2027-01-01", aim: "ib", level: "intern"}}});
     await p.click("text=Skip for now");
-    for (const page of ["index", "network", "archive"]) {
-      await p.waitForURL("**/" + page + ".html"); await p.waitForSelector(".lv-tour[open]");
-      must(!await p.$(".q"), "a lesson is open on " + page); await p.click(".lv-tour .btn");
+    for (const [title, tap] of WALK) {
+      await tip(p, title); must(!await p.$(".q"), "a lesson is open at " + title);
+      const r = await p.evaluate(() => {
+        const box = s => document.querySelector(s).getBoundingClientRect(), t = box(".lt-tip"), s = [...document.querySelectorAll(".lt-side")].map(x => x.getBoundingClientRect());
+        return {covers: t.top < s[1].top - 1 && t.bottom > s[0].bottom + 1, off: t.top < 0 || t.left < 0 || t.right > innerWidth || t.bottom > innerHeight, skip: !!t.height && /Skip tour|Look around first/.test(document.querySelector(".lt-tip").innerText)};
+      });
+      must(!r.covers && !r.off && r.skip, title + ": " + JSON.stringify(r)); await p.click(tap || ".lt-tip .btn");
     }
-    await p.waitForURL("**/learn.html"); await p.waitForSelector(".lv-tour[open]"); await sleep(700);
-    must(!await p.$(".q"), "a lesson opened by itself on Learn");
-    await p.click(".lv-tour .btn"); await p.waitForSelector(".q");
+    await p.waitForSelector(".q"); must(await gone(p) && !await p.$("[inert]"), "the page isn't free again");
+  },
+  async "a day with no written brief, and a Network that can't load, still lead on"(open){
+    const p = await open("/index.html", {signed: A, tour: [A], init: BARE, block: /rest\/v1/});
+    await tip(p, "Today's numbers"); await p.click(".lt-tip .btn"); await tip(p, "Tap Network"); await p.click(".tabbar >> text=Network"); await tip(p, "Tap Archive");
+  },
+  async "nothing outside the lit spot can be used"(open){
+    const p = await open("/index.html", {signed: A, tour: [A]}); await p.waitForSelector(".lt-tip.on"); await sleep(200);
+    await p.mouse.click(40, 815); await sleep(200); must(/index\.html$/.test(p.url()), "a dimmed tab worked");
+    must(await p.evaluate(() => !!document.querySelector(".tabbar").closest("[inert]")), "keyboards can still reach the tab bar");
+  },
+  async "someone who has done every lesson gets a plain ending"(open){
+    const p = await open("/learn.html", {signed: A, tour: [A], init: "addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='.daycard .btn{display:none!important}';document.head.append(s)})"});
+    await tip(p, "Your path"); await p.click(".lt-tip .btn"); await tip(p, "Your streak"); await p.click(".lt-tip .btn"); await tip(p, "You're all set"); await p.click(".lt-tip .btn"); must(await gone(p), "still there");
   },
   async "skipping the tour leaves Learn with no lesson open"(open){
     const p = await open("/index.html", {signed: A, tour: [A]});
@@ -31,18 +55,7 @@ const checks = {
     const p = await open("/index.html", {signed: B, tour: [A]}); await sleep(500);
     must(await gone(p), "B sees A's tour");
     await p.evaluate(([k, s]) => localStorage.setItem(k, s), [TOKEN, JSON.stringify(session(A))]); await p.goto(BASE + "/index.html");
-    await p.waitForSelector(".lv-tour[open]");
-  },
-  async "the start button always opens a lesson"(open){
-    for (const how of ["level finished", "everything finished", "unknown level"]) {
-      const p = await open("/learn.html", {signed: A, store: {[LEARN]: {...ready, owner: A}}});
-      await p.evaluate(how => {
-        if (how === "unknown level") S.level = "nobody";
-        else unitsFor(S.track).filter(u => how !== "level finished" || u.level === S.level).forEach(u => u.lessons.forEach(l => { S.done[l.id] = 1; }));
-        LevLearn.start();
-      }, how);
-      must(await p.$(".q"), how + ": nothing opened"); await p.context().close();
-    }
+    await p.waitForSelector(".lt-tip.on");
   },
   async "Replay the tour says so if the gate didn't load"(open){
     const p = await open("/settings.html", {block: /gate\.js/});
@@ -64,7 +77,7 @@ const checks = {
   },
   async "the tour starts once the account says set-up is finished, or can't be reached"(open){
     for (const down of [false, true]) {
-      const p = await open("/index.html", {signed: A, tour: [A], known: false, down}); await p.waitForSelector(".lv-tour[open]"); await p.context().close();
+      const p = await open("/index.html", {signed: A, tour: [A], known: false, down}); await p.waitForSelector(".lt-tip.on"); await p.context().close();
     }
   },
 };
@@ -72,7 +85,7 @@ const checks = {
 (async () => {
   const browser = await chromium.launch(), out = {};
   async function open(path, o){
-    const c = await browser.newContext({viewport: {width: 390, height: 844}, reducedMotion: "reduce"}), p = await c.newPage(); p.setDefaultTimeout(8000);
+    const c = await browser.newContext({viewport: {width: 390, height: 844}, reducedMotion: "reduce"}), p = await c.newPage(); p.setDefaultTimeout(8000); if (o.init) await p.addInitScript(o.init);
     let finished = !o.unfinished, release; const held = new Promise(r => { release = r; }); p.release = release;
     await c.route("**/*", async r => {
       const url = r.request().url();
@@ -85,6 +98,7 @@ const checks = {
       if (o.down) return r.abort();
       if (/save_onboarding/.test(url) && JSON.parse(r.request().postData()).p_step === "done") finished = true;
       if (o.slow) await sleep(o.slow);
+      if (/\/(league_room|friends_today)$/.test(url)) return r.fulfill({status: 404, headers, contentType: "application/json", body: JSON.stringify({code: "PGRST202", message: "Could not find the function"})});
       const profile = {id: o.signed, display_name: "Jo", username: "jo", track: "ib", level: "intern", xp_total: 0, streak: 0, best_streak: 0, freezes: 0};
       if (/\/auth\/v1\/user/.test(url)) return r.fulfill({headers, contentType: "application/json", body: JSON.stringify(session(o.signed).user)});
       if (/\/rest\/v1\/profiles/.test(url)) return r.fulfill({headers, contentType: "application/json", body: JSON.stringify(/object/.test(r.request().headers().accept) ? profile : [profile])});

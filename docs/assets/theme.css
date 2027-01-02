@@ -27,7 +27,7 @@
   --btn:#D4AF37; --on-btn:#0B0E14;               /* the main action */
   --ok:#10B981;
   --bad:#EF4444;
-  --glass:rgba(11,14,20,.88); --scrim:rgba(4,6,10,.72); --dim:rgba(4,6,10,.56);
+  --glass:rgba(11,14,20,.88); --scrim:rgba(4,6,10,.72); --dim:#04060A; --dim-o:.6; --tip:var(--card2);
   /* the light on landing and sign-in. Each list fades in many small steps, so there are no hard bands */
   --beam-hot:rgba(255,241,212,1) 0%,rgba(255,241,212,0.738) 19%,rgba(255,241,212,0.541) 34%,rgba(255,241,212,0.382) 47%,rgba(255,241,212,0.278) 56%,rgba(255,241,212,0.194) 65%,rgba(255,241,212,0.126) 73%,rgba(255,241,212,0.075) 80%,rgba(255,241,212,0.042) 86%,rgba(255,241,212,0.021) 91%,rgba(255,241,212,0.007) 96%,rgba(255,241,212,0) 100%;
   --beam-halo:rgba(226,178,74,0.62) 0%,rgba(226,178,74,0.458) 19%,rgba(226,178,74,0.335) 34%,rgba(226,178,74,0.237) 47%,rgba(226,178,74,0.172) 56%,rgba(226,178,74,0.12) 65%,rgba(226,178,74,0.078) 73%,rgba(226,178,74,0.046) 80%,rgba(226,178,74,0.026) 86%,rgba(226,178,74,0.013) 91%,rgba(226,178,74,0.004) 96%,rgba(226,178,74,0) 100%;
@@ -44,7 +44,7 @@
   --btn:#0A2540; --on-btn:#FFFFFF;
   --ok:#047857;
   --bad:#B91C1C;
-  --glass:rgba(255,255,255,.9); --scrim:rgba(10,37,64,.45); --dim:rgba(10,37,64,.45);
+  --glass:rgba(255,255,255,.9); --scrim:rgba(10,37,64,.45); --dim:#0A2540; --dim-o:.5; --tip:var(--bg);
   --lift:0 1px 2px rgba(10,37,64,.04),0 8px 24px rgba(10,37,64,.04);
   --beam-hot:rgba(186,140,20,0.9) 0%,rgba(186,140,20,0.664) 19%,rgba(186,140,20,0.487) 34%,rgba(186,140,20,0.344) 47%,rgba(186,140,20,0.25) 56%,rgba(186,140,20,0.175) 65%,rgba(186,140,20,0.113) 73%,rgba(186,140,20,0.068) 80%,rgba(186,140,20,0.038) 86%,rgba(186,140,20,0.019) 91%,rgba(186,140,20,0.006) 96%,rgba(186,140,20,0) 100%;
   --beam-halo:rgba(212,175,55,0.6) 0%,rgba(212,175,55,0.443) 19%,rgba(212,175,55,0.325) 34%,rgba(212,175,55,0.229) 47%,rgba(212,175,55,0.167) 56%,rgba(212,175,55,0.116) 65%,rgba(212,175,55,0.076) 73%,rgba(212,175,55,0.045) 80%,rgba(212,175,55,0.025) 86%,rgba(212,175,55,0.013) 91%,rgba(212,175,55,0.004) 96%,rgba(212,175,55,0) 100%;
@@ -239,18 +239,32 @@ html:active-view-transition-type(lv-back){--vx:-32px}
 .lv-stagger>*:nth-child(4){animation-delay:.12s}.lv-stagger>*:nth-child(5){animation-delay:.16s}
 .lv-stagger>*:nth-child(n+6){animation-delay:.2s}
 .skel{border-radius:16px;background:var(--card2);animation:lv-pulse 1.2s ease-in-out infinite}
-/* ---- the app tour (tour.js): the page dims, the tab it talks about stays lit, and one card says what it's for ---- */
-.touring{overflow:hidden}
-.touring body::after{content:"";position:fixed;inset:0;z-index:70;background:var(--dim)}
-.touring:has(.lv-tour[open]) body::after{display:none}
-.lv-tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:none;color:var(--ink)}
-.lv-tour::backdrop{background:none}
-.lt-light{position:absolute;left:calc(var(--x) - var(--w)/2);top:var(--y);width:var(--w);height:var(--h);border-radius:var(--r-in);box-shadow:0 0 0 200vmax var(--dim)}
-.lt-card{position:absolute;left:16px;right:16px;bottom:var(--b);max-width:448px;margin:0 auto;padding:24px;border-radius:var(--r);background:var(--card);box-shadow:var(--lift);animation:lv-in var(--mid) var(--ease) backwards}
-.lt-card::after{content:"";position:absolute;top:100%;left:clamp(24px,calc(var(--x) - max(16px,(100vw - 448px)/2)),calc(100% - 24px));margin-left:-8px;border:8px solid transparent;border-top-color:var(--card);border-bottom:0}
-.lt-card h2{margin:16px 0 8px;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.1;letter-spacing:-.01em;outline:none}
-.lt-card p{min-height:3em;margin:0 0 16px;color:var(--muted);line-height:1.5;text-wrap:pretty}
-.lt-card .lv-text{display:flex;margin:8px auto -8px}
+/* ---- the walkthrough (tour.js): dark sheets slide around one lit spot of the real page, and a small tip points at it ---- */
+.touring:not(.lt-long){overflow:hidden}
+.touring{--vx:0px!important}
+.touring body::after{content:"";position:fixed;inset:0;z-index:80;background:var(--dim);opacity:var(--dim-o)}
+.touring:has(.lv-tour) body::after{display:none}
+.lv-tour{position:fixed;inset:0;z-index:80;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;pointer-events:none}
+.lt-dim{position:absolute;inset:0;opacity:var(--dim-o)}   /* see-through as a whole, so the sheets can overlap without a darker patch */
+.lt-side{position:absolute;inset:0;background:var(--dim);pointer-events:auto;touch-action:none;will-change:transform}
+.lt-corner{position:absolute;left:0;top:0;width:13px;height:13px;background:radial-gradient(circle at var(--c),transparent 12px,var(--dim) 12.5px);will-change:transform}
+.c0{--c:100% 100%}.c1{--c:0 100%}.c2{--c:100% 0}.c3{--c:0 0}
+.lt-hold{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+.lt-tip{position:absolute;left:0;top:0;width:min(320px,calc(100vw - 32px));padding:16px 16px 12px;border-radius:var(--r);background:var(--tip);box-shadow:var(--lift);outline:none;opacity:0;will-change:transform,opacity}
+.lt-tip.on{opacity:1;pointer-events:auto;transition:opacity .2s ease}
+.lt-tip::after{content:"";position:absolute;left:var(--ax);top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--tip);border-bottom:0}
+.lt-tip.under::after{top:auto;bottom:100%;border-top:0;border-bottom:8px solid var(--tip)}
+.lt-tip h2{margin:0 0 4px;font-size:var(--t-lg);line-height:1.3}
+.lt-tip p{margin:0;color:var(--muted);line-height:1.5;text-wrap:pretty}
+.lt-tip .lv-seg i:not(.on){background:var(--line2)}
+.lt-tip .btn{width:auto;min-height:44px}
+.lt-acts{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px 0}
+.fade.touring .wrap{animation:lt-in .2s ease backwards}
+@keyframes lt-in{from{opacity:0}}
+/* between pages, the next one fades in over the last, tab bar and all, so the screen never dips to black */
+.touring .tabbar{view-transition-name:none}
+.touring::view-transition-old(root){animation:none;mix-blend-mode:normal}
+.touring::view-transition-new(root){animation:lt-in .24s ease both;mix-blend-mode:normal}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
