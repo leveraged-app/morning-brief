@@ -15,8 +15,8 @@ const tip = (p, title) => p.waitForFunction(t => { const h = document.querySelec
 const WALK = [["Tap the top story", ".st-h:visible >> nth=0"], ["What to say"], ["Tap Start", ".chk:visible .btn"], ["Pick an answer", ".chk:visible .opt >> nth=1"], ["Learn from every answer"], ["Tap Network", ".tabbar >> text=Network"],
   ["Your feed"], ["Tap League", "#tab-league"], ["This week's league"], ["Tap Clubs", "#tab-clubs"], ["Your clubs"], ["Tap Archive", ".tabbar >> text=Archive"],
   ["Tap a past brief", ".arow:not(.bare) >> nth=1"], ["That day's brief"], ["Tap Learn", ".tabbar >> text=Learn"], ["Your path"], ["Your streak"], ["Start your first lesson", ".daycard .btn"]];
-// no story and no Daily check, as on a day with no written brief
-const BARE = "addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='.story,.dcheck{display:none!important}';document.head.append(s)})";
+// no story and no Daily check: a day with no written brief, for someone whose Daily check is done or has nothing to ask
+const BARE = ".story,.dcheck{display:none!important}";
 
 const checks = {
   // (the real thing, from the last set-up question to the first lesson)
@@ -34,7 +34,7 @@ const checks = {
     await p.waitForSelector(".q"); must(await gone(p) && !await p.$("[inert]"), "the page isn't free again");
   },
   async "a day with no written brief, and a Network that can't load, still lead on"(open){
-    const p = await open("/index.html", {signed: A, tour: [A], init: BARE, block: /rest\/v1/});
+    const p = await open("/index.html", {signed: A, tour: [A], css: BARE, block: /rest\/v1/});
     await tip(p, "Today's numbers"); await p.click(".lt-tip .btn"); await tip(p, "Tap Network"); await p.click(".tabbar >> text=Network"); await tip(p, "Tap Archive");
   },
   async "nothing outside the lit spot can be used"(open){
@@ -43,7 +43,7 @@ const checks = {
     must(await p.evaluate(() => !!document.querySelector(".tabbar").closest("[inert]")), "keyboards can still reach the tab bar");
   },
   async "someone who has done every lesson gets a plain ending"(open){
-    const p = await open("/learn.html", {signed: A, tour: [A], init: "addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='.daycard .btn{display:none!important}';document.head.append(s)})"});
+    const p = await open("/learn.html", {signed: A, tour: [A], css: ".daycard .btn{display:none!important}"});
     await tip(p, "Your path"); await p.click(".lt-tip .btn"); await tip(p, "Your streak"); await p.click(".lt-tip .btn"); await tip(p, "You're all set"); await p.click(".lt-tip .btn"); must(await gone(p), "still there");
   },
   async "skipping the tour leaves Learn with no lesson open"(open){
@@ -85,12 +85,14 @@ const checks = {
 (async () => {
   const browser = await chromium.launch(), out = {};
   async function open(path, o){
-    const c = await browser.newContext({viewport: {width: 390, height: 844}, reducedMotion: "reduce"}), p = await c.newPage(); p.setDefaultTimeout(8000); if (o.init) await p.addInitScript(o.init);
+    const c = await browser.newContext({viewport: {width: 390, height: 844}, reducedMotion: "reduce"}), p = await c.newPage(); p.setDefaultTimeout(8000);
     let finished = !o.unfinished, release; const held = new Promise(r => { release = r; }); p.release = release;
     await c.route("**/*", async r => {
       const url = r.request().url();
       if (o.block && o.block.test(url)) return r.abort();
       if (o.stall && o.stall.test(url)) { await held; return r.continue(); }
+      // css goes into the page itself, so it applies before any script runs, however fast tour.js loads
+      if (o.css && url === BASE + path) { const page = await r.fetch(); return r.fulfill({response: page, body: (await page.text()).replace("</head>", `<style>${o.css}</style></head>`)}); }
       if (url.startsWith(BASE)) return r.continue();
       if (!/supabase\.co/.test(url)) return r.abort();
       const headers = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"};
