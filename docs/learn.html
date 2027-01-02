@@ -1114,9 +1114,11 @@ function finish(){
 }
 settleJoined();
 home();
-// The app tour (tour.js) ends here. Its button opens question 1 of the next lesson on this person's path
+// The app tour (tour.js) ends here. Its button opens question 1 of the next lesson on this person's path:
+// one at their level, or else the next one left anywhere on the path, or else the first one again. It always opens something
 window.LevLearn={first:()=>!Object.keys(S.done).length,
-  start(){ const u=unitsFor(S.track).find(x=>x.level===S.level&&x.lessons.some(l=>!S.done[l.id])); if(u) startLesson(u,u.lessons.find(l=>!S.done[l.id])); }};
+  start(){ const all=unitsFor(S.track), left=u=>u.lessons.some(l=>!S.done[l.id]), u=all.find(x=>x.level===S.level&&left(x))||all.find(left)||all[0];
+    startLesson(u,u.lessons.find(l=>!S.done[l.id])||u.lessons[0]); }};
 let synced=sbSync();
 // Coming back with the phone's Back button can show this page as it was: pick up what changed on the other pages
 addEventListener("pageshow",e=>{ if(e.persisted&&!inLesson&&!document.querySelector(".celebrate,.done-card")){ S=fresh(); settleJoined(); home(true); synced=sbSync(); } });

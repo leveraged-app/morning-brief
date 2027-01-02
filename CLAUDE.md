@@ -58,7 +58,8 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   `settings.html`, `terms.html`, `privacy.html` and `start.html` (Welcome, log in, create an account, the code and the set-up questions). Each is one file (HTML, CSS, JS) that also
   loads the shared `assets/theme.js` and `assets/theme.css` (colours, fonts, header, buttons, tab bar, motion).
   Shared files are loaded with a version (`theme.css?v=…`). **Whenever you change `theme.css`, `theme.js`, `ui.js`, `gate.js` or `tour.js`, change
-  that version in all six pages and in `ASSETS_VERSION` in `brief.py`**, or phones can mix a new page with an old saved file.
+  that version in all six pages and in `ASSETS_VERSION` in `brief.py`**, or phones can mix a new page with an old saved file. Then run `python brief.py --rebuild-site` and commit
+  `docs/`, so Today, Archive and the day pages match (a test checks this).
   Every page except Terms and Privacy also loads `assets/ui.js` (`LevUI`): `roll` (numbers that count up), `pill` (sliding tab
   indicator), `morph` (a panel that grows out of what was tapped), `swap` (icon morph), `reorder` (rows sliding to new
   places), `toast` (with Undo), `swipe` (drag a sheet closed), `day` and `ago` (human dates), and
@@ -134,7 +135,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   - `sessionStorage["lev-next"]` = the page to go back to after logging in.
   - `sessionStorage["lev-code"]` = the address a sign-in code went to and when, for that tab only.
   - `owner` in `leveraged-learn-v1` = the account the progress belongs to. Someone else's is put away in `leveraged-learn-v1:<their id>`, never deleted.
-  - Other keys: `lev-tour` (the tour is on, and for whom), `lev-setup` (set-up answers until finished), `lev-notice` (`from` = first day of the 14-day notice, `seen` = last day shown), `lev-ok` (the account whose set-up is known to be finished), `leveraged-theme`, `lev-start` (`seen` = the logo intro has played, `member` = someone has signed in here, so Log in opens first), `lev-join`, `lev-cheers-seen`, `lev-league-seen`, `lev-league-result`, `lev-leave`.
+  - Other keys: `lev-tour:<their id>` (the tour is on for that person), `lev-setup` (set-up answers until finished), `lev-notice` (`from` = first day of the 14-day notice, `seen` = last day shown), `lev-ok` (the account whose set-up is known to be finished), `leveraged-theme`, `lev-start` (`seen` = the logo intro has played, `member` = someone has signed in here, so Log in opens first), `lev-join`, `lev-cheers-seen`, `lev-league-seen`, `lev-league-result`, `lev-leave`.
 - **Network and Daily check** (`sql/03_network.sql`). Tables `league_weeks, league_tiers, league_seats, friend_streaks, nudges,
   profile_looks, daily_checks, action_counts` have RLS on and no direct access. Pages use only `league_room`, `friends_today`,
   `nudge`, `start_friend_streak`, `end_friend_streak`, `profile_look`, `save_look` and `finish_daily_check`; `lev_*` are private helpers.
@@ -374,7 +375,7 @@ crossfades.
   (payment provider) in the same task. Never store card details ourselves; use the payment provider's checkout.
 
 ## Before you finish a task
-0. Run `python -m unittest discover tests` (free, nothing is sent).
+0. Run `python -m unittest discover tests` (free, nothing is sent). `test_tour.py` plays set-up and the tour in a real browser, and is skipped where Playwright isn't installed: say so if it was.
 1. Build with `python brief.py --demo --site --no-email` (or `--rebuild-site`) and open the pages
    you changed in a headless browser at 390 × 844. Check the browser console for errors, and
    click through what you changed.

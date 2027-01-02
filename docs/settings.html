@@ -151,7 +151,7 @@ document.getElementById("back").addEventListener("click", (ev) => {
   try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { ev.preventDefault(); history.back(); } } catch (e) {}
 });
 
-document.getElementById("tour").addEventListener("click", () => { if (LevGate.tour()) location.href = "index.html"; else toast("Couldn't start the tour"); });
+document.getElementById("tour").addEventListener("click", () => { if (window.LevGate && LevGate.tour()) location.href = "index.html"; else toast("Couldn't start the tour"); });
 
 // A row of choices with one pill that slides to the chosen one. desc: the line underneath that explains it
 const pills = {};

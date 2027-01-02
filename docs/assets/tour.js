@@ -5,7 +5,7 @@
     ["network","Network","Climb a weekly league, follow friends and join clubs."],
     ["archive","Archive","Catch up on past briefs and see how stocks moved each day."],
     ["learn","Learn","Do one 5-question lesson a day to build your streak."]];
-  var KEY="lev-tour", root=document.documentElement, page=(location.pathname.split("/").pop()||"index.html").replace(".html","");
+  var KEY=document.currentScript.dataset.key, root=document.documentElement, page=(location.pathname.split("/").pop()||"index.html").replace(".html","");
   var at=STEPS.findIndex(function(s){ return s[0]===page; }), last=at===STEPS.length-1, d=null, on=true;
   function saved(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
   function el(tag,cls,text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text) n.textContent=text; return n; }
@@ -18,7 +18,7 @@
     s.setProperty("--x",r.left+r.width/2+"px"); s.setProperty("--y",r.top+"px"); s.setProperty("--w",r.width+"px"); s.setProperty("--h",r.height+"px"); s.setProperty("--b",Math.max(innerHeight,h)-bar.top+16+"px");
   }
   function show(){
-    if(d||!on) return;
+    if(d||!on||!root.classList.contains("touring")) return;   // gate.js gave the page back because this took too long
     var s=STEPS[at], first=last&&window.LevLearn&&LevLearn.first(), card=el("div","lt-card"), bar=el("div","lv-seg"), h=el("h2","",s[1]), go=el("button","btn",first?"Start your first lesson":last?"Done":"Next");
     d=el("dialog","lv-tour"); d.setAttribute("aria-labelledby","lt-t"); d.setAttribute("aria-describedby","lt-d");
     bar.setAttribute("role","img"); bar.setAttribute("aria-label","Step "+(at+1)+" of "+STEPS.length);

@@ -64,17 +64,23 @@ class Pages(unittest.TestCase):
 
 
     def test_setup_never_answers_for_people(self):
-        """Nothing is ticked before a tap, the button waits for an answer, and no lesson opens by itself."""
+        """Nothing is ticked before a tap. test_tour.py plays set-up through and checks that no lesson opens by itself."""
         text = self.html("start")
         self.assertIn('aim: kept.aim || d.aim || ""', text)
         self.assertIn('level: kept.level || d.level || ""', text)
-        self.assertNotIn("#first", text + self.html("learn"))
 
     def test_tour_points_at_real_tabs(self):
         steps = re.findall(r'\["(\w+)","(\w+)","[^"]+\."\]', (DOCS / "assets/tour.js").read_text())
         self.assertEqual([s[0] for s in steps], ["index", "network", "archive", "learn"])
         for name, label in steps:
             self.assertRegex(self.html("settings"), rf'<a href="{name}\.html">.*</svg>{label}</a>')
+
+
+    def test_every_page_asks_for_the_same_shared_files(self):
+        """Old and new versions of the shared files must never mix. After a change: python brief.py --rebuild-site, and commit docs/."""
+        for page in sorted(DOCS.rglob("*.html")):
+            versions = set(re.findall(r"assets/\w+\.(?:js|css)\?v=(\w+)", page.read_text(encoding="utf-8")))
+            self.assertEqual(versions, {brief.ASSETS_VERSION}, page.relative_to(DOCS))
 
 
 if __name__ == "__main__":
