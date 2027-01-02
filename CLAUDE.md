@@ -106,7 +106,8 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
 - **Sign-in page** is `start.html`, the only place people log in or join. `?login` opens Log in, `?save` opens Create account and `?join=CODE` keeps a club invite. "Log in" never makes an
   account (`shouldCreateUser: false`), because only "Create account" asks for 16+ and the Terms. Google shows only when it is on in Supabase, and never inside TikTok or Instagram.
 - **Welcome** is the first view in `start.html`: a phone playing through Today, a lesson and the league (`PARTS`, with made-up numbers). If those screens change
-  their look, update it. Captions may only promise what the app does today. Google's "G" and button colours are Google's own, the one place a page has hex codes.
+  their look, update it. Captions may only promise what the app does today. Its first frame (`#still`) is written in the page itself, finished and visible,
+  so it shows even if scripts, storage or motion fail; the script only adds movement. Never hide it by default, and never size it with `height:100%` (Safari before 26.1 made it 0 tall: pin it with `inset:0`). Log in has a "See how it works" link to it. Google's "G" and button colours are Google's own, the one place a page has hex codes.
 - **Set-up questions** are also in `start.html` (`FLOW`): `name, track, level, school, club`, one per screen, then `learn.html#first` opens question 1 of the first lesson.
   `signedIn()` picks where to resume. `name` shows only when the 16+/Terms box hasn't been ticked (Google joiners). Answers save on the device first (`lev-setup`) and on the
   account in the background (`save_onboarding`). There is no daily goal: `GOAL` is a fixed number the page sends because `sql/04` needs one before it makes a profile. Private Equity and Sales & Trading use `ib` and `markets` lessons until they have their own (`LESSONS_FOR`, and the same rule in the SQL).
