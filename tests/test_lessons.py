@@ -31,6 +31,15 @@ class Lessons(unittest.TestCase):
                         self.assertIsNotNone(before, q["id"])
                         self.assertTrue(q.get("extra") or not before.get("extra"), q["id"])
 
+    def test_explanations_never_point_at_a_position(self):
+        """The app shuffles the answers, so "the first case" would point at the wrong one."""
+        where = re.compile(r"\b(?:the (?:first|second|third|fourth|last|top|bottom) (?:one|two|three|case|option|answer|choice)s?"
+                           r"|(?:option|answer|choice) [A-D1-4])\b", re.I)
+        for q in (q for unit in UNITS for lesson in unit["lessons"] for q in lesson["questions"]):
+            found = where.search(f"{q.get('exp') or ''} {q.get('hint') or ''}")
+            if q["id"] != "UA1-2.3":  # "the first two" there means the formula it has just written out
+                self.assertIsNone(found, f"{q['id']}: {found and found.group()}")
+
     def test_questions_are_valid(self):
         seen = set()
         for unit in UNITS:
