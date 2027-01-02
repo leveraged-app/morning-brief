@@ -4,7 +4,8 @@ import re
 import unittest
 from pathlib import Path
 
-HTML = (Path(__file__).resolve().parent.parent / "docs" / "learn.html").read_text(encoding="utf-8")
+DOCS = Path(__file__).resolve().parent.parent / "docs"
+HTML = (DOCS / "learn.html").read_text(encoding="utf-8")
 UNITS = json.loads(re.search(r"^const DATA = (.*?);?$", HTML, re.M).group(1))
 SIZE = int(re.search(r"const LESSON_SIZE=(\d+)", HTML).group(1))
 
@@ -29,6 +30,63 @@ class Lessons(unittest.TestCase):
                     if q.get("follows"):
                         self.assertIsNotNone(before, q["id"])
                         self.assertTrue(q.get("extra") or not before.get("extra"), q["id"])
+
+    def test_questions_are_valid(self):
+        seen = set()
+        for unit in UNITS:
+            for lesson in unit["lessons"]:
+                for q in lesson["questions"]:
+                    with self.subTest(q["id"]):
+                        self.assertNotIn(q["id"], seen)
+                        seen.add(q["id"])
+                        self.assertTrue(q["step"] and q["q"] and q["exp"])
+                        kind = q.get("type")
+                        if kind is None and q.get("options"):
+                            self.assertEqual(len(set(q["options"])), 4)
+                            self.assertIn(q["answer"], range(4))
+                        elif kind == "tf":
+                            self.assertIsInstance(q["answer"], bool)
+                        elif kind == "fill":
+                            self.assertEqual(q["text"].count("___"), len(q["answer"]))
+                            self.assertEqual(len(set(q["bank"])), len(q["bank"]))
+                            self.assertLessEqual(set(q["answer"]), set(q["bank"]))
+                            self.assertIn(len(q["bank"]) - len(q["answer"]), (2, 3))
+                        elif kind == "match":
+                            self.assertIn(len(q["pairs"]), (3, 4))
+                            for side in zip(*q["pairs"]):
+                                self.assertEqual(len(set(side)), len(side))
+                        elif kind == "order":
+                            self.assertIn(len(set(q["items"])), (3, 4, 5))
+                        elif kind == "sort":
+                            self.assertIn(len(q["buckets"]), (2, 3))
+                            self.assertLessEqual(len(q["items"]), 6)
+                            self.assertEqual({i[1] for i in q["items"]}, set(range(len(q["buckets"]))))
+                        else:
+                            self.assertIsNone(kind)   # "Say it out loud"
+
+    def test_private_equity_and_sales_trading(self):
+        network = (DOCS / "network.html").read_text(encoding="utf-8")
+        titles = json.loads(re.search(r"^const LESSONS = (\{.*?\});?$", network, re.M).group(1))
+        settings = (DOCS / "settings.html").read_text(encoding="utf-8")
+        for track, name in (("pe", "Private Equity"), ("st", "Sales & Trading")):
+            for page in (HTML, settings, network):
+                self.assertRegex(page, rf'\b{track}: ?(\{{name:)?"{name}"')
+            mine = [u for u in UNITS if u["track"] == track]
+            self.assertEqual({u["level"] for u in mine}, {"intern", "analyst", "partner"})
+            self.assertEqual(sum(len(u["lessons"]) for u in mine), 12)
+            for unit in mine:
+                for lesson in unit["lessons"]:
+                    self.assertEqual(len(lesson["questions"]), SIZE, lesson["id"])
+                    self.assertRegex(HTML, rf'(?m)^{lesson["id"]}:"', "needs a line in GUIDE")
+                    self.assertEqual(titles.get(lesson["id"]), {"t": lesson["title"], "u": unit["title"]})
+                    for q in lesson["questions"]:
+                        self.assertRegex(q["source"]["url"], r"^https://[\w.-]+/", q["id"])
+                        self.assertTrue(q["source"]["fact"], q["id"])
+
+    def test_shared_units_name_real_tracks(self):
+        tracks = {u["track"] for u in UNITS}
+        for unit in UNITS:
+            self.assertLessEqual(set(unit.get("also", [])), tracks - {"core", unit["track"]}, unit["unit"])
 
     def test_no_daily_goal_to_pick(self):
         for name in ["learn", "settings", "privacy", "terms"]:

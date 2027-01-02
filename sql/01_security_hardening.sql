@@ -112,7 +112,7 @@ begin
     ('profiles','username','lev_username', 'username ~ ''^[a-z0-9_]{3,20}$'''),
     ('profiles','school','lev_school', format('char_length(school) <= 80 and school !~ %L', bad)),
     ('profiles','club','lev_club', format('char_length(club) <= 80 and club !~ %L', bad)),
-    ('profiles','track','lev_track', 'track in (''ib'',''consulting'',''accounting'',''markets'')'),
+    ('profiles','track','lev_track', 'track in (''ib'',''pe'',''st'',''consulting'',''accounting'',''markets'')'),
     ('profiles','level','lev_level', 'level in (''intern'',''analyst'',''partner'')'),
     ('clubs','name','lev_name', format('char_length(btrim(name)) between 2 and 40 and name !~ %L', bad)),
     ('user_progress','done','lev_done', 'octet_length(done::text) <= 200000'),

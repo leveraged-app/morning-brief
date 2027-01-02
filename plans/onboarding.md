@@ -114,7 +114,7 @@ resumes at the same step.
   first lesson. Back from the first one signs out and returns to Welcome. Answers already on the phone are skipped.
 - "Log in" and "Create account" are separate views. Create account asks for name, email and the 16+/Terms box together, so screen 4 is gone.
 - There are six tracks: Investment Banking, Private Equity, Sales & Trading, Consulting, Accounting and Equity Research. Private Equity and
-  Sales & Trading say "Lessons coming soon" until their lessons are added.
+  Sales & Trading have their own lessons: 12 each, 5 questions per lesson. Sales & Trading also shows three Markets units it builds on.
 
 **Changed January 2, 2027, by Jack:**
 - **No daily goal.** The target is one lesson a day for everyone, and that is also what keeps the streak. XP is for leagues and badges.
