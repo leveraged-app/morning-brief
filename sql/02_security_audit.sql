@@ -8,8 +8,15 @@ with tables as (
   where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')
 ), functions as (
   select p.oid, p.proname::text as name, p.oid::regprocedure::text as sig, p.prosecdef as definer, p.prosrc as src,
-         p.prorettype = 'trigger'::regtype as is_trigger, pg_get_functiondef(p.oid) as def,
-         exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%') as fixed_path
+         p.prorettype in ('trigger'::regtype, 'event_trigger'::regtype) as is_trigger, pg_get_functiondef(p.oid) as def,
+         exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%') as fixed_path,
+         -- The functions the pages call. Everything else is an internal helper. Keep the same list in 07_xp_limits_and_helpers.sql
+         p.proname = any (array['award_xp','league_week','school_week','friends_list','friends_feed','react','my_cheers','profile_card','create_club',
+           'join_club','leave_club','my_clubs','club_leaderboard','delete_my_account','league_room','friends_today','nudge','start_friend_streak',
+           'end_friend_streak','profile_look','save_look','finish_daily_check','onboarding_state','save_onboarding','club_by_code','is_admin']) as for_app,
+         -- A table rule, check or default runs as the person using the table, so they must be able to run its function
+         exists (select 1 from pg_depend d where d.refclassid = 'pg_proc'::regclass and d.refobjid = p.oid
+                   and d.classid in ('pg_policy'::regclass, 'pg_constraint'::regclass, 'pg_attrdef'::regclass, 'pg_rewrite'::regclass)) as in_rule
   from pg_proc p
   where p.pronamespace = 'public'::regnamespace and p.prokind = 'f'
     and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')
@@ -34,8 +41,13 @@ with tables as (
   select 'FIX', 'Signed-out visitors can run this privileged function', sig, '' from functions
   where definer and not is_trigger and has_function_privilege('anon', oid, 'execute')
   union all
-  select 'FIX', 'People can score market calls themselves', sig, '' from functions
-  where name = 'resolve_market_calls' and has_function_privilege('authenticated', oid, 'execute')
+  select 'FIX', 'People can run an internal helper', sig,
+         'Run 07_xp_limits_and_helpers.sql again. If the pages call this function, add it to the list in both files' from functions
+  where not for_app and not is_trigger
+    and (has_function_privilege('anon', oid, 'execute') or (has_function_privilege('authenticated', oid, 'execute') and not in_rule))
+  union all
+  select 'REVIEW', 'Signed-in people can run a helper that a table rule needs', sig, 'Check what it gives back' from functions
+  where not for_app and not is_trigger and in_rule and has_function_privilege('authenticated', oid, 'execute')
   union all
   select 'FIX', 'Privileged function without a fixed search path', sig, '' from functions where definer and not fixed_path
   union all

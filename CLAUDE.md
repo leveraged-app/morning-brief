@@ -100,8 +100,14 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     Never weaken security rules.
 - **Database SQL** is in `sql/`: `01_security_hardening.sql` (safe to run twice), `02_security_audit.sql`
   (read-only report), `03_network.sql` (safe to run twice; see "Network and Daily check")
-  `04_onboarding.sql`, `05_close_profile_insert.sql` and `06_pe_st_tracks.sql` (all safe to run twice; see "Set-up questions"). After any database change, Jack runs the audit again. A future admin page must check
+  `04_onboarding.sql`, `05_close_profile_insert.sql` and `06_pe_st_tracks.sql` (all safe to run twice; see "Set-up questions"),
+  and `07_xp_limits_and_helpers.sql` (safe to run twice; run it after any re-run of `03`). After any database change, Jack runs the audit again. A future admin page must check
   `is_admin()` inside its database functions.
+  - **XP limits** (`sql/07`): `award_xp` takes only a lesson id or `import`. Each lesson pays once a day, and a day pays up to 600 XP from lessons. `import` works only while the
+    account has no XP. Over a limit it adds nothing and gives no error, and Learn's finish screen says so. The Daily check pays only through `finish_daily_check`. New lesson ids must look like
+    `uIB1l2`. The original `award_xp`, `league_week` and `school_week` live on as `lev_…` helpers that the app can't call.
+  - **Internal helpers** can't be run by anyone using the app. A new function for the pages must be added to the list in both `sql/07` and `sql/02`, or the audit reports FIX
+    (`tests/test_sql.py` checks the lists against the pages).
 - **supabase-js** is self-hosted in `docs/vendor/` with the version in the file name. Dependabot can't see it: to
   update, copy `dist/umd/supabase.js` from the npm package and change the `<script>` tag in all three pages.
 - **Sign-in emails** are in `emails/` (subjects and rules in its README). Jack pastes them into Supabase by hand, so say so whenever they change.
