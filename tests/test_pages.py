@@ -69,6 +69,29 @@ class Pages(unittest.TestCase):
         self.assertIn('aim: kept.aim || d.aim || ""', text)
         self.assertIn('level: kept.level || d.level || ""', text)
 
+    def test_schools(self):
+        """The file tools/build_schools.py makes: no repeats, and every name fits the database's rule"""
+        import json
+        data = json.loads((DOCS / "assets/schools.json").read_text(encoding="utf-8"))
+        rows = data["top"] + data["list"]
+        names = [r[0] for r in rows]
+        self.assertGreater(len(names), 4000)
+        self.assertEqual(len(names), len(set(names)))
+        for row in rows:
+            self.assertRegex(row[0], r"^[^<>]{2,80}$")
+            self.assertLess(row[1], len(data["places"]))
+        for name in ["Wilfrid Laurier (Lazaridis)", "Simon Fraser University", "Seneca College", "Harvard University"]:
+            self.assertIn(name, names)
+
+    def test_welcome_never_stands_still(self):
+        """Jack's rule: nothing on Welcome waits longer than about 1.5 seconds, counting from the last step of each part"""
+        script = self.html("start").split("const STILL")[1].split("// ---------- Log in, and Create account")[0]
+        part = int(re.search(r"PART_MS = (\d+)", script).group(1))
+        for steps in re.findall(r"steps: \[([\d, ]+)\]", script):
+            at = [0] + [int(x) for x in steps.split(",")]
+            self.assertLessEqual(max(b - a for a, b in zip(at, at[1:])), 1500)
+            self.assertLessEqual(part - at[-1] - 500, 1500)   # a step moves for half a second
+
     def test_tour_points_at_real_tabs(self):
         text = (DOCS / "assets/tour.js").read_text()
         self.assertIn('ORDER=["index","network","archive","learn"]', text)

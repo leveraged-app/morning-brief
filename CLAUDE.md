@@ -100,18 +100,19 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     Never weaken security rules.
 - **Database SQL** is in `sql/`: `01_security_hardening.sql` (safe to run twice), `02_security_audit.sql`
   (read-only report), `03_network.sql` (safe to run twice; see "Network and Daily check")
-  `04_onboarding.sql`, `05_close_profile_insert.sql` and `06_pe_st_tracks.sql` (all safe to run twice; see "Set-up questions"). After any database change, Jack runs the audit again. A future admin page must check
+  `04_onboarding.sql`, `05_close_profile_insert.sql`, `06_pe_st_tracks.sql` and `08_usernames.sql` (all safe to run twice; see "Set-up questions"). After any database change, Jack runs the audit again. A future admin page must check
   `is_admin()` inside its database functions.
 - **supabase-js** is self-hosted in `docs/vendor/` with the version in the file name. Dependabot can't see it: to
   update, copy `dist/umd/supabase.js` from the npm package and change the `<script>` tag in all three pages.
 - **Sign-in emails** are in `emails/` (subjects and rules in its README). Jack pastes them into Supabase by hand, so say so whenever they change.
-- **Sign-in page** is `start.html`, the only place people log in or join. `?login` opens Log in, `?save` opens Create account and `?join=CODE` keeps a club invite. "Log in" never makes an
+  Outlook blocks pictures, so the header is live gold text on obsidian and the bull is only a background picture: blocked, it leaves no grey box.
+- **Sign-in page** is `start.html`, the only place people log in or join. `?login` opens Log in, `?save` opens Create account and `?join=CODE` keeps a club invite, which opens Network's "Join with a code" once set-up is done (the tour then waits on Today). Set-up itself never asks about clubs. "Log in" never makes an
   account (`shouldCreateUser: false`), because only "Create account" asks for 16+ and the Terms. Google shows only when it is on in Supabase, and never inside TikTok or Instagram.
 - **Welcome** is the first view in `start.html`: a phone playing through Today, a lesson and the league (`PARTS`, with made-up numbers). If those screens change
   their look, update it. Captions may only promise what the app does today. Its first frame (`#still`) is written in the page itself, finished and visible,
   so it shows even if scripts, storage or motion fail; the script only adds movement. Never hide it by default, and never size it with `height:100%` (Safari before 26.1 made it 0 tall: pin it with `inset:0`). Log in has a "See how it works" link to it. **Its motion is transform and opacity only**
-  (a test checks this). Each part is drawn finished; `.b1`, `.b2`, `.b3` mean a step hasn't happened yet, and taking one off plays it. Parts cross-fade over .45s (Jack's choice, longer than the usual 300 ms) and are reset only while out of sight. Google's "G" and button colours are Google's own, the one place a page has hex codes.
-- **Set-up questions** are also in `start.html` (`FLOW`): `name, track, level, school, club`, one per screen, then the app tour.
+  (a test checks this). Each part is drawn finished; `.b1`, `.b2`, `.b3` mean a step hasn't happened yet, and taking one off plays it. Nothing stands still for longer than about 1.5 seconds (Jack's rule, tested): add a small movement or move on sooner. Parts cross-fade over .45s (Jack's choice, longer than the usual 300 ms) and are reset only while out of sight. Google's "G" and button colours are Google's own, the one place a page has hex codes.
+- **Set-up questions** are also in `start.html` (`FLOW`): `name, username, track, level, school`, one per screen, then the app tour.
   Nothing is picked until they tap a row, and only the one main button moves on. It keeps the same place on every step (`.a-f`) and is greyed out until there is an answer. Never pre-tick an answer
   from anywhere but set-up itself.
   `signedIn()` picks where to resume. `name` shows only when the 16+/Terms box hasn't been ticked (Google joiners). Answers save on the device first (`lev-setup`) and on the
@@ -123,6 +124,11 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   - `assets/gate.js` is in the head of every page except Terms, Privacy and `start.html`, which stay open. New visitors go to Welcome, members who are signed out go to Log in (then back to the page they
     opened), and anyone with unfinished set-up carries on. It asks the account once per phone (`lev-ok`) and never blocks a signed-in person if the account can't be reached. People with progress but no
     account get the 14-day notice. It isn't a security lock: the site's files are public.
+  - `sql/08_usernames.sql` lets people pick their username: `username_available`, `choose_username` and a rule that no two people can have the same one, whatever the
+    capitals. Until it is run, the page skips that step and a username is made from the name, as before. Run it after any re-run of `04` or `07`.
+  - **Schools** are in `assets/schools.json` (about 50 KB to download), read by `LevUI.schools()` only when someone reaches that step or Network's school box. `python tools/build_schools.py`
+    makes it (free, about once a year) from two official lists: the US Department of Education's IPEDS file HD2024 (nces.ed.gov) and the Directory of Educational
+    Institutions in Canada (cicic.ca), both fetched January 2, 2027. Never edit it by hand, and never rename a school in `TOP`: people have those on their profiles.
   - School is optional. Network's Schools tab lets people add one later, and hides people without one from the rankings.
 - **App tour** (`assets/tour.js`, loaded by `gate.js` only while a tour is on): a walkthrough of the real pages, in the order Today, Network, Archive (and one past brief), Learn. Everything is dimmed
   except one lit spot, a small tip beside it says what it is in one plain sentence, and most steps move on when they **tap the real thing** ("Next" only where there is nothing to tap). Steps are in

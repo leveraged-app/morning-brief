@@ -20,5 +20,8 @@ the new version into Supabase by hand.
 - "10 minutes" must match **Email OTP expiration** in Supabase (600 seconds) and `CODE_MINUTES` in `docs/start.html`.
 - Tables and inline styles only. Outlook and Gmail ignore or strip much of the rest, and HTML comments may be removed.
 - Don't put spaces inside the code. The gaps are `letter-spacing`, so it still copies as six digits.
-- The logo is `docs/assets/apple-touch-icon.png` on the live site. If the site moves to a new address, change it in both files.
-- One image, no tracking, no emoji. The link comes out when onboarding (step 2) goes live.
+- The header must look finished with pictures blocked, which is how Outlook shows them by default. So "Leveraged" is real text on a dark
+  band, and the bull is a background picture at its right-hand end. Never use `<img>` for it: a blocked one leaves a grey box. Outlook's
+  older Windows app never shows background pictures, so it always gets the band and the name.
+- The bull is `docs/assets/apple-touch-icon.png` on the live site. If the site moves to a new address, change it in both places in both files.
+- One picture, no tracking, no emoji. The link comes out when onboarding (step 2) goes live.

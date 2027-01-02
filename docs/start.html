@@ -28,10 +28,10 @@ try { if (/[#&?](error|access_token|code|login|save)\b/.test(location.href) || l
 addEventListener("load", () => document.documentElement.classList.remove("past"));
 setTimeout(() => document.documentElement.classList.remove("intro"), 3000);
 </script>
-<script src="assets/theme.js?v=20270102c"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20270102c">
-<script src="assets/ui.js?v=20270102c"></script>
-<script src="assets/gate.js?v=20270102c"></script>
+<script src="assets/theme.js?v=20270102d"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102d">
+<script src="assets/ui.js?v=20270102d"></script>
+<script src="assets/gate.js?v=20270102d"></script>
 <style>
 /* Colours, buttons, the headline, the light and the card live in assets/theme.css */
 .appbar{justify-content:flex-start;gap:8px;margin:0 0 8px}
@@ -50,6 +50,7 @@ setTimeout(() => document.documentElement.classList.remove("intro"), 3000);
 .input:focus{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:0}
 .input:-webkit-autofill{-webkit-text-fill-color:var(--ink);box-shadow:inset 0 0 0 99px var(--bg)}
 .help{font-size:var(--t-sm);color:var(--muted)}
+.free svg{color:var(--ok)}
 /* what went wrong, in words, under the thing to fix */
 .bad{display:flex;gap:8px;font-size:var(--t-sm);font-weight:600}
 .bad svg,.msg svg{flex:none;width:20px;height:20px}
@@ -109,6 +110,10 @@ setTimeout(() => document.documentElement.classList.remove("intro"), 3000);
 .big .nm{height:1.25em;margin-bottom:-.25em}
 .big{font-family:var(--font-display);font-weight:var(--w-display);font-size:48px;line-height:1;letter-spacing:-.01em}
 .quiet{font-size:var(--t-sm);color:var(--muted);font-variant-numeric:tabular-nums}
+/* a fingertip: it lands just before the thing under it changes, then lifts off */
+.tap{position:absolute;right:16px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:var(--ink);opacity:0}
+.scr .tap{transition-duration:.25s}.tap.at2:is(.b2 *),.tap.at1:is(.b1 *){transform:scale(1.6)}
+.tap.at2:is(.b3:not(.b2) *),.tap.at1:is(.b2:not(.b1) *){opacity:.4}
 /* part 1, Today */
 .d-c{display:flex;gap:16px;align-items:baseline;margin-top:4px}
 .d-c b{font-variant-numeric:tabular-nums}.d-c i{font-style:normal;color:var(--ok)}
@@ -119,19 +124,20 @@ setTimeout(() => document.documentElement.classList.remove("intro"), 3000);
 .d-g .win{height:100%;overflow:hidden}.d-g .win,.d-g .win svg{transition-duration:.9s}
 .b1 .d-g .win{transform:translateX(-100%)}.b1 .d-g .win svg{transform:translateX(100%)}.b1 .d-g .dot{opacity:0}
 /* the story opens: its second line fades in as the stories below make room. --h is that line's height */
-.d-s .quiet{transition-delay:.1s}.b2 .d-s .quiet{opacity:0}
-.b2 .d-ms{transform:translateY(calc(-1*var(--h,24px)))}
+.d-s .quiet{transition-delay:.1s}.b3 .d-s .quiet{opacity:0}
+.b3 .d-ms{transform:translateY(calc(-1*var(--h,24px)))}
+.d-s{position:relative}.d-s .tap{top:12px}
 .d-s .quiet{display:block;padding-top:4px}
 /* part 2, a lesson */
 .d-q{margin:24px 0 16px!important;font-size:var(--t-lg);font-weight:600;line-height:1.3;text-wrap:balance}
-.lv-bar .d-b{width:100%;background:var(--ink);transform:translateX(-20%)}.b2 .d-b{transform:translateX(-40%)}
+.lv-bar .d-b{width:100%;background:var(--ink);transform:translateX(-20%)}.b3 .d-b{transform:translateX(-40%)}
 .d-o{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:8px;padding:0 16px;border-radius:var(--r-in);background:var(--card)}
 .d-o i{position:absolute;inset:0;border-radius:inherit;background:var(--card2)}.d-o i+i{border:1px solid var(--ink);opacity:0}
-.b1 .d-o i{opacity:0}.b2:not(.b1) .d-o i+i{opacity:1}
+.b2 .d-o i{opacity:0}.b3:not(.b2) .d-o i+i{opacity:1}
 .d-o span,.d-o svg{position:relative}.d-o .tw>*{transform:none!important}
-.d-o svg,.d-f svg{width:20px;height:20px;color:var(--ok)}.b2 .d-o svg{opacity:0}
+.d-o svg,.d-f svg{width:20px;height:20px;color:var(--ok)}.b3 .d-o svg{opacity:0}
 .d-f{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:16px;background:var(--card2)}
-.b2 .d-f{transform:translateY(100%)}
+.b3 .d-f{transform:translateY(100%)}
 .d-f b{display:flex;align-items:center;gap:8px;font-size:var(--t-lg)}
 .d-x{width:112px;height:32px;line-height:32px;text-align:right;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-xl);color:var(--accent)}
 /* part 3, streak and league */
@@ -177,8 +183,7 @@ setTimeout(() => document.documentElement.classList.remove("intro"), 3000);
 .ring svg{width:16px;height:16px;stroke-width:3;opacity:0}
 .pick input:checked~.ring{border-color:var(--ink);background:var(--ink)}.pick input:checked~.ring svg{opacity:1}
 .find .pick{min-height:56px}.find>div:empty{display:none}
-#q.lv-panel>.agree,#q.lv-panel>.field:has(+:empty){margin-bottom:0}
-.code6{padding:0 16px;font-size:var(--t-lg);text-transform:uppercase}
+#q.lv-panel>.agree,#q.lv-panel>.field:is(:last-child,:has(+:empty)){margin-bottom:0}
 .wait{display:grid;place-items:center;min-height:40svh}
 .how{flex-basis:100%;text-align:center}
 #swap{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 8px;margin:8px 0 0;font-size:var(--t-sm);color:var(--muted)}
@@ -295,6 +300,7 @@ const ICON = {
   mail: line('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 8l9 6 9-6"/>'),
   alert: line('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/>'),
   check: line('<circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.700 2.700L16 9.500"/>'),
+  at: line('<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>'),
   // Google's own logo in its own colours. Their rules don't allow it to be redrawn or recoloured
   google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>'
 };
@@ -315,20 +321,23 @@ function noteCode(c){ lastCode = c; try { if (c) sessionStorage.setItem(CODE_KEY
 // ---------- moving between screens ----------
 // The phone's own Back button and the arrow do the same thing
 let view = "", step = 0;
-const FLOW = ["name", "track", "level", "school", "club"];   // the set-up questions, in order
+const FLOW = ["name", "username", "track", "level", "school"];   // the set-up questions, in order
 const ORDER = {welcome:0, login:1, create:2, code:3}; FLOW.forEach((v, i) => { ORDER[v] = i + 4; });
-function go(v, how){
+function go(v, how, message){
   if (!how) { step++; history.pushState({v, step}, ""); } else if (how === "replace") history.replaceState({v, step}, "");
-  draw(v);
+  draw(v, message);
 }
 addEventListener("popstate", ev => { const s = ev.state; if (!s) return; step = s.step;
   if (user && !FLOW.includes(s.v)) return earlier();   // signed in, so Back goes through the questions, not the sign-in screens
   go(!user && FLOW.includes(s.v) ? "login" : s.v === "code" && !codeSent() ? "login" : s.v, "pop"); });
 $("back").addEventListener("click", () => { if (step > 0) history.back(); else if (user) earlier(); else { const c = codeSent(); go(view === "code" ? c && c.from === "create" ? "create" : "login" : "welcome", "replace"); } });
 
+// The question next to this one: 1 for the one after it, -1 for the one before. Until sql/08 has been run nobody can pick a username, so that step is left out
+let noNames = false;
+function beside(v, by){ const i = FLOW.indexOf(v) + by; return noNames && FLOW[i] === "username" ? FLOW[i + by] : FLOW[i]; }
 // The question before this one. Before the first one is Welcome, which means signing out
 async function earlier(){
-  const i = FLOW.indexOf(view); if (i > 0) return go(FLOW[i - 1], "replace");
+  const to = beside(view, -1); if (to) return go(to, "replace");
   user = null; for (const k in picked) delete picked[k]; store(SETUP_KEY, null); try { await sb.auth.signOut({scope:"local"}); } catch (e) {}
   go("welcome", "replace");
 }
@@ -357,7 +366,7 @@ function draw(v, message){
   if (q >= 0) {
     const done = Math.round(Math.max(q, .5) / FLOW.length * 100);   // making the account already counts, so the bar never starts empty
     $("bar").setAttribute("aria-valuenow", done); $("bar").firstChild.style.width = done + "%";
-    remember(); return ({name: askName, track: askTrack, level: askLevel, school: askSchool, club: askClub})[v]();
+    remember(); return ({name: askName, username: askUsername, track: askTrack, level: askLevel, school: askSchool})[v](message);
   }
   if (!sb) screen("Can't connect", ["Logging in needs the internet. Check your connection, then try again."], [el("button", {class:"btn", type:"button", onclick: () => location.reload()}, "Try again")], []);
   else if (v === "code") drawCode(codeSent()); else drawForm(v, message);
@@ -439,25 +448,28 @@ const money = new Intl.NumberFormat("en-CA", {minimumFractionDigits: 2, maximumF
 // Part 1 is the finished frame that's already in the page
 const STILL = $("still"), PARTS = [() => {
   const node = STILL.querySelector(".scr").cloneNode(true);
-  return {cap: "A 5-minute market brief every weekday", node, steps: [500, 1900], count: [node.querySelector(".nm"), 6869.2, 6911.79, 500, x => money.format(x)],
+  node.querySelector(".d-s").append(el("i", {class:"tap mv at2"}));
+  return {cap: "A 5-minute market brief every weekday", node, steps: [300, 1150, 1500], count: [node.querySelector(".nm"), 6869.2, 6911.79, 300, x => money.format(x)],
     ready(){ node.style.setProperty("--h", node.querySelector(".d-s .quiet").offsetHeight + "px"); }};
 }, () => {
   const xp = el("span", {class:"nm d-x"}, "+10 XP"), tick = k => el("span", {html: TICK.replace("<svg", '<svg class="' + k + '"'), style:"display:contents"});
-  const right = el("div", {class:"d-o"}, el("i", {class:"mv"}), el("i", {class:"mv"}), turn(2, "Depreciation", el("b", {}, "Depreciation")), tick("mv"));
+  const right = el("div", {class:"d-o"}, el("i", {class:"mv"}), el("i", {class:"mv"}), turn(3, "Depreciation", el("b", {}, "Depreciation")), tick("mv"), el("i", {class:"tap mv at1"}));
   return {cap: "Bite-size lessons for IB, consulting, accounting and ER", node: el("div", {class:"scr"}, el("div", {class:"lv-bar"}, el("div", {class:"d-b mv"})), el("p", {class:"d-q"}, "Which of these is a non-cash expense?"),
     right, ["Salaries", "Rent", "Interest on a loan"].map(t => el("div", {class:"d-o"}, t)), el("div", {class:"d-f mv"}, el("b", {}, tick(""), "Correct"), xp)),
-    steps: [1300, 2000], count: [xp, 0, 10, 2000, x => "+" + Math.round(x) + " XP"]};
+    steps: [500, 850, 1350], count: [xp, 0, 10, 1350, x => "+" + Math.round(x) + " XP"]};
 }, () => {
   const row = (place, name, xp) => el("div", {class:"d-r" + (name === "You" ? " me mv" : name === "Noah" ? " mv" : "")}, el("span", {}, place), el("b", {}, name), el("span", {class:"nm"}, xp + " XP"));
   const you = row(turn(3, "4", "3"), "You", 300);
   return {cap: "Keep your streak and climb your league", node: el("div", {class:"scr"}, el("div", {class:"d-k"}, el("span", {html: FLAME, style:"display:contents"}), el("span", {class:"big"}, turn(1, "6d", "7d")), el("span", {class:"quiet"}, "Day streak")),
     el("p", {class:"d-l"}, turn(3, "4th in Silver", "3rd in Silver")), row("2", "Maya", 310), you, row(turn(3, "3", "4"), "Noah", 285), row("5", "Ava", 240), row("6", "Leo", 215), row("7", "Zoe", 190)),
-    steps: [800, 1500, 2000], count: [you.lastChild, 270, 300, 1500, x => Math.round(x) + " XP"]};
+    steps: [350, 900, 1400], count: [you.lastChild, 270, 300, 900, x => Math.round(x) + " XP"]};
 }];
 const TICK = line('<path d="M5 12.500l4.500 4.500L19 7.500"/>'), FLAME = line('<path d="M12 3c1 3.500 5.500 5.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 1-3.500 2-4.500 .5 1.500 1.500 2 2 2C10 8 10.500 5 12 3z"/>');
 // The app's own tabs: Today, Learn and Network
 const TABS = [line('<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'), line('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.500 9 2.500 12 0v-5"/>'), line('<circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17.500" cy="9" r="2.500"/><path d="M16 14.200c2.900.300 5 2.600 5 5.800"/>')];
-const PART_MS = 4400, QUIET_MS = 3200;   // by QUIET_MS a part has stopped moving, so the next one is got ready then
+// Nothing stays still for longer than about 1.5 seconds (Jack's rule), so a part ends soon after its last move.
+// By QUIET_MS a part has stopped moving, so the next one is got ready then
+const PART_MS = 3200, QUIET_MS = 2700;
 // The loop runs on the screen's own frames, which stop when the tab is hidden. It waits for the intro, and ends once someone picks a part
 const demo = {frame: 0, stop(){ cancelAnimationFrame(this.frame); this.frame = 0; }};
 function drawWelcome(){
@@ -679,11 +691,13 @@ function save(done){
     try {
       const { data, error } = await sb.rpc("save_onboarding", {p_step: done ? "done" : view, p_name: A.name || null, p_terms: A.terms || null, p_aim: A.aim || null, p_level: A.level || null,
         p_goal: GOAL, p_school: A.school || null, p_phone: {xp: s.xp || 0, streak: LevUI.liveStreak(s), best: s.best || 0, last: s.last || null, freezes: s.freezes || 0}});
+      // Someone else got their username first (rare): back to that question, keeping every other answer
+      if (error && error.code === "23505" && /username/.test(error.message)) { A.username = ""; if (FLOW.includes(view) && view !== "username") go("username", "", "That username was just taken. Pick another."); }
       return error ? {error} : {data};
     } catch (error) { return {error}; }
   });
 }
-function answer(k, v){ A[k] = v; go(FLOW[FLOW.indexOf(view) + 1]); save(); }
+function answer(k, v){ A[k] = v; go(beside(view, 1)); save(); }
 // body: the question. foot: a quiet link if there is one, then the one main button, always in the same place
 function ask(title, lead, body, foot){
   const h = el("h1", {class:"lv-title", id:"ask-t", tabindex:"-1"}, title), top = el("div", {class:"a-h"}, h, lead && el("p", {}, ...[lead].flat())), mid = el("div", {class:"a-b"}, body);
@@ -707,8 +721,60 @@ function askName(){
   const agree = consent(typed);
   ask("What's your name?", "", el("form", {class:"lv-panel", id:"q", novalidate:true, onsubmit: ev => {
     ev.preventDefault(); const a = name.check(), b = agree.check(); if (!a || !b) { (a ? agree : name).input.focus(); return; }
-    A.terms = TERMS; answer("name", clean(name.input.value, 40));
+    A.terms = TERMS; A.idea = ""; answer("name", clean(name.input.value, 40));
   }}, name.node, agree.node), next(true));
+}
+// Is it free? true, false, or null when the account can't say
+async function free(v){
+  let error, data; try { ({ data, error } = await sb.rpc("username_available", {p_username: v})); } catch (e) { error = e; }
+  if (error && (error.code === "PGRST202" || /permission denied for function/.test(error.message))) noNames = true;
+  return error ? null : data === true;
+}
+const plainName = t => t.normalize("NFD").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20);
+// A free username made from their name, with a few digits added if it's taken
+async function suggest(name){
+  const base = plainName(name.replace(/_/g, "")).slice(0, 14), digits = n => String(Math.floor(Math.random() * 9 * 10 ** (n - 1)) + 10 ** (n - 1)), word = base.length < 3 ? "student" : base;
+  let v = base.length < 3 ? word + digits(4) : word;
+  for (const n of [2, 3, 5]) { if (await free(v) !== false) break; v = word + digits(n); }
+  return v;
+}
+function askUsername(message){
+  let now = "", turn = 0, wait = 0, working = false;
+  const input = el("input", {class:"input", id:"username", type:"text", autocomplete:"off", autocapitalize:"none", autocorrect:"off", spellcheck:"false", maxlength:"20", enterkeyhint:"done", required:true, "aria-describedby":"username-m"});
+  const m = el("div", {id:"username-m", role:"status"}), btn = next(false);
+  const say = (kind, text) => { input.setAttribute("aria-invalid", kind === "bad" ? "true" : "false");
+    m.replaceChildren(kind === "help" ? el("span", {class:"help"}, text) : el("div", {class:"bad" + (kind === "ok" ? " free" : "")}, icon(kind === "ok" ? "check" : "alert"), text)); };
+  // ok: this exact username was checked and is free, or the check couldn't be made. Saving it checks again either way
+  function look(v, ms){
+    now = v; const mine = ++turn; clearTimeout(wait); btn.disabled = true;
+    if (v.length < 3) return say("help", "Use 3 to 20 letters, numbers or underscores.");
+    say("help", "Checking");
+    wait = setTimeout(async () => { const ok = await free(v); if (mine === turn && input.isConnected) told(ok); }, ms);
+  }
+  function told(ok){ btn.disabled = ok === false; if (ok === null) say("help", "We'll check it when you continue."); else if (ok) say("ok", "Available"); else say("bad", "Taken. Try another."); }
+  input.addEventListener("input", () => {
+    const v = plainName(input.value), at = plainName(input.value.slice(0, input.selectionStart)).length;
+    if (v !== input.value) { input.value = v; input.setSelectionRange(at, at); }
+    if (v !== now) look(v, 300);
+  });
+  ask("Pick a username", "It shows on leaderboards, and friends use it to find you.", el("form", {class:"lv-panel", id:"q", novalidate:true, onsubmit: async ev => {
+    ev.preventDefault(); if (working || btn.disabled) return;
+    working = true; clearTimeout(wait); turn++; busy(btn, true, "Saving"); input.readOnly = true;
+    let data, error; try { ({ data, error } = await sb.rpc("choose_username", {p_username: now})); } catch (e) { error = e; }
+    working = false; if (!input.isConnected) return;
+    input.readOnly = false; busy(btn, false, "Continue");
+    if (error) return say("bad", "Couldn't save. Check your connection and try again.");
+    if (data !== true) { told(false); return input.focus(); }
+    answer("username", now);
+  }}, el("div", {class:"field"}, el("label", {for:"username"}, "Username"), el("div", {class:"in"}, icon("at"), input), m)), btn);
+  if (message) { btn.disabled = true; return say("bad", message); }
+  if (A.username) { input.value = A.username; return look(A.username, 0); }
+  const mine = ++turn; say("help", "Checking");
+  (A.idea ? Promise.resolve(A.idea) : suggest(A.name)).then(v => {
+    if (!input.isConnected || mine !== turn) return;
+    if (noNames) return go("track", "replace");
+    input.value = v; look(v, 0);
+  });
 }
 function askTrack(){
   pickOne("aim", "Pick your track", "You can change it anytime.", [["ib", "Investment Banking", "Valuation, M&A and LBOs"], ["pe", "Private Equity", "Funds, LBOs, returns and exits"],
@@ -718,57 +784,41 @@ function askTrack(){
 function askLevel(){
   pickOne("level", "Pick your level", "This sets your lessons and how your brief is explained.", [["intern", "I'm new", "Start from the basics"], ["analyst", "I know the basics", "Interview-level questions"], ["partner", "I'm advanced", "Deep and technical"]]);
 }
-// name, then other things people type to find it
-const SCHOOLS = [["Wilfrid Laurier (Lazaridis)", "wlu"], ["Waterloo", "uw uwaterloo"], ["Western (Ivey)", "uwo"], ["Queen's (Smith)", ""], ["Toronto (Rotman)", "uoft u of t"], ["York (Schulich)", ""], ["McGill (Desautels)", ""], ["UBC (Sauder)", "british columbia"],
-  ["TMU (Ted Rogers)", "toronto metropolitan ryerson"], ["McMaster (DeGroote)", ""], ["Ottawa (Telfer)", "uottawa"], ["Carleton (Sprott)", ""], ["Concordia (John Molson)", "jmsb"], ["Alberta", "ualberta"], ["Calgary (Haskayne)", "ucalgary"], ["Guelph (Lang)", ""], ["Brock (Goodman)", ""], ["Dalhousie (Rowe)", "dal"]];
+// The list (assets/schools.json, about 4,000 schools) is fetched only here. Until it arrives, or if it can't, the search box still works
+const OTHER = "\u0000";
 function askSchool(){
-  const plain = t => t.normalize("NFD").toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\b(university|of)\b/g, "").replace(/ +/g, " ").trim();
-  let now = picked.school || A.school || "";
+  let now = picked.school || A.school || "", look = null, missed = false, working = false;
   const list = el("div", {role:"radiogroup", "aria-labelledby":"ask-t"}), find = el("input", {class:"input", type:"search", "aria-label":"Search schools", placeholder:"Search schools", autocomplete:"off", maxlength:"80", enterkeyhint:"search"});
-  const btn = next(), skip = el("button", {class:"lv-text", type:"button", onclick: () => go("club")}, "Skip for now");
+  const msg = banner(), btn = next(), skip = el("button", {class:"lv-text", type:"button", onclick: () => finish("")}, "Skip for now");
   const choose = v => { now = v; btn.disabled = !v; skip.hidden = !!v; };
   function draw(){
-    const q = plain(find.value), own = clean(find.value, 80), hits = SCHOOLS.filter(x => plain(x.join(" ")).includes(q)).slice(0, 5);
-    if (!q && now) { const i = hits.findIndex(x => x[0] === now); if (i >= 0) hits.splice(i, 1); else hits.pop(); hits.unshift([now]); }
-    list.replaceChildren(...hits.map(([x]) => pick(x, "", x, x === now)), ...(own.length > 1 && !hits.length ? [pick("Use “" + own + "”", "", own)] : []));
+    const own = clean(find.value, 80), hits = look ? look(own, 5) : [];
+    if (!own && now && now !== OTHER) { const i = hits.findIndex(x => x[0] === now); if (i >= 0) hits.unshift(hits.splice(i, 1)[0]); else { hits.unshift([now, ""]); hits.length = Math.min(hits.length, 5); } }
+    list.replaceChildren(...(look || missed ? [...hits.map(([x, place]) => pick(x, place, x, x === now)), pick("Other / not listed", own.length > 1 ? "Use “" + own + "”" : "Continue without one", OTHER, now === OTHER)]
+      : [el("div", {class:"wait", role:"status", "aria-label":"Loading"}, el("span", {class:"spin"}))]));
   }
   // A new search starts a new choice, so Continue never sends a school that isn't on the screen
   find.addEventListener("input", () => { choose(find.value.trim() ? "" : picked.school || A.school || ""); draw(); });
   find.addEventListener("keydown", ev => { if (ev.key !== "Enter") return; ev.preventDefault(); const first = list.querySelector("input"); if (find.value.trim() && first) first.click(); find.blur(); });
-  list.addEventListener("change", ev => { picked.school = ev.target.value; choose(picked.school); });
-  choose(now); draw();
-  ask("Add your school", "It shows on your profile and counts in school rankings.", el("form", {class:"lv-panel picks find", id:"q", onsubmit: ev => { ev.preventDefault(); if (now) answer("school", now); }},
-    el("div", {class:"in"}, el("span", {html: line('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'), style:"display:contents"}), find), list), [skip, btn]);
-  invited();
-}
-// The name of the club behind an invite link, if there is one. Asked for once
-let invite = null;
-const joinCode = () => { try { return localStorage.getItem(JOIN_KEY) || ""; } catch (e) { return ""; } };
-function invited(){ const c = joinCode(); return invite = invite || (c.length === 6 ? save().then(r => r.error ? null : sb.rpc("club_by_code", {p_code: c})).then(r => r && r.data || "", () => "") : Promise.resolve("")); }
-function askClub(name){
-  const msg = banner(), known = typeof name === "string" && name, code = el("input", {class:"input lv-code code6", id:"club", maxlength:"6", autocapitalize:"characters", autocomplete:"off", spellcheck:"false", enterkeyhint:"go", placeholder:"ABC234", value: joinCode()});
-  const btn = next(known || code.value.length === 6, "Join club"), skip = el("button", {class:"lv-text", type:"button", onclick: () => run(false)}, "Skip for now");
-  code.addEventListener("input", () => { msg.say(""); code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); btn.disabled = code.value.length !== 6; });
-  let working = false, joined = false;
-  const fail = text => { working = false; busy(btn, false, joined ? "Continue" : "Join club"); skip.disabled = false; skip.hidden = joined; msg.say(text); };
-  async function run(join){
+  list.addEventListener("change", ev => { choose(ev.target.value); picked.school = now === OTHER ? "" : now; });
+  // The last question. Everything is saved, then on to the app
+  async function finish(school){
     if (working) return;
-    const v = code.value; if (join && v.length !== 6) return;
-    working = true; msg.say(""); skip.disabled = true; if (join) busy(btn, true, "Joining");
-    if (join && !joined) {
-      const r = await save(); if (r.error) return fail("Couldn't save. Check your connection and try again.");
-      let error; try { ({ error } = await sb.rpc("join_club", {p_code: v})); } catch (e) { error = e; }
-      if (error) return fail(error.code === "P0001" && /club|code|full|up to/i.test(error.message || "") ? error.message.slice(0, 120) : "Couldn't join. Check the code and try again.");
-      joined = true; try { localStorage.removeItem(JOIN_KEY); } catch (e) {}
-    }
-    const r = await save(true); if (r.error) return fail("Couldn't save. Check your connection and try again.");
-    if (!join) try { localStorage.removeItem(JOIN_KEY); } catch (e) {}
-    LevGate.done(user.id); nextPage(); location.replace(LevGate.tour(true) ? "index.html" : "learn.html");   // a short tour of the tabs, which ends on Learn
+    working = true; msg.say(""); skip.disabled = true; A.school = school; remember(); if (school || now) busy(btn, true, "Saving");
+    const r = await save(true); working = false; if (!btn.isConnected) return;   // (sent back to pick another username)
+    if (r.error) { skip.disabled = false; busy(btn, false, "Continue"); return msg.say("Couldn't save. Check your connection and try again."); }
+    LevGate.done(user.id); nextPage();
+    // A short tour of the tabs, which ends on Learn. Someone with a club invite joins the club first, and the tour waits for them on Today
+    const tour = LevGate.tour(true), code = joinCode();
+    location.replace(code ? "network.html?join=" + code : tour ? "index.html" : "learn.html");
   }
-  ask(known ? "Join this club?" : "Join your club", known ? ["You were invited to ", el("b", {}, known), "."] : "Ask a member for the code, or join one later in Network.",
-    el("form", {class: known ? "" : "lv-panel", id:"q", novalidate:true, onsubmit: ev => { ev.preventDefault(); run(true); }}, !known && el("div", {class:"field"}, el("label", {for:"club"}, "Club code"), code), msg), [skip, btn]);
-  if (!known) invited().then(n => { if (n && code.isConnected && code.value === joinCode() && !working) askClub(n); });
+  choose(now); draw();
+  LevUI.schools().then(f => { look = f; }, () => { missed = true; }).then(() => { if (list.isConnected) draw(); });
+  ask("Add your school", "It shows on your profile and counts in school rankings.", el("form", {class:"lv-panel picks find", id:"q", onsubmit: ev => { ev.preventDefault(); const own = clean(find.value, 80); if (now) finish(now !== OTHER ? now : own.length > 1 ? own : ""); }},
+    el("div", {class:"in"}, el("span", {html: line('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'), style:"display:contents"}), find), list, msg), [skip, btn]);
 }
+// The club code from an invite link, if they came from one. Network uses it once they're set up
+const joinCode = () => { let c = ""; try { c = localStorage.getItem(JOIN_KEY) || ""; } catch (e) {} return /^[A-Z0-9]{6}$/.test(c) ? c : ""; };
 
 // The page they opened before being asked to log in (gate.js notes it). Only ever a page of this app, and used once
 function nextPage(){ try { const p = sessionStorage.getItem("lev-next") || "", root = new URL(".", location.href).href; sessionStorage.removeItem("lev-next"); return p.startsWith(root) && !/\/start\.html/.test(p) ? p : ""; } catch (e) { return ""; } }
@@ -786,15 +836,16 @@ async function signedIn(session){
   if (!d.new) {
     LevGate.done(user.id);
     const mine = onPhone(); mine.track = mine.track || d.track || "ib"; mine.level = mine.level || d.level || "analyst"; store(LEARN_KEY, mine);
-    const next = nextPage(); return location.replace(joinCode() ? "network.html" : next || "learn.html");
+    const next = nextPage(); return location.replace(joinCode() ? "network.html?join=" + joinCode() : next || "learn.html");
   }
   let kept = read(SETUP_KEY); if (kept.uid !== user.id) kept = {};
   let agreed = false; try { agreed = !!sessionStorage.getItem(AGREED_KEY); sessionStorage.removeItem(AGREED_KEY); } catch (e) {}
   const meta = user.user_metadata || {};
   A = {name: clean(kept.name || d.name || (sent && sent.from === "create" && sent.name) || meta.display_name || meta.full_name || meta.name, 40), terms: d.terms || kept.terms || (sent && sent.from === "create" ? TERMS : ""),
-    aim: kept.aim || d.aim || "", level: kept.level || d.level || "", school: kept.school || d.school || ""};
+    username: d.username || kept.username || "", aim: kept.aim || d.aim || "", level: kept.level || d.level || "", school: kept.school || d.school || ""};
   typed.agree = agreed;
-  const open = !A.name || !A.terms ? "name" : !A.aim ? "track" : !A.level ? "level" : (kept.step || d.step) === "club" ? "club" : "school";
+  if (A.name && A.terms && !A.username) A.idea = await suggest(A.name);
+  const open = !A.name || !A.terms ? "name" : !A.username && !noNames ? "username" : !A.aim ? "track" : !A.level ? "level" : "school";
   go(open, "replace"); save();
 }
 
