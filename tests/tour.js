@@ -44,6 +44,11 @@ const checks = {
     await p.fill("[type=search]", "nait"); await p.click("input[value^='Northern Alberta']"); must(await p.$("text=Other / not listed"), "no way to say it isn't listed");
     await p.click(main); await p.waitForURL("**/index.html"); must(p.saved.p_school === "Northern Alberta Institute of Technology" && p.saved.p_step === "done", JSON.stringify(p.saved));
   },
+  async "a taken name gets a few digits added"(open){
+    const p = await open("/start.html", {signed: A, unfinished: true, taken: ["jolee"], store: {"lev-setup": {uid: A, step: "username", name: "Jo Lee", terms: "2027-01-01"}}});
+    await p.waitForFunction(() => (document.querySelector("#username-m") || {}).textContent === "Available");
+    must(/^jolee\d\d$/.test(await p.inputValue("#username")), "suggested " + await p.inputValue("#username"));
+  },
   async "set-up still works before sql/08 is run, and a school that isn't listed can be typed"(open){
     const p = await open("/start.html", {signed: A, unfinished: true, noNames: true, store: {"lev-setup": {uid: A, step: "username", name: "Jo", terms: "2027-01-01", level: "intern"}}});
     await p.waitForSelector("text=Pick your track"); await p.click("input[value=consulting]"); await p.click(".a-f .btn"); await p.click("input[value=intern]"); await p.click(".a-f .btn");

@@ -733,7 +733,7 @@ async function free(v){
 const plainName = t => t.normalize("NFD").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20);
 // A free username made from their name, with a few digits added if it's taken
 async function suggest(name){
-  const base = plainName(name.replace(/_/g, "")).slice(0, 14), digits = n => String(crypto.getRandomValues(new Uint32Array(1))[0] % (9 * 10 ** (n - 1)) + 10 ** (n - 1)), word = base.length < 3 ? "student" : base;
+  const base = plainName(name.replace(/_/g, "")).slice(0, 14), digits = n => String(crypto.getRandomValues(new Uint32Array(1))[0]).padStart(n, "0").slice(-n), word = base.length < 3 ? "student" : base;
   let v = base.length < 3 ? word + digits(4) : word;
   for (const n of [2, 3, 5]) { if (await free(v) !== false) break; v = word + digits(n); }
   return v;
