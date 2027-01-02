@@ -663,8 +663,8 @@ let user = null, A = {}, saving = Promise.resolve();
 function read(k){ try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
 function store(k, v){ try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) {} }
 function onPhone(){ return read(LEARN_KEY); }
-// Private Equity and Sales & Trading use the closest lessons until they have their own (sql/04 does the same)
-const LESSONS_FOR = {ib:"ib", pe:"ib", st:"markets", consulting:"consulting", accounting:"accounting", er:"markets"};
+// Which lessons each choice opens (sql/06 does the same on the account)
+const LESSONS_FOR = {ib:"ib", pe:"pe", st:"st", consulting:"consulting", accounting:"accounting", er:"markets"};
 function remember(){
   store(SETUP_KEY, {uid: user.id, step: view, ...A});
   const s = onPhone(); if (A.aim) s.track = LESSONS_FOR[A.aim]; if (A.level) s.level = A.level; store(LEARN_KEY, s);
@@ -711,8 +711,8 @@ function askName(){
   }}, name.node, agree.node), next(true));
 }
 function askTrack(){
-  pickOne("aim", "Pick your track", "You can change it anytime.", [["ib", "Investment Banking", "Valuation, M&A and LBOs"], ["pe", "Private Equity", "Lessons coming soon. Start with IB"],
-    ["st", "Sales & Trading", "Lessons coming soon. Start with ER"], ["consulting", "Consulting", "Cases, market sizing and fit"], ["accounting", "Accounting", "Audit, IFRS and Big 4 interviews"],
+  pickOne("aim", "Pick your track", "You can change it anytime.", [["ib", "Investment Banking", "Valuation, M&A and LBOs"], ["pe", "Private Equity", "Funds, LBOs, returns and exits"],
+    ["st", "Sales & Trading", "Trading floors, bonds and options"], ["consulting", "Consulting", "Cases, market sizing and fit"], ["accounting", "Accounting", "Audit, IFRS and Big 4 interviews"],
     ["er", "Equity Research", "Stock pitches and markets"]]);
 }
 function askLevel(){
