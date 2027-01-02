@@ -38,6 +38,17 @@ class Pages(unittest.TestCase):
         day = datetime.date.fromisoformat(re.search(r'const TERMS = "([\d-]+)"', self.html("start")).group(1))
         self.assertIn(f"Effective {day:%B} {day.day}, {day.year}", self.html("terms"))
 
+    def test_welcome_shows_without_scripts(self):
+        text = self.html("start")
+        frame = text.split('<section id="welcome"')[1].split("</section>")[0]
+        self.assertNotIn("hidden", frame.replace('aria-hidden="true"', "").split("<h1")[0])
+        for part in ['class="scr on"', "S&amp;P 500", 'class="w-cap">A 5-minute', "Get started"]:
+            self.assertIn(part, frame)
+        # Safari before 26.1 gives a height of 100% no height here, which left an empty box on iPhones
+        for rule in re.findall(r"\.(?:w-card|w-row)[^{}]*\{[^}]*\}", text):
+            self.assertNotIn("height:100%", rule)
+        self.assertIn(".w-card,.w-row{position:absolute;inset:0}", text)
+
 
 if __name__ == "__main__":
     unittest.main()

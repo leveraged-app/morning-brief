@@ -23,6 +23,10 @@
 <script>
 // The short logo intro plays once, before Welcome is drawn. Skipped for anyone who has used the app here, and with reduced motion
 try { if (!localStorage.getItem("lev-start") && !localStorage.getItem("leveraged-learn-v1") && !localStorage.getItem("sb-dhgkaxebqwqoqdjmrkqi-auth-token") && !/[#&?](error|access_token|code|login|save)\b/.test(location.href) && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.className = "intro"; } catch (e) {}
+// Welcome is already in the page, so it shows even if a script fails. People on their way to another screen don't see it flash by
+try { if (/[#&?](error|access_token|code|login|save)\b/.test(location.href) || localStorage.getItem("lev-start") === "member" || localStorage.getItem("sb-dhgkaxebqwqoqdjmrkqi-auth-token") || sessionStorage.getItem("lev-code")) document.documentElement.classList.add("past"); } catch (e) {}
+addEventListener("load", () => document.documentElement.classList.remove("past"));
+setTimeout(() => document.documentElement.classList.remove("intro"), 3000);
 </script>
 <script src="assets/theme.js?v=20270102a"></script>
 <link rel="stylesheet" href="assets/theme.css?v=20270102a">
@@ -66,17 +70,19 @@ try { if (!localStorage.getItem("lev-start") && !localStorage.getItem("leveraged
 /* ---- Welcome: a phone playing through the app, one caption, one button ---- */
 #welcome{display:flex;flex-direction:column;min-height:calc(100svh - 80px - env(safe-area-inset-top))}
 #welcome h1{outline:none}
+.past #welcome{display:none}
 .w-show{position:relative;flex:1 1 0;min-height:280px;max-height:560px;margin-top:16px}
 .w-say{flex:none;padding-top:16px}
 .w-cap{min-height:64px;margin:0;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-xl);line-height:32px;text-wrap:balance}
-.w-dots{display:flex;margin:0 0 8px -16px}
+.w-dots{display:flex;min-height:44px;margin:0 0 8px -16px}
 .w-dots button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-16px;padding:0;border:0;background:none;cursor:pointer}
 .w-dots i{width:8px;height:8px;border-radius:50%;background:var(--field);transition:transform var(--mid) var(--ease)}
 .w-dots [aria-current] i{background:var(--ink);transform:scale(1.25)}
 .w-dots button:active i{transform:scale(.8)}
 .w-in{display:flex;margin:8px auto 0}
-/* the phone rises out of the bottom edge of its card */
-.w-card{position:relative;height:100%;overflow:hidden;border-radius:var(--r);background:var(--card)}
+/* the phone rises out of the bottom edge of its card. Pinned to the edges, because Safari before 26.1 gives height:100% no height here */
+.w-card,.w-row{position:absolute;inset:0}
+.w-card{overflow:hidden;border-radius:var(--r);background:var(--card)}
 .phone{--edge-c:var(--field);position:absolute;top:24px;bottom:0;left:50%;width:min(300px,calc(100% - 32px));transform:translateX(-50%);border:6px solid var(--edge-c);border-bottom:0;border-radius:40px 40px 0 0;overflow:hidden;background:var(--bg)}
 .scr{position:absolute;inset:0;padding:24px 16px 0;opacity:0;transform:translateX(24px);transition:opacity var(--mid) var(--ease),transform var(--mid) var(--ease)}
 .scr.on{opacity:1;transform:none}.scr.was{transform:translateX(-24px)}
@@ -87,9 +93,10 @@ try { if (!localStorage.getItem("lev-start") && !localStorage.getItem("leveraged
 .d-c{display:flex;gap:16px;align-items:baseline;margin-top:4px}
 .d-c b{font-variant-numeric:tabular-nums}.d-c i{font-style:normal;color:var(--ok)}
 .d-g{display:block;width:100%;height:72px;margin:16px 0 24px;overflow:visible;fill:none}
-.d-g path{stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
-.d-g circle{fill:var(--ok);opacity:0;transition:opacity var(--fast)}
-.go .d-g path{stroke-dashoffset:0;transition:stroke-dashoffset .6s var(--ease)}.go .d-g circle{opacity:1;transition-delay:.5s}
+.d-g path{stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;transition:stroke-dashoffset .6s var(--ease)}
+.d-g circle{fill:var(--ok);transition:opacity var(--fast) .5s}
+/* drawn by default. .pre is the moment before it draws itself */
+.pre .d-g path{stroke-dashoffset:1;transition:none}.pre .d-g circle{opacity:0;transition:none}
 .d-s .quiet{display:block;padding-top:4px}
 /* part 2, a lesson */
 .d-q{margin:24px 0 16px!important;font-size:var(--t-lg);font-weight:600;line-height:1.3;text-wrap:balance}
@@ -119,9 +126,9 @@ try { if (!localStorage.getItem("lev-start") && !localStorage.getItem("leveraged
 }
 @media (max-height:600px) and (max-width:999px){#welcome h1{font-size:28px}.d-g{display:none}.w-show{min-height:180px}.w-cap{min-height:48px;font-size:var(--t-md);line-height:24px}}
 /* with reduced motion nothing plays: three finished screens in a row to swipe through */
-.w-row{display:flex;gap:16px;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--r)}
+.w-row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--r)}
 .w-row::-webkit-scrollbar{display:none}
-.w-row>*{flex:0 0 100%;scroll-snap-align:center}
+.w-row>*{position:relative;inset:auto;flex:0 0 100%;scroll-snap-align:center}
 @media (max-width:999px){#welcome .lv-beam{display:none}}
 /* ---- the set-up questions: one per screen, a bar for how far along, and rows to tap ---- */
 #bar{flex:1;margin-right:8px}#bar>div{background:var(--ink)}
@@ -134,6 +141,7 @@ try { if (!localStorage.getItem("lev-start") && !localStorage.getItem("leveraged
 .find .in{margin:8px 0}.find .lv-choice{min-height:56px}
 .code6{padding:0 16px;font-size:var(--t-lg);text-transform:uppercase}
 .wait{display:grid;place-items:center;min-height:40svh}
+.how{flex-basis:100%;text-align:center}
 #swap{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 8px;margin:8px 0 0;font-size:var(--t-sm);color:var(--muted)}
 .more{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin:8px 0 0}
 .more>div:empty{display:none}
@@ -181,7 +189,19 @@ footer{margin:auto 0 0;padding-top:24px}footer .flinks{margin:0}
 <div class="wrap wide">
   <div class="appbar"><button class="back" id="back" type="button" aria-label="Back" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="brand"><span class="mark" aria-hidden="true"></span>Leveraged</div><div id="bar" class="lv-bar" role="progressbar" aria-label="Set-up" aria-valuemin="0" aria-valuemax="100" hidden><div></div></div></div>
   <main>
-  <section id="welcome" hidden></section>
+  <section id="welcome">
+    <h1 class="lv-display" tabindex="-1">Learn finance in minutes a day</h1>
+    <div class="w-show"><div class="lv-beam" aria-hidden="true"></div>
+      <div class="w-card" id="still" aria-hidden="true"><div class="phone"><div class="scr on">
+        <p><b>S&amp;P 500</b></p><p class="big"><span>6,911.79</span></p>
+        <p class="d-c"><b><i>▲</i> 0.62%</b><span class="quiet">Sample day</span></p>
+        <svg class="d-g" viewBox="0 0 240 72"><path pathLength="1" d="M2 58L28 50L52 55L80 38L106 44L134 27L160 34L188 18L212 22L234 8"/><circle cx="234" cy="8" r="5"/></svg>
+        <div class="d-s"><b>Banks climb as rates stay high</b><div class="fold open"><div><span class="quiet">Banks can earn more on loans when rates are high.</span></div></div></div>
+        <p class="d-m"><b>Oil slips as supply grows</b></p><p class="d-m"><b>A busy week for earnings</b></p><p class="d-m"><b>The loonie holds steady</b></p>
+      </div></div></div></div>
+    <div class="w-say"><p class="w-cap">A 5-minute market brief every weekday</p><div class="w-dots"></div>
+      <a class="btn" href="start.html?save">Get started</a><a class="lv-text w-in" href="start.html?login">I already have an account</a></div>
+  </section>
   <section id="ask" hidden></section>
   <section class="lv-hero" id="auth" hidden>
     <div id="head"></div>
@@ -285,7 +305,7 @@ let view0 = "";   // the screen before this one
 function draw(v, message){
   document.documentElement.style.setProperty("--from", ORDER[v] >= (ORDER[view] || 0) ? "24px" : "-24px");
   view0 = view; view = v;
-  $("back").hidden = v === "welcome" || (v === "login" && step === 0 && member());
+  $("back").hidden = step === 0 && (v === "welcome" || (v === "login" && member()));
   const q = FLOW.indexOf(v);
   $("welcome").hidden = v !== "welcome"; $("ask").hidden = $("bar").hidden = q < 0; document.querySelector(".brand").hidden = q >= 0;
   $("auth").hidden = v === "welcome" || q >= 0;
@@ -371,15 +391,11 @@ const google = inApp || !sb ? Promise.resolve(false) : fetch(SB_URL + "/auth/v1/
 // ---------- Welcome ----------
 // The three parts of the run-through, drawn with the app's own styles and made-up numbers. set() puts a part back to its
 // start, and steps say what happens next: [milliseconds in, what to do]
-const PARTS = [() => {
-  const n = el("span"), body = el("div", {class:"fold"}, el("div", {}, el("span", {class:"quiet"}, "Banks can earn more on loans when rates are high.")));
-  const more = ["Oil slips as supply grows", "A busy week for earnings", "The loonie holds steady"].map(x => el("p", {class:"d-m"}, el("b", {}, x)));
-  const node = el("div", {class:"scr"}, el("p", {}, el("b", {}, "S&P 500")), el("p", {class:"big"}, n),
-    el("p", {class:"d-c"}, el("b", {}, el("i", {}, "▲"), " 0.62%"), el("span", {class:"quiet"}, "Sample day")),
-    el("div", {style:"display:contents", html:'<svg class="d-g" viewBox="0 0 240 72"><path pathLength="1" d="M2 58L28 50L52 55L80 38L106 44L134 27L160 34L188 18L212 22L234 8"/><circle cx="234" cy="8" r="5"/></svg>'}),
-    el("div", {class:"d-s"}, el("b", {}, "Banks climb as rates stay high"), body), more);
-  return {cap: "A 5-minute market brief every weekday", node, set(){ node.classList.remove("go"); body.classList.remove("open"); n.textContent = "6,869.20"; },
-    steps: [[400, () => { node.classList.add("go"); LevUI.roll(n, 6911.79, {from: 6869.2, dp: 2}); }], [1700, () => body.classList.add("open")]]};
+// Part 1 is the finished frame that's already in the page
+const STILL = $("still"), PARTS = [() => {
+  const node = STILL.querySelector(".scr").cloneNode(true), n = node.querySelector(".big span"), body = node.querySelector(".fold");
+  return {cap: "A 5-minute market brief every weekday", node, set(){ node.classList.add("pre"); body.classList.remove("open"); n.textContent = "6,869.20"; },
+    steps: [[400, () => { node.classList.remove("pre"); LevUI.roll(n, 6911.79, {from: 6869.2, dp: 2}); }], [1700, () => body.classList.add("open")]]};
 }, () => {
   const bar = el("div"), xp = el("span", {class:"d-x"}), tick = () => el("span", {html: TICK, style:"display:contents"});
   const opts = ["Depreciation", "Salaries", "Rent", "Interest on a loan"].map(t => el("div", {class:"d-o"}, t, tick())), foot = el("div", {class:"d-f"}, el("b", {}, tick(), "Correct"), xp);
@@ -404,7 +420,15 @@ const PART_MS = 4000;
 const demo = {timer: 0, stop(){ clearInterval(this.timer); this.timer = 0; }};
 function drawWelcome(){
   demo.stop();
-  const parts = PARTS.map(f => f()), cap = el("p", {class:"w-cap"}), box = $("welcome");
+  const box = $("welcome"), title = box.querySelector("h1"), [start, login] = box.querySelectorAll(".w-say>a");
+  start.onclick = ev => { ev.preventDefault(); go("create"); }; login.onclick = ev => { ev.preventDefault(); go("login"); };
+  try { play(box); } catch (e) { still(box); }
+  if (view0) { slide(box); title.focus({preventScroll:true}); }
+}
+// If anything in the run-through fails, the finished first frame comes back
+function still(box){ demo.stop(); box.querySelector(".w-show").lastElementChild.replaceWith(STILL); box.querySelector(".w-cap").textContent = "A 5-minute market brief every weekday"; box.querySelector(".w-dots").replaceChildren(); }
+function play(box){
+  const parts = PARTS.map(f => f()), cap = box.querySelector(".w-cap");
   const dots = parts.map((p, i) => el("button", {type:"button", "aria-label": "Show: " + p.cap, onclick: () => pick(i)}, el("i")));
   const bar = on => el("div", {class:"d-t"}, TABS.map((d, i) => el("span", {html: d.replace("<svg", i === on ? '<svg class="on"' : "<svg"), style:"display:contents"})));
   let at = 0, t = 0, next = 0, held = false, show, pick;
@@ -423,19 +447,22 @@ function drawWelcome(){
     show.addEventListener("pointerdown", ev => { x0 = ev.clientX; });
     show.addEventListener("pointerup", ev => { const d = x0 === null ? 0 : ev.clientX - x0; x0 = null; if (Math.abs(d) > 32) pick((at + (d < 0 ? 1 : 2)) % 3); });
     show.style.touchAction = "pan-y";
-    open(0);
-    demo.timer = setInterval(() => {
-      if (document.hidden || document.documentElement.classList.contains("intro")) return;
+    // Part 1 starts out finished, so there is always something to see. Its motion starts behind the intro, once the clock is known to run
+    parts[0].node.classList.add("on"); tabs[0].classList.add("on"); next = 9;
+    let ready = false;
+    demo.timer = setInterval(() => { try {
+      const intro = document.documentElement.classList.contains("intro");
+      if (document.hidden) return;
+      if (intro && !ready && !held) open(0);
+      ready = true; if (intro) return;
       t += 100; const s = parts[at].steps;
       while (s[next] && t >= s[next][0]) s[next++][1]();
       if (t >= PART_MS && !held) open((at + 1) % 3);
-    }, 100);
+    } catch (e) { still(box); } }, 100);
   }
   show.setAttribute("aria-hidden", "true");
-  const title = el("h1", {class:"lv-display", tabindex:"-1"}, "Learn finance in minutes a day"), say = el("div", {class:"w-say"}, cap, el("div", {class:"w-dots"}, dots),
-    el("button", {class:"btn", type:"button", onclick: () => go("create")}, "Get started"), el("button", {class:"lv-text w-in", type:"button", onclick: () => go("login")}, "I already have an account"));
-  box.replaceChildren(title, el("div", {class:"w-show"}, el("div", {class:"lv-beam", "aria-hidden":"true"}), show), say);
-  name(0); if (view0) { slide(box); title.focus({preventScroll:true}); }
+  box.querySelector(".w-dots").replaceChildren(...dots); box.querySelector(".w-show").lastElementChild.replaceWith(show);
+  name(0);
 }
 
 // ---------- Log in, and Create account ----------
@@ -475,7 +502,8 @@ function drawForm(v, message){
     [create ? (onPhone().xp > 0 ? "Everything on this phone comes with you." : "Finance lessons and a daily market brief, in minutes a day.") : "Log in to pick up where you left off."],
     [form, social],
     create ? ["Already have an account?", el("button", {class:"lv-text", type:"button", onclick: () => go("login")}, "Log in")]
-           : ["New here?", el("button", {class:"lv-text", type:"button", onclick: () => go("create")}, "Create an account")]);
+           : ["New here?", el("button", {class:"lv-text", type:"button", onclick: () => go("create")}, "Create an account"),
+              el("div", {class:"how"}, el("button", {class:"lv-text", type:"button", onclick: () => go("welcome")}, "See how it works"))]);
   if (message) msg.say(message);
   const check = botCheck(box, msg.say);
   google.then(on => { social.hidden = !on; });
@@ -718,6 +746,7 @@ function intro(){
   box.addEventListener("pointerdown", end); setTimeout(end, 700);
 }
 async function boot(){
+  $("welcome").hidden = true; document.documentElement.classList.remove("past");   // the right screen is drawn next
   const j = (new URLSearchParams(location.search).get("join") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); try { if (j) localStorage.setItem(JOIN_KEY, j); } catch (e) {}
   let maybeIn = /[#&?](access_token|code)=/.test(location.href); try { maybeIn = maybeIn || !!localStorage.getItem("sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token"); } catch (e) {}
   if (sb && maybeIn) { const { data } = await sb.auth.getSession(); if (data && data.session) { $("ask").hidden = false; $("ask").replaceChildren(el("div", {class:"wait", role:"status", "aria-label":"Loading"}, el("span", {class:"spin"}))); return signedIn(data.session); } }
