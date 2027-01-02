@@ -63,5 +63,19 @@ class Pages(unittest.TestCase):
             self.assertLessEqual(set(re.findall(r"(\w+):", frames)), {"transform", "opacity"})
 
 
+    def test_setup_never_answers_for_people(self):
+        """Nothing is ticked before a tap, the button waits for an answer, and no lesson opens by itself."""
+        text = self.html("start")
+        self.assertIn('aim: kept.aim || d.aim || ""', text)
+        self.assertIn('level: kept.level || d.level || ""', text)
+        self.assertNotIn("#first", text + self.html("learn"))
+
+    def test_tour_points_at_real_tabs(self):
+        steps = re.findall(r'\["(\w+)","(\w+)","[^"]+\."\]', (DOCS / "assets/tour.js").read_text())
+        self.assertEqual([s[0] for s in steps], ["index", "network", "archive", "learn"])
+        for name, label in steps:
+            self.assertRegex(self.html("settings"), rf'<a href="{name}\.html">.*</svg>{label}</a>')
+
+
 if __name__ == "__main__":
     unittest.main()

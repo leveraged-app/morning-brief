@@ -27,7 +27,7 @@
   --btn:#D4AF37; --on-btn:#0B0E14;               /* the main action */
   --ok:#10B981;
   --bad:#EF4444;
-  --glass:rgba(11,14,20,.88); --scrim:rgba(4,6,10,.72);
+  --glass:rgba(11,14,20,.88); --scrim:rgba(4,6,10,.72); --dim:rgba(4,6,10,.56);
   /* the light on landing and sign-in. Each list fades in many small steps, so there are no hard bands */
   --beam-hot:rgba(255,241,212,1) 0%,rgba(255,241,212,0.738) 19%,rgba(255,241,212,0.541) 34%,rgba(255,241,212,0.382) 47%,rgba(255,241,212,0.278) 56%,rgba(255,241,212,0.194) 65%,rgba(255,241,212,0.126) 73%,rgba(255,241,212,0.075) 80%,rgba(255,241,212,0.042) 86%,rgba(255,241,212,0.021) 91%,rgba(255,241,212,0.007) 96%,rgba(255,241,212,0) 100%;
   --beam-halo:rgba(226,178,74,0.62) 0%,rgba(226,178,74,0.458) 19%,rgba(226,178,74,0.335) 34%,rgba(226,178,74,0.237) 47%,rgba(226,178,74,0.172) 56%,rgba(226,178,74,0.12) 65%,rgba(226,178,74,0.078) 73%,rgba(226,178,74,0.046) 80%,rgba(226,178,74,0.026) 86%,rgba(226,178,74,0.013) 91%,rgba(226,178,74,0.004) 96%,rgba(226,178,74,0) 100%;
@@ -44,7 +44,7 @@
   --btn:#0A2540; --on-btn:#FFFFFF;
   --ok:#047857;
   --bad:#B91C1C;
-  --glass:rgba(255,255,255,.9); --scrim:rgba(10,37,64,.45);
+  --glass:rgba(255,255,255,.9); --scrim:rgba(10,37,64,.45); --dim:rgba(10,37,64,.45);
   --lift:0 1px 2px rgba(10,37,64,.04),0 8px 24px rgba(10,37,64,.04);
   --beam-hot:rgba(186,140,20,0.9) 0%,rgba(186,140,20,0.664) 19%,rgba(186,140,20,0.487) 34%,rgba(186,140,20,0.344) 47%,rgba(186,140,20,0.25) 56%,rgba(186,140,20,0.175) 65%,rgba(186,140,20,0.113) 73%,rgba(186,140,20,0.068) 80%,rgba(186,140,20,0.038) 86%,rgba(186,140,20,0.019) 91%,rgba(186,140,20,0.006) 96%,rgba(186,140,20,0) 100%;
   --beam-halo:rgba(212,175,55,0.6) 0%,rgba(212,175,55,0.443) 19%,rgba(212,175,55,0.325) 34%,rgba(212,175,55,0.229) 47%,rgba(212,175,55,0.167) 56%,rgba(212,175,55,0.116) 65%,rgba(212,175,55,0.076) 73%,rgba(212,175,55,0.045) 80%,rgba(212,175,55,0.025) 86%,rgba(212,175,55,0.013) 91%,rgba(212,175,55,0.004) 96%,rgba(212,175,55,0) 100%;
@@ -239,6 +239,19 @@ html:active-view-transition-type(lv-back){--vx:-32px}
 .lv-stagger>*:nth-child(4){animation-delay:.12s}.lv-stagger>*:nth-child(5){animation-delay:.16s}
 .lv-stagger>*:nth-child(n+6){animation-delay:.2s}
 .skel{border-radius:16px;background:var(--card2);animation:lv-pulse 1.2s ease-in-out infinite}
+/* ---- the app tour (tour.js): the page dims, the tab it talks about stays lit, and one card says what it's for ---- */
+.touring{overflow:hidden}
+.touring body::after{content:"";position:fixed;inset:0;z-index:70;background:var(--dim)}
+.touring:has(.lv-tour[open]) body::after{display:none}
+.lv-tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:none;color:var(--ink)}
+.lv-tour::backdrop{background:none}
+.lt-light{position:absolute;left:calc(var(--x) - var(--w)/2);top:var(--y);width:var(--w);height:var(--h);border-radius:var(--r-in);box-shadow:0 0 0 200vmax var(--dim)}
+.lt-card{position:absolute;left:16px;right:16px;bottom:var(--b);max-width:448px;margin:0 auto;padding:24px;border-radius:var(--r);background:var(--card);box-shadow:var(--lift);animation:lv-in var(--mid) var(--ease) backwards}
+.lt-card::after{content:"";position:absolute;top:100%;left:clamp(24px,calc(var(--x) - max(16px,(100vw - 448px)/2)),calc(100% - 24px));margin-left:-8px;border:8px solid transparent;border-top-color:var(--card);border-bottom:0}
+.lt-card h2{margin:16px 0 8px;font-family:var(--font-display);font-weight:var(--w-display);font-size:var(--t-title);line-height:1.1;letter-spacing:-.01em;outline:none}
+.lt-card p{min-height:3em;margin:0 0 16px;color:var(--muted);line-height:1.5;text-wrap:pretty}
+.lt-card .lv-text{display:flex;margin:8px auto -8px}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}

@@ -1,7 +1,7 @@
 // Decides who needs to log in or join before using a page, and keeps each person's progress apart on a shared phone.
 // It runs before the page draws. Load it in the head after theme.js and ui.js. Terms and Privacy don't load it.
 (function(){
-  var LEARN="leveraged-learn-v1", START="lev-start", SETUP="lev-setup", NOTICE="lev-notice", DONE="lev-ok", NEXT="lev-next", DAYS=14;
+  var LEARN="leveraged-learn-v1", START="lev-start", SETUP="lev-setup", NOTICE="lev-notice", DONE="lev-ok", NEXT="lev-next", TOUR="lev-tour", DAYS=14;
   var here=document.currentScript.src, root=new URL("../",here), page=(location.pathname.split("/").pop()||"index.html");
   function get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
   function put(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v)); return true; }catch(e){ return false; } }
@@ -20,8 +20,11 @@
   // Set-up is finished (or was never needed), so this phone doesn't have to ask the account again
   function done(id){ own(id); put(SETUP,null); put(DONE,id); }
   // The account was deleted. Lessons stay on the phone and go to whoever joins next
-  function forget(){ var s=get(LEARN); if(s&&s.owner){ delete s.owner; put(LEARN,s); } put(DONE,null); put(SETUP,null); put(START,"seen"); }
-  window.LevGate={use:use,own:own,done:done,forget:forget};
+  function forget(){ var s=get(LEARN); if(s&&s.owner){ delete s.owner; put(LEARN,s); } put(DONE,null); put(SETUP,null); put(TOUR,null); put(START,"seen"); }
+  // The app tour (tour.js) is on for this person until they finish or skip it. Set-up turns it on, and set-up is finished once per
+  // account, so it shows once. Settings can replay it. fresh: straight from set-up, so skipping goes to Learn
+  function tour(fresh){ return put(TOUR,{uid:user()||"",fresh:!!fresh}); }
+  window.LevGate={use:use,own:own,done:done,forget:forget,tour:tour};
   if(page==="start.html") return;
 
   var id=user(), setup=get(SETUP), s=get(LEARN)||{};
@@ -32,12 +35,20 @@
   var auth=/[#&?](access_token|error|error_code|error_description)=/.test(location.search+location.hash);
   if(auth) return start(location.search+location.hash);
   if(id){ if(setup&&setup.uid===id) return start();   // still has set-up questions to answer
-    put(START,"member"); own(id); ask4(id);
+    put(START,"member"); own(id); ask4(id); touring();
     addEventListener("pageshow",function(e){ if(e.persisted&&user()!==id) location.reload(); });   // signed out, then Back
     return; }
   var used=s.xp>0||s.track||s.check||Object.keys(s.done||{}).length;
   if(flag(START)==="member") return start("?login");
   if(!used) return start();
+
+  // Mid-tour: dim the page before it draws, then let tour.js take over
+  function touring(){
+    var t=get(TOUR); if(!t||!/^(index|learn|network|archive)\.html$/.test(page)) return;
+    if(t.uid!==(id||"")) return put(TOUR,null);
+    document.documentElement.classList.add("touring");
+    var x=document.createElement("script"); x.src=here.replace("gate.js","tour.js"); x.onerror=function(){ document.documentElement.classList.remove("touring"); }; document.head.append(x);
+  }
 
   // Signed in, but this phone doesn't know if set-up was finished: ask the account once, without holding up the page.
   // If it can't answer, nothing happens and the next page asks again
@@ -52,7 +63,7 @@
   var n=get(NOTICE), today=iso(new Date());
   if(!n||!/^\d{4}-\d{2}-\d{2}$/.test(n.from)) n={from:today};
   var end=new Date(n.from+"T12:00"); end.setDate(end.getDate()+DAYS); var over=today>=iso(end);
-  if(!over&&n.seen===today) return;
+  if(!over&&n.seen===today) return touring();
   function ask(){
     var U=window.LevUI, days=U?U.liveStreak(s):0, d=document.createElement("dialog"), css=document.createElement("style");
     css.textContent=".lev-save{width:100%;max-width:none;height:100svh;max-height:none;margin:0;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));border:0;background:var(--bg);color:var(--ink)}"
