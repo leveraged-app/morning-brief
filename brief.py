@@ -511,6 +511,52 @@ def add_sources(d, sources, stories):
         st["sources"] = stories.get(story_key(st.get("title")), [])
 
 
+def stream_claude(key, body):
+    """Ask Claude and put the reply back together as it arrives. Returns the same thing a request that isn't streamed would.
+    A long write can take more than 10 minutes, and without streaming nothing is sent until it's done, so the wait times out.
+    Streaming keeps sending, so the timeout is for silence, not for the whole reply."""
+    import json
+    res, typed = None, {}
+    with requests.post(
+        "https://api.anthropic.com/v1/messages",
+        headers={"x-api-key": key, "anthropic-version": "2023-06-01",
+                 "content-type": "application/json"},
+        json={**body, "stream": True}, stream=True, timeout=(30, 300),
+    ) as r:
+        if r.status_code != 200:
+            raise RuntimeError(f"Claude API error {r.status_code}: {r.text[:500]}")
+        for line in r.iter_lines():
+            if not line.startswith(b"data:"):
+                continue
+            e = json.loads(line[5:])
+            kind = e.get("type")
+            if kind == "message_start":
+                res = e["message"]
+            elif kind == "content_block_start":
+                res["content"].append(e["content_block"])
+            elif kind == "content_block_delta":
+                block, d = res["content"][e["index"]], e["delta"]
+                if d["type"] == "input_json_delta":  # a search's words come as bits of JSON, read when the block is done
+                    typed[e["index"]] = typed.get(e["index"], "") + d["partial_json"]
+                elif d["type"] == "citations_delta":
+                    block["citations"] = (block.get("citations") or []) + [d["citation"]]
+                elif d["type"] == "signature_delta":
+                    block["signature"] = d["signature"]
+                elif d["type"] in ("text_delta", "thinking_delta"):
+                    part = d["type"][:-len("_delta")]
+                    block[part] = block.get(part, "") + d[part]
+            elif kind == "content_block_stop" and typed.get(e["index"]):
+                res["content"][e["index"]]["input"] = json.loads(typed[e["index"]])
+            elif kind == "message_delta":
+                res.update({k: v for k, v in e["delta"].items() if v is not None})
+                res["usage"] = {**(res.get("usage") or {}), **(e.get("usage") or {})}
+            elif kind == "error":
+                raise RuntimeError(f"Claude API error while writing: {str(e.get('error'))[:300]}")
+            elif kind == "message_stop":
+                return res
+    raise RuntimeError("Claude's reply broke off before the end.")
+
+
 def write_with_claude(table, today, problems):
     """Research and write the brief. Returns (text, sources, the links each story used), or None without an API key."""
     key = os.getenv("ANTHROPIC_API_KEY")
@@ -524,15 +570,7 @@ def write_with_claude(table, today, problems):
     }
     blocks, used = [], 0
     for _ in range(MAX_RESUMES + 1):
-        r = requests.post(
-            "https://api.anthropic.com/v1/messages",
-            headers={"x-api-key": key, "anthropic-version": "2023-06-01",
-                     "content-type": "application/json"},
-            json=body, timeout=600,
-        )
-        if r.status_code != 200:
-            raise RuntimeError(f"Claude API error {r.status_code}: {r.text[:500]}")
-        res = r.json()
+        res = stream_claude(key, body)
         blocks += res.get("content", [])
         used += (res.get("usage") or {}).get("output_tokens") or 0
         if res.get("stop_reason") != "pause_turn":

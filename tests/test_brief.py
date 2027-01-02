@@ -7,7 +7,10 @@ import json
 import os
 import re
 import sys
+import threading
+import time
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
@@ -173,16 +176,122 @@ class Writing(unittest.TestCase):
             self.assertEqual(post.call_count, 2)
 
 
+def events(message):
+    """The pieces the API streams for one reply: text, links and search words arrive bit by bit."""
+    yield {"type": "message_start", "message": {"role": "assistant", "content": [], "stop_reason": None, "usage": {"output_tokens": 1}}}
+    for i, block in enumerate(message["content"]):
+        start, bits = dict(block), []
+        if block["type"] == "text":
+            start.update(text="")
+            start.pop("citations", None)
+            bits = [{"type": "text_delta", "text": block["text"][n:n + 9]} for n in range(0, len(block["text"]), 9)]
+            bits += [{"type": "citations_delta", "citation": c} for c in block.get("citations", [])]
+        elif block["type"] == "thinking":
+            start.update(thinking="", signature="")
+            bits = [{"type": "thinking_delta", "thinking": block["thinking"]}, {"type": "signature_delta", "signature": block["signature"]}]
+        elif block.get("input"):
+            start.update(input={})
+            words = json.dumps(block["input"])
+            bits = [{"type": "input_json_delta", "partial_json": x} for x in ("", words[:7], words[7:])]
+        yield {"type": "content_block_start", "index": i, "content_block": start}
+        yield {"type": "ping"}
+        for bit in bits:
+            yield {"type": "content_block_delta", "index": i, "delta": bit}
+        yield {"type": "content_block_stop", "index": i}
+    end = {"stop_reason": message["stop_reason"], **({"container": message["container"]} if "container" in message else {})}
+    yield {"type": "message_delta", "delta": end, "usage": message.get("usage") or {"output_tokens": 9}}
+    yield {"type": "message_stop"}
+
+
+def lines(pieces):
+    for e in pieces:
+        yield from (f"event: {e['type']}".encode(), b"data: " + json.dumps(e, ensure_ascii=False).encode(), b"")
+
+
+def streamed(message):
+    """What requests.post gives back for a streamed reply."""
+    r = mock.MagicMock(status_code=200)
+    r.__enter__.return_value = r
+    r.iter_lines.return_value = lines(events(message))
+    return r
+
+
+class LongWrite(unittest.TestCase):
+    """A written brief can take longer than any one timeout. Here 300 seconds of the API's time pass in one second."""
+    FASTER = 300
+    TEXT = "## Headline\nStocks slip – “calm” day\n" + "The market moved. " * 20
+
+    def api(self, seconds, ending=None):
+        """A stand-in for the API, on this computer: silent until it's done, unless the reply is streamed."""
+        message, pause, asked = {"content": [{"type": "text", "text": self.TEXT}], "stop_reason": "end_turn"}, seconds / self.FASTER, []
+
+        class Api(BaseHTTPRequestHandler):
+            def do_POST(self):
+                asked.append(json.loads(self.rfile.read(int(self.headers["content-length"]))))
+                try:
+                    if not asked[-1].get("stream"):
+                        time.sleep(pause)
+                        out = [json.dumps(message).encode()]
+                    else:
+                        out = [x + b"\n" for x in lines(ending or events(message))]
+                    self.send_response(200)
+                    self.end_headers()
+                    for x in out:
+                        self.wfile.write(x)
+                        self.wfile.flush()
+                        time.sleep(pause / len(out))
+                except OSError:
+                    pass  # the brief gave up waiting
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Api)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        post = brief.requests.post
+
+        def local(url, timeout, **kw):
+            waits = tuple(t / self.FASTER for t in timeout) if isinstance(timeout, tuple) else timeout / self.FASTER
+            return post(f"http://127.0.0.1:{server.server_port}", timeout=waits, **kw)
+
+        for patch in (mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}),
+                      mock.patch.object(brief.requests, "post", local)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        return asked
+
+    def test_fifteen_minutes_of_writing_still_arrives(self):
+        asked, problems = self.api(900), []
+        text, _, _ = brief.write_with_claude("t", "today", problems)
+        self.assertEqual(text, self.TEXT.strip())
+        self.assertEqual(problems, [])
+        self.assertEqual(len(asked), 1)
+
+    def test_a_reply_that_breaks_off_is_an_error(self):
+        whole = list(events({"content": [{"type": "text", "text": self.TEXT}], "stop_reason": "end_turn"}))
+        for name, ending in (("the line drops", whole[:8]),
+                             ("the API reports a problem", whole[:8] + [{"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}}])):
+            with self.subTest(name):
+                self.api(3, ending)
+                with self.assertRaises(RuntimeError):
+                    brief.write_with_claude("t", "today", [])
+
+
 class CutOff(unittest.TestCase):
     """A reply that stops before the end must be reported, so the daily run turns red."""
     def problems_for(self, call, stop, block):
-        reply = mock.Mock(status_code=200, text="")
-        reply.json.return_value = {"content": [block], "stop_reason": stop, "usage": {"output_tokens": 9}}
+        message = {"content": [block], "stop_reason": stop, "usage": {"output_tokens": 9}}
         problems = []
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), \
-             mock.patch.object(brief.requests, "post", return_value=reply):
+             mock.patch.object(brief.requests, "post", side_effect=lambda *a, **kw: self.reply(message, kw)):
             self.assertTrue(call(problems))  # what did arrive is still used
         return problems
+
+    @staticmethod
+    def reply(message, sent):
+        return streamed(message) if sent["json"].get("stream") else mock.Mock(status_code=200, **{"json.return_value": message})
 
     def test_writing(self):
         for stop, count in (("end_turn", 0), ("max_tokens", 1), ("pause_turn", 1)):
@@ -191,14 +300,15 @@ class CutOff(unittest.TestCase):
                 self.assertEqual(len(got), count)
 
     def write(self, *replies):
-        posts = [mock.Mock(status_code=200, **{"json.return_value": x}) for x in replies]
+        posts = [streamed(x) for x in replies]
         problems = []
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), \
              mock.patch.object(brief.requests, "post", side_effect=posts) as post:
             return brief.write_with_claude("t", "today", problems)[0], problems, post
 
     def test_a_paused_search_carries_on(self):
-        first = [{"type": "text", "text": "## Headline\nStocks slip\n"}, {"type": "server_tool_use", "id": "a"}]
+        first = [{"type": "text", "text": "## Headline\nStocks slip\n"}, {"type": "server_tool_use", "id": "a", "name": "web_search", "input": {"query": "stocks"}},
+                 {"type": "thinking", "thinking": "Hm", "signature": "s"}, says("Yields rose.\n", CNBC)]
         text, problems, post = self.write({"content": first, "stop_reason": "pause_turn", "container": {"id": "c1"}},
                                           {"content": [{"type": "text", "text": "## Mood\nCalm."}], "stop_reason": "end_turn"})
         self.assertIn("Stocks slip", text)
@@ -284,8 +394,7 @@ class Sources(unittest.TestCase):
         self.assertEqual([x["url"] for x in src], [CNBC, FED])
 
     def test_writing_returns_them_and_drops_the_typed_list(self):
-        r = mock.Mock(status_code=200)
-        r.json.return_value = {"content": REPLY, "stop_reason": "end_turn"}
+        r = streamed({"content": REPLY, "stop_reason": "end_turn"})
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), mock.patch.object(brief.requests, "post", return_value=r):
             text, src, _ = brief.write_with_claude("", "", [])
         self.assertEqual(len(src), 3)
