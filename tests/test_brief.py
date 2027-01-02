@@ -190,6 +190,31 @@ class CutOff(unittest.TestCase):
                 got = self.problems_for(lambda p: brief.write_with_claude("t", "today", p), stop, {"type": "text", "text": "## Mood"})
                 self.assertEqual(len(got), count)
 
+    def write(self, *replies):
+        posts = [mock.Mock(status_code=200, **{"json.return_value": x}) for x in replies]
+        problems = []
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), \
+             mock.patch.object(brief.requests, "post", side_effect=posts) as post:
+            return brief.write_with_claude("t", "today", problems)[0], problems, post
+
+    def test_a_paused_search_carries_on(self):
+        first = [{"type": "text", "text": "## Headline\nStocks slip\n"}, {"type": "server_tool_use", "id": "a"}]
+        text, problems, post = self.write({"content": first, "stop_reason": "pause_turn", "container": {"id": "c1"}},
+                                          {"content": [{"type": "text", "text": "## Mood\nCalm."}], "stop_reason": "end_turn"})
+        self.assertIn("Stocks slip", text)
+        self.assertIn("Calm.", text)
+        self.assertEqual(problems, [])
+        sent = [c.kwargs["json"] for c in post.call_args_list]
+        self.assertEqual(len(sent[0]["messages"]), 1)
+        self.assertEqual(sent[1]["messages"][1:], [{"role": "assistant", "content": first}])
+        self.assertEqual(sent[1]["container"], "c1")
+
+    def test_endless_pauses_stop_and_are_reported(self):
+        paused = {"content": [{"type": "text", "text": "## Mood"}], "stop_reason": "pause_turn"}
+        _, problems, post = self.write(*[paused] * 9)
+        self.assertEqual(post.call_count, brief.MAX_RESUMES + 1)
+        self.assertEqual(len(problems), 1)
+
     def test_each_level(self):
         for level in brief.LEVEL_NAMES:
             for stop, count in (("tool_use", 0), ("max_tokens", 1)):

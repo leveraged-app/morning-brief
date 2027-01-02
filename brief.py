@@ -359,6 +359,7 @@ section: if space is tight, shorten the full stories.
 # The most each Claude reply may use, hidden thinking included. Only what's used is billed.
 WRITE_MAX_TOKENS = 24000
 FORMAT_MAX_TOKENS = 16000
+MAX_RESUMES = 3  # how often to ask Claude to carry on after it pauses in the middle of its research
 
 
 def check_finished(res, what, problems):
@@ -521,17 +522,26 @@ def write_with_claude(table, today, problems):
         "tools": [{"type": WEB_SEARCH_TOOL, "name": "web_search", "max_uses": int(os.getenv("BRIEF_MAX_SEARCHES", "5"))}],
         "messages": [{"role": "user", "content": PROMPT.format(today=today, table=table)}],
     }
-    r = requests.post(
-        "https://api.anthropic.com/v1/messages",
-        headers={"x-api-key": key, "anthropic-version": "2023-06-01",
-                 "content-type": "application/json"},
-        json=body, timeout=600,
-    )
-    if r.status_code != 200:
-        raise RuntimeError(f"Claude API error {r.status_code}: {r.text[:500]}")
-    res = r.json()
-    check_finished(res, "The written brief", problems)
-    blocks = res.get("content", [])
+    blocks, used = [], 0
+    for _ in range(MAX_RESUMES + 1):
+        r = requests.post(
+            "https://api.anthropic.com/v1/messages",
+            headers={"x-api-key": key, "anthropic-version": "2023-06-01",
+                     "content-type": "application/json"},
+            json=body, timeout=600,
+        )
+        if r.status_code != 200:
+            raise RuntimeError(f"Claude API error {r.status_code}: {r.text[:500]}")
+        res = r.json()
+        blocks += res.get("content", [])
+        used += (res.get("usage") or {}).get("output_tokens") or 0
+        if res.get("stop_reason") != "pause_turn":
+            break
+        # A long search can pause. Sending the reply back unchanged makes Claude carry on from there
+        body = {**body, "messages": body["messages"] + [{"role": "assistant", "content": res.get("content", [])}]}
+        if (res.get("container") or {}).get("id"):
+            body["container"] = res["container"]["id"]
+    check_finished({**res, "usage": {"output_tokens": used}}, "The written brief", problems)
     sources, stories = collect_sources(blocks, dt.date.today())
     text = "".join(t for t, _ in reply_pieces(blocks))
     return SOURCES_RE.sub("", text).strip(), sources, stories
@@ -2150,7 +2160,7 @@ def resolve_market_calls(nums):
         print(f"  ! market call scoring failed: {e}", file=sys.stderr)
 
 
-BRIEF_VERSION = "2027-01-02a"
+BRIEF_VERSION = "2027-01-02b"
 
 # Shown on the site and in the email when there's no written brief that day
 NO_BRIEF = "Only the market numbers are available for this day."
