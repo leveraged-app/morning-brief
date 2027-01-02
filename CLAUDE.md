@@ -57,8 +57,9 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
 - **Hand-maintained pages in `docs/`:** `learn.html` (lessons), `network.html` (social),
   `settings.html`, `terms.html`, `privacy.html` and `start.html` (Welcome, log in, create an account, the code and the set-up questions). Each is one file (HTML, CSS, JS) that also
   loads the shared `assets/theme.js` and `assets/theme.css` (colours, fonts, header, buttons, tab bar, motion).
-  Shared files are loaded with a version (`theme.css?v=…`). **Whenever you change `theme.css`, `theme.js`, `ui.js` or `gate.js`, change
-  that version in all six pages and in `ASSETS_VERSION` in `brief.py`**, or phones can mix a new page with an old saved file.
+  Shared files are loaded with a version (`theme.css?v=…`). **Whenever you change `theme.css`, `theme.js`, `ui.js`, `gate.js` or `tour.js`, change
+  that version in all six pages and in `ASSETS_VERSION` in `brief.py`**, or phones can mix a new page with an old saved file. Then run `python brief.py --rebuild-site` and commit
+  `docs/`, so Today, Archive and the day pages match (a test checks this).
   Every page except Terms and Privacy also loads `assets/ui.js` (`LevUI`): `roll` (numbers that count up), `pill` (sliding tab
   indicator), `morph` (a panel that grows out of what was tapped), `swap` (icon morph), `reorder` (rows sliding to new
   places), `toast` (with Undo), `swipe` (drag a sheet closed), `day` and `ago` (human dates), and
@@ -109,7 +110,9 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   their look, update it. Captions may only promise what the app does today. Its first frame (`#still`) is written in the page itself, finished and visible,
   so it shows even if scripts, storage or motion fail; the script only adds movement. Never hide it by default, and never size it with `height:100%` (Safari before 26.1 made it 0 tall: pin it with `inset:0`). Log in has a "See how it works" link to it. **Its motion is transform and opacity only**
   (a test checks this). Each part is drawn finished; `.b1`, `.b2`, `.b3` mean a step hasn't happened yet, and taking one off plays it. Parts cross-fade over .45s (Jack's choice, longer than the usual 300 ms) and are reset only while out of sight. Google's "G" and button colours are Google's own, the one place a page has hex codes.
-- **Set-up questions** are also in `start.html` (`FLOW`): `name, track, level, school, club`, one per screen, then `learn.html#first` opens question 1 of the first lesson.
+- **Set-up questions** are also in `start.html` (`FLOW`): `name, track, level, school, club`, one per screen, then the app tour.
+  Nothing is picked until they tap a row, and only the one main button moves on. It keeps the same place on every step (`.a-f`) and is greyed out until there is an answer. Never pre-tick an answer
+  from anywhere but set-up itself.
   `signedIn()` picks where to resume. `name` shows only when the 16+/Terms box hasn't been ticked (Google joiners). Answers save on the device first (`lev-setup`) and on the
   account in the background (`save_onboarding`). There is no daily goal: `GOAL` is a fixed number the page sends because `sql/04` needs one before it makes a profile. Private Equity and Sales & Trading use `ib` and `markets` lessons until they have their own (`LESSONS_FOR`, and the same rule in the SQL).
   When the Terms change in a way people must accept, change `TERMS` there and the date in `terms.html` together.
@@ -119,6 +122,9 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     opened), and anyone with unfinished set-up carries on. It asks the account once per phone (`lev-ok`) and never blocks a signed-in person if the account can't be reached. People with progress but no
     account get the 14-day notice. It isn't a security lock: the site's files are public.
   - School is optional. Network's Schools tab lets people add one later, and hides people without one from the rankings.
+- **App tour** (`assets/tour.js`, loaded by `gate.js` only while a tour is on): one sentence per tab over the real page, in the order Today, Network, Archive, Learn. The page decides the step. It ends on
+  Learn with "Start your first lesson", and never opens a lesson by itself. Finishing set-up turns it on, and that happens once per account, so it needs no SQL. Settings has "Replay the tour". If a tab
+  changes what it offers, update its sentence in `STEPS`.
 - **Sign-in bot check**: `TURNSTILE_SITE_KEY` in `start.html` (public site key; empty = off).
 - **Device storage:** `localStorage["leveraged-learn-v1"]` holds `xp, streak, last, freezes,
   best, done, daily, lessonDay, turn, track, level, sound, badgesSeen, chests, owedXP, joined`. `lessonDay` = the last day a lesson was finished here, `turn` = which set a repeated long lesson shows next. Older phones may still hold an unused `goal`. `chests` = opened chests by the lesson id they
@@ -129,7 +135,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   - `sessionStorage["lev-next"]` = the page to go back to after logging in.
   - `sessionStorage["lev-code"]` = the address a sign-in code went to and when, for that tab only.
   - `owner` in `leveraged-learn-v1` = the account the progress belongs to. Someone else's is put away in `leveraged-learn-v1:<their id>`, never deleted.
-  - Other keys: `lev-setup` (set-up answers until finished), `lev-notice` (`from` = first day of the 14-day notice, `seen` = last day shown), `lev-ok` (the account whose set-up is known to be finished), `leveraged-theme`, `lev-start` (`seen` = the logo intro has played, `member` = someone has signed in here, so Log in opens first), `lev-join`, `lev-cheers-seen`, `lev-league-seen`, `lev-league-result`, `lev-leave`.
+  - Other keys: `lev-tour:<their id>` (the tour is on for that person), `lev-setup` (set-up answers until finished), `lev-notice` (`from` = first day of the 14-day notice, `seen` = last day shown), `lev-ok` (the account whose set-up is known to be finished), `leveraged-theme`, `lev-start` (`seen` = the logo intro has played, `member` = someone has signed in here, so Log in opens first), `lev-join`, `lev-cheers-seen`, `lev-league-seen`, `lev-league-result`, `lev-leave`.
 - **Network and Daily check** (`sql/03_network.sql`). Tables `league_weeks, league_tiers, league_seats, friend_streaks, nudges,
   profile_looks, daily_checks, action_counts` have RLS on and no direct access. Pages use only `league_room`, `friends_today`,
   `nudge`, `start_friend_streak`, `end_friend_streak`, `profile_look`, `save_look` and `finish_daily_check`; `lev_*` are private helpers.
@@ -369,7 +375,7 @@ crossfades.
   (payment provider) in the same task. Never store card details ourselves; use the payment provider's checkout.
 
 ## Before you finish a task
-0. Run `python -m unittest discover tests` (free, nothing is sent).
+0. Run `python -m unittest discover tests` (free, nothing is sent). `test_tour.py` plays set-up and the tour in a real browser, and is skipped where Playwright isn't installed: say so if it was.
 1. Build with `python brief.py --demo --site --no-email` (or `--rebuild-site`) and open the pages
    you changed in a headless browser at 390 × 844. Check the browser console for errors, and
    click through what you changed.
