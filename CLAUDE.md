@@ -84,6 +84,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   - **Sources.** New questions carry `source: {url: "https://…", fact: "the fact this question tests"}` so any answer can be traced
     back. It isn't shown to users. Questions written before this field existed leave it out.
   - `const GUIDE` in `learn.html` holds one key idea per lesson id (the "Guide" link). Add one for every new lesson.
+  - A unit belongs to one `track`. `"also": ["st"]` shows it in another track too: Sales & Trading builds on three Markets units this way.
   - Each track's "tiny world" is a name in `WORLDS`. A treasure chest follows every 5th lesson of a level.
   - `network.html` has `const LESSONS = {lessonId: {t: title, u: unitTitle}}`. When lessons are
     added or renamed in `learn.html`, update this map too.
@@ -99,7 +100,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     Never weaken security rules.
 - **Database SQL** is in `sql/`: `01_security_hardening.sql` (safe to run twice), `02_security_audit.sql`
   (read-only report), `03_network.sql` (safe to run twice; see "Network and Daily check")
-  `04_onboarding.sql` and `05_close_profile_insert.sql` (both safe to run twice; see "Set-up questions"). After any database change, Jack runs the audit again. A future admin page must check
+  `04_onboarding.sql`, `05_close_profile_insert.sql` and `06_pe_st_tracks.sql` (all safe to run twice; see "Set-up questions"). After any database change, Jack runs the audit again. A future admin page must check
   `is_admin()` inside its database functions.
 - **supabase-js** is self-hosted in `docs/vendor/` with the version in the file name. Dependabot can't see it: to
   update, copy `dist/umd/supabase.js` from the npm package and change the `<script>` tag in all three pages.
@@ -114,10 +115,11 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
   Nothing is picked until they tap a row, and only the one main button moves on. It keeps the same place on every step (`.a-f`) and is greyed out until there is an answer. Never pre-tick an answer
   from anywhere but set-up itself.
   `signedIn()` picks where to resume. `name` shows only when the 16+/Terms box hasn't been ticked (Google joiners). Answers save on the device first (`lev-setup`) and on the
-  account in the background (`save_onboarding`). There is no daily goal: `GOAL` is a fixed number the page sends because `sql/04` needs one before it makes a profile. Private Equity and Sales & Trading use `ib` and `markets` lessons until they have their own (`LESSONS_FOR`, and the same rule in the SQL).
+  account in the background (`save_onboarding`). There is no daily goal: `GOAL` is a fixed number the page sends because `sql/04` needs one before it makes a profile. Private Equity and Sales & Trading have their own lessons (`pe`, `st`). `LESSONS_FOR` there and `save_onboarding` in the database must both say so; `sql/06` changes the database side.
   When the Terms change in a way people must accept, change `TERMS` there and the date in `terms.html` together.
   - `sql/04_onboarding.sql`: table `onboarding` (no direct access) with `onboarding_state`, `save_onboarding` and `club_by_code`. Someone with a profile and no row joined before it existed and skips set-up.
   - `sql/05_close_profile_insert.sql` stops pages making profiles directly. Run it after any re-run of `01`.
+  - `sql/06_pe_st_tracks.sql` lets accounts use the `pe` and `st` tracks, and moves the people who chose them early, once. Run it after any re-run of `04`.
   - `assets/gate.js` is in the head of every page except Terms, Privacy and `start.html`, which stay open. New visitors go to Welcome, members who are signed out go to Log in (then back to the page they
     opened), and anyone with unfinished set-up carries on. It asks the account once per phone (`lev-ok`) and never blocks a signed-in person if the account can't be reached. People with progress but no
     account get the 14-day notice. It isn't a security lock: the site's files are public.
@@ -129,7 +131,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
 - **Device storage:** `localStorage["leveraged-learn-v1"]` holds `xp, streak, last, freezes,
   best, done, daily, lessonDay, turn, track, level, sound, badgesSeen, chests, owedXP, joined`. `lessonDay` = the last day a lesson was finished here, `turn` = which set a repeated long lesson shows next. Older phones may still hold an unused `goal`. `chests` = opened chests by the lesson id they
   follow (`true` = opened by this person, `"away"` = finished on another device, so treated as opened); `owedXP` = chest XP a
-  signed-in user gets on their account with the next finished lesson; `joined` = a note from Network to Learn about lessons that
+  signed-in user gets on their account with the next finished lesson; `ownTrack` = a PE or S&T member has been moved to their own lessons; `joined` = a note from Network to Learn about lessons that
   came from the account, used to settle chests. Pages share this storage, so keep the shape backward compatible.
   - Opened chests are also saved with the sign-in (`user_metadata.chests`), so each chest pays out once across devices.
   - `sessionStorage["lev-next"]` = the page to go back to after logging in.
@@ -147,7 +149,7 @@ Jack's rule of January 1, 2027, for every screen, old and new. Never use:
     answer, once per brief, and is saved on the device as `check: {day, right, xp}` in `leveraged-learn-v1`. Only Today pays: the brief
     must be at most 4 days old and newer than the last check done (`finish_daily_check` enforces both). Archive day pages show it as practice.
   - Each story has an `interview` line. Older days without one show "Why it matters" there instead.
-- **Levels:** `intern`, `analyst`, `partner`. **Tracks:** `ib`, `consulting`, `accounting`,
+- **Levels:** `intern`, `analyst`, `partner`. **Tracks:** `ib`, `pe`, `st`, `consulting`, `accounting`,
   `markets` (Equity Research & Markets), plus shared `core` units.
 
 ## Tech stack
@@ -266,7 +268,7 @@ crossfades.
   `auto` (match phone) in `localStorage["leveraged-theme"]`. New pages load `theme.js` then `theme.css` in the head.
 - Growth: people arrive from TikTok/Reels/Shorts ("link in bio"), so first-visit screens should explain the app in
   seconds and get someone into their first lesson fast.
-- Each track has a world name (Bank City, Boardroom Island, The Vault, Trading Floor), with no icon or illustrated scene. No 3D libraries or live 3D effects: they're slow on phones.
+- Each track has a world name (Bank City, Buyout Row, The Dealing Desk, Boardroom Island, The Vault, Trading Floor), with no icon or illustrated scene. No 3D libraries or live 3D effects: they're slow on phones.
 - Motion: use the shared classes (`lv-in`, `lv-pop`, `lv-stagger`, `skel`, view transitions).
   Always respect `prefers-reduced-motion`. Animations take 150–300 ms, with no bouncing, and never block taps.
 - Interaction patterns to use everywhere: pill buttons that shrink slightly when pressed, a sliding tab indicator, numbers

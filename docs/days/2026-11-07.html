@@ -268,7 +268,7 @@ body.locked{overflow:hidden}
     document.querySelectorAll('.lprev').forEach(function(q){ q.hidden=q.getAttribute('data-k')!==k; });
     segs.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-k')===k ? 'true' : 'false'); }); puts.forEach(function(p){ p(); }); }
   segs.forEach(function(b){ b.addEventListener('click', function(){ showLine(b.getAttribute('data-k')); }); });
-  try { var st=JSON.parse(localStorage.getItem('leveraged-learn-v1')||'{}'); if(st.track) showLine(st.track); } catch(e) {}
+  try { var st=JSON.parse(localStorage.getItem('leveraged-learn-v1')||'{}'); if(st.track) showLine({pe:'ib',st:'markets'}[st.track]||st.track); } catch(e) {}
   // copy interview line (one button per level version)
   document.querySelectorAll('.copyline').forEach(function(cp){ cp.addEventListener('click', function(){
     var box=cp.closest('.line'); var vis=box?box.querySelector('.lq:not([hidden])'):null; var t=vis?vis.innerText:'';
