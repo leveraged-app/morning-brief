@@ -28,10 +28,10 @@ try { if (/[#&?](error|access_token|code|login|save)\b/.test(location.href) || l
 addEventListener("load", () => document.documentElement.classList.remove("past"));
 setTimeout(() => document.documentElement.classList.remove("intro"), 3000);
 </script>
-<script src="assets/theme.js?v=20270102a"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20270102a">
-<script src="assets/ui.js?v=20270102a"></script>
-<script src="assets/gate.js?v=20270102a"></script>
+<script src="assets/theme.js?v=20270102b"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102b">
+<script src="assets/ui.js?v=20270102b"></script>
+<script src="assets/gate.js?v=20270102b"></script>
 <style>
 /* Colours, buttons, the headline, the light and the card live in assets/theme.css */
 .appbar{justify-content:flex-start;gap:8px;margin:0 0 8px}
@@ -161,13 +161,23 @@ setTimeout(() => document.documentElement.classList.remove("intro"), 3000);
 #welcome .lv-beam{animation:none}
 /* ---- the set-up questions: one per screen, a bar for how far along, and rows to tap ---- */
 #bar{flex:1;margin-right:8px}#bar>div{background:var(--ink)}
-#ask{padding-bottom:24px}
+/* the main button keeps one place, at the bottom of the screen in thumb reach. --kb (ui.js) lifts it above the phone's keyboard.
+   The footer is just below it, a small scroll away */
+.asking main{min-height:calc(100svh - 168px)}.asking .wrap{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+.a-f{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:10;padding:8px max(16px,calc((100vw - 640px)/2 + 16px)) calc(16px + env(safe-area-inset-bottom));background:var(--bg)}
+.a-f .btn{margin-top:8px}.a-f .lv-text{display:flex;margin:0 auto}.a-f [hidden]{display:none}
 .a-h{margin:16px 0 24px}.a-h h1{outline:none;text-wrap:balance}
 .a-h p{margin:8px 0 0;color:var(--muted);text-wrap:pretty}
-.a-b .lv-choice{min-height:64px;padding:8px 0}.a-b .lv-choice-t span{text-wrap:balance}
-.a-b>.lv-text{display:flex;min-height:48px;margin:8px auto 0}
-.a-b .lv-choice svg{width:20px;height:20px}
-.find .in{margin:8px 0}.find .lv-choice{min-height:56px}
+/* pick one: a real radio button covers the whole row. Picked = a filled row and a ticked circle */
+.lv-panel.picks{display:grid;gap:4px;padding:8px}
+.pick{position:relative;min-height:64px;padding:8px 16px}.pick>span{position:relative;pointer-events:none}.pick .lv-choice-t span{text-wrap:balance}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:var(--r-in);background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.pick input:checked{background:var(--card2)}
+.pick>.ring:not(.lv-choice-t){align-items:center;justify-content:center;width:24px;height:24px;border:2px solid var(--field);border-radius:50%;color:var(--bg)}
+.ring svg{width:16px;height:16px;stroke-width:3;opacity:0}
+.pick input:checked~.ring{border-color:var(--ink);background:var(--ink)}.pick input:checked~.ring svg{opacity:1}
+.find .pick{min-height:56px}.find>div:empty{display:none}
+#q.lv-panel>.agree,#q.lv-panel>.field:has(+:empty){margin-bottom:0}
 .code6{padding:0 16px;font-size:var(--t-lg);text-transform:uppercase}
 .wait{display:grid;place-items:center;min-height:40svh}
 .how{flex-basis:100%;text-align:center}
@@ -200,6 +210,8 @@ footer{margin:auto 0 0;padding-top:24px}footer .flinks{margin:0}
   #head{display:block;min-height:0}
   .lv-hero{padding-top:max(48px,14svh)}
   #ask{display:grid;grid-template-columns:minmax(0,1fr) 480px;column-gap:96px;align-items:start;padding-top:max(48px,10svh)}
+  .asking main{min-height:0}.asking .wrap{padding-bottom:24px}
+  #ask{grid-template-rows:auto 1fr;min-height:min(640px,76svh)}.a-h{grid-row:1/3}.a-b,.a-f{grid-column:2}.a-f{position:static;align-self:end;padding:16px 0 0}
   .a-h{margin:0}#bar{max-width:480px;margin-left:auto}
   #welcome{display:grid;grid-template:auto 1fr/minmax(0,1fr) 440px;column-gap:96px;align-items:start;min-height:0;padding-top:max(48px,14svh)}
   #welcome h1{padding-top:24px}.w-show{grid-area:1/2/3/3;margin:0;height:clamp(440px,calc(100svh - 300px),640px);max-height:none}
@@ -317,7 +329,7 @@ $("back").addEventListener("click", () => { if (step > 0) history.back(); else i
 // The question before this one. Before the first one is Welcome, which means signing out
 async function earlier(){
   const i = FLOW.indexOf(view); if (i > 0) return go(FLOW[i - 1], "replace");
-  user = null; store(SETUP_KEY, null); try { await sb.auth.signOut({scope:"local"}); } catch (e) {}
+  user = null; for (const k in picked) delete picked[k]; store(SETUP_KEY, null); try { await sb.auth.signOut({scope:"local"}); } catch (e) {}
   go("welcome", "replace");
 }
 function screen(title, lead, card, swap){
@@ -339,7 +351,7 @@ function draw(v, message){
   $("back").hidden = step === 0 && (v === "welcome" || (v === "login" && member()));
   const q = FLOW.indexOf(v);
   $("welcome").hidden = v !== "welcome"; $("ask").hidden = $("bar").hidden = q < 0; document.querySelector(".brand").hidden = q >= 0;
-  $("auth").hidden = v === "welcome" || q >= 0;
+  $("auth").hidden = v === "welcome" || q >= 0; document.documentElement.classList.toggle("asking", q >= 0);
   if (v === "welcome") return drawWelcome();
   demo.stop();
   if (q >= 0) {
@@ -653,7 +665,6 @@ function store(k, v){ try { if (v) localStorage.setItem(k, JSON.stringify(v)); e
 function onPhone(){ return read(LEARN_KEY); }
 // Private Equity and Sales & Trading use the closest lessons until they have their own (sql/04 does the same)
 const LESSONS_FOR = {ib:"ib", pe:"ib", st:"markets", consulting:"consulting", accounting:"accounting", er:"markets"};
-const AIM_FOR = {ib:"ib", consulting:"consulting", accounting:"accounting", markets:"er"};
 function remember(){
   store(SETUP_KEY, {uid: user.id, step: view, ...A});
   const s = onPhone(); if (A.aim) s.track = LESSONS_FOR[A.aim]; if (A.level) s.level = A.level; store(LEARN_KEY, s);
@@ -673,49 +684,61 @@ function save(done){
   });
 }
 function answer(k, v){ A[k] = v; go(FLOW[FLOW.indexOf(view) + 1]); save(); }
-function ask(title, lead, ...body){
-  const h = el("h1", {class:"lv-title", tabindex:"-1"}, title);
-  $("ask").replaceChildren(el("div", {class:"a-h"}, h, lead && el("p", {}, ...[lead].flat())), el("div", {class:"a-b"}, ...body));
-  slide($("ask")); h.focus({preventScroll:true});
+// body: the question. foot: a quiet link if there is one, then the one main button, always in the same place
+function ask(title, lead, body, foot){
+  const h = el("h1", {class:"lv-title", id:"ask-t", tabindex:"-1"}, title), top = el("div", {class:"a-h"}, h, lead && el("p", {}, ...[lead].flat())), mid = el("div", {class:"a-b"}, body);
+  $("ask").replaceChildren(top, mid, el("div", {class:"a-f"}, foot));
+  slide(top, mid); h.focus({preventScroll:true});
 }
-const NEXT = line('<path d="M9 6l6 6-6 6"/>');
-const choice = (name, text, on, pick) => el("button", {class:"lv-choice", type:"button", "aria-pressed": on == null ? null : on ? "true" : "false", onclick: pick},
-  el("span", {class:"lv-choice-t"}, el("b", {}, name), text && el("span", {}, text)), el("span", {html: on ? TICK : NEXT}));
-const choices = (k, list) => el("div", {class:"lv-panel lv-choices"}, list.map(([v, name, text]) => choice(name, text, A[k] === v, () => answer(k, v))));
+const next = (on, label) => el("button", {class:"btn", type:"submit", form:"q", disabled: !on}, label || "Continue");
+const pick = (name, text, v, on) => el("label", {class:"lv-choice pick"}, el("input", {type:"radio", name:"pick", value: v, checked: on}),
+  el("span", {class:"lv-choice-t"}, el("b", {}, name), text && el("span", {}, text)), el("span", {class:"ring", html: TICK}));
+// Nothing is picked until they tap a row, and only Continue moves on. Going back shows what they picked before
+const picked = {};
+function pickOne(k, title, lead, list){
+  const now = picked[k] || A[k], btn = next(list.some(x => x[0] === now));
+  ask(title, lead, el("form", {class:"lv-panel picks", id:"q", role:"radiogroup", "aria-labelledby":"ask-t", onchange: ev => { picked[k] = ev.target.value; btn.disabled = false; },
+    onsubmit: ev => { ev.preventDefault(); if (picked[k] || A[k]) answer(k, picked[k] || A[k]); }}, list.map(([v, name, text]) => pick(name, text, v, v === now))), btn);
+}
 
 function askName(){
   typed.name = A.name || ""; typed.agree = !!A.terms || typed.agree;
   const name = field("name", "Name", "person", {type:"text", autocomplete:"name", autocapitalize:"words", maxlength:"40", enterkeyhint:"done", value: typed.name}, t => clean(t, 40) ? "" : "Enter your name.", "Shown on leaderboards");
   const agree = consent(typed);
-  ask("What's your name?", "", el("form", {class:"lv-panel", novalidate:true, onsubmit: ev => {
+  ask("What's your name?", "", el("form", {class:"lv-panel", id:"q", novalidate:true, onsubmit: ev => {
     ev.preventDefault(); const a = name.check(), b = agree.check(); if (!a || !b) { (a ? agree : name).input.focus(); return; }
     A.terms = TERMS; answer("name", clean(name.input.value, 40));
-  }}, name.node, agree.node, el("button", {class:"btn", type:"submit"}, "Continue")));
+  }}, name.node, agree.node), next(true));
 }
 function askTrack(){
-  ask("Pick your track", "You can change it anytime.", choices("aim", [["ib", "Investment Banking", "Valuation, M&A and LBOs"], ["pe", "Private Equity", "Lessons coming soon. Start with IB"],
+  pickOne("aim", "Pick your track", "You can change it anytime.", [["ib", "Investment Banking", "Valuation, M&A and LBOs"], ["pe", "Private Equity", "Lessons coming soon. Start with IB"],
     ["st", "Sales & Trading", "Lessons coming soon. Start with ER"], ["consulting", "Consulting", "Cases, market sizing and fit"], ["accounting", "Accounting", "Audit, IFRS and Big 4 interviews"],
-    ["er", "Equity Research", "Stock pitches and markets"]]));
+    ["er", "Equity Research", "Stock pitches and markets"]]);
 }
 function askLevel(){
-  ask("Pick your level", "This sets your lessons and how your brief is explained.", choices("level", [["intern", "I'm new", "Start from the basics"], ["analyst", "I know the basics", "Interview-level questions"], ["partner", "I'm advanced", "Deep and technical"]]));
+  pickOne("level", "Pick your level", "This sets your lessons and how your brief is explained.", [["intern", "I'm new", "Start from the basics"], ["analyst", "I know the basics", "Interview-level questions"], ["partner", "I'm advanced", "Deep and technical"]]);
 }
 // name, then other things people type to find it
 const SCHOOLS = [["Wilfrid Laurier (Lazaridis)", "wlu"], ["Waterloo", "uw uwaterloo"], ["Western (Ivey)", "uwo"], ["Queen's (Smith)", ""], ["Toronto (Rotman)", "uoft u of t"], ["York (Schulich)", ""], ["McGill (Desautels)", ""], ["UBC (Sauder)", "british columbia"],
   ["TMU (Ted Rogers)", "toronto metropolitan ryerson"], ["McMaster (DeGroote)", ""], ["Ottawa (Telfer)", "uottawa"], ["Carleton (Sprott)", ""], ["Concordia (John Molson)", "jmsb"], ["Alberta", "ualberta"], ["Calgary (Haskayne)", "ucalgary"], ["Guelph (Lang)", ""], ["Brock (Goodman)", ""], ["Dalhousie (Rowe)", "dal"]];
 function askSchool(){
   const plain = t => t.normalize("NFD").toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\b(university|of)\b/g, "").replace(/ +/g, " ").trim();
-  const list = el("div"), find = el("input", {class:"input", type:"search", "aria-label":"Search schools", placeholder:"Search schools", autocomplete:"off", maxlength:"80", enterkeyhint:"done"});
-  const pick = v => answer("school", v);
+  let now = picked.school || A.school || "";
+  const list = el("div", {role:"radiogroup", "aria-labelledby":"ask-t"}), find = el("input", {class:"input", type:"search", "aria-label":"Search schools", placeholder:"Search schools", autocomplete:"off", maxlength:"80", enterkeyhint:"search"});
+  const btn = next(), skip = el("button", {class:"lv-text", type:"button", onclick: () => go("club")}, "Skip for now");
+  const choose = v => { now = v; btn.disabled = !v; skip.hidden = !!v; };
   function draw(){
     const q = plain(find.value), own = clean(find.value, 80), hits = SCHOOLS.filter(x => plain(x.join(" ")).includes(q)).slice(0, 5);
-    if (!q && A.school) { const i = hits.findIndex(x => x[0] === A.school); if (i >= 0) hits.splice(i, 1); else hits.pop(); hits.unshift([A.school]); }
-    list.replaceChildren(...hits.map(([x]) => choice(x, "", A.school === x, () => pick(x))), ...(own.length > 1 && !hits.length ? [choice("Use “" + own + "”", "", null, () => pick(own))] : []));
+    if (!q && now) { const i = hits.findIndex(x => x[0] === now); if (i >= 0) hits.splice(i, 1); else hits.pop(); hits.unshift([now]); }
+    list.replaceChildren(...hits.map(([x]) => pick(x, "", x, x === now)), ...(own.length > 1 && !hits.length ? [pick("Use “" + own + "”", "", own)] : []));
   }
-  find.addEventListener("input", draw); draw();
-  ask("Add your school", "It shows on your profile and counts in school rankings.", el("form", {class:"lv-panel lv-choices find", role:"search", onsubmit: ev => { ev.preventDefault(); const b = list.querySelector("button"); if (find.value.trim() && b) b.click(); }},
-    el("div", {class:"in"}, el("span", {html: line('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'), style:"display:contents"}), find), list),
-    el("button", {class:"lv-text", type:"button", onclick: () => go("club")}, A.school ? "Continue" : "Skip for now"));
+  // A new search starts a new choice, so Continue never sends a school that isn't on the screen
+  find.addEventListener("input", () => { choose(find.value.trim() ? "" : picked.school || A.school || ""); draw(); });
+  find.addEventListener("keydown", ev => { if (ev.key !== "Enter") return; ev.preventDefault(); const first = list.querySelector("input"); if (find.value.trim() && first) first.click(); find.blur(); });
+  list.addEventListener("change", ev => { picked.school = ev.target.value; choose(picked.school); });
+  choose(now); draw();
+  ask("Add your school", "It shows on your profile and counts in school rankings.", el("form", {class:"lv-panel picks find", id:"q", onsubmit: ev => { ev.preventDefault(); if (now) answer("school", now); }},
+    el("div", {class:"in"}, el("span", {html: line('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'), style:"display:contents"}), find), list), [skip, btn]);
   invited();
 }
 // The name of the club behind an invite link, if there is one. Asked for once
@@ -724,13 +747,13 @@ const joinCode = () => { try { return localStorage.getItem(JOIN_KEY) || ""; } ca
 function invited(){ const c = joinCode(); return invite = invite || (c.length === 6 ? save().then(r => r.error ? null : sb.rpc("club_by_code", {p_code: c})).then(r => r && r.data || "", () => "") : Promise.resolve("")); }
 function askClub(name){
   const msg = banner(), known = typeof name === "string" && name, code = el("input", {class:"input lv-code code6", id:"club", maxlength:"6", autocapitalize:"characters", autocomplete:"off", spellcheck:"false", enterkeyhint:"go", placeholder:"ABC234", value: joinCode()});
-  code.addEventListener("input", () => { msg.say(""); code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
-  const btn = el("button", {class:"btn", type:"submit"}, "Join club"), skip = el("button", {class:"lv-text", type:"button", onclick: () => run(false)}, "Skip for now");
+  const btn = next(known || code.value.length === 6, "Join club"), skip = el("button", {class:"lv-text", type:"button", onclick: () => run(false)}, "Skip for now");
+  code.addEventListener("input", () => { msg.say(""); code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); btn.disabled = code.value.length !== 6; });
   let working = false, joined = false;
-  const fail = text => { working = false; busy(btn, false, joined ? "Start first lesson" : "Join club"); skip.disabled = false; skip.hidden = joined; msg.say(text); };
+  const fail = text => { working = false; busy(btn, false, joined ? "Continue" : "Join club"); skip.disabled = false; skip.hidden = joined; msg.say(text); };
   async function run(join){
     if (working) return;
-    const v = code.value.trim(); if (join && v.length !== 6) { msg.say("Codes are 6 letters and numbers."); code.focus(); return; }
+    const v = code.value; if (join && v.length !== 6) return;
     working = true; msg.say(""); skip.disabled = true; if (join) busy(btn, true, "Joining");
     if (join && !joined) {
       const r = await save(); if (r.error) return fail("Couldn't save. Check your connection and try again.");
@@ -740,10 +763,10 @@ function askClub(name){
     }
     const r = await save(true); if (r.error) return fail("Couldn't save. Check your connection and try again.");
     if (!join) try { localStorage.removeItem(JOIN_KEY); } catch (e) {}
-    LevGate.done(user.id); nextPage(); location.replace("learn.html#first");
+    LevGate.done(user.id); nextPage(); location.replace(LevGate.tour(true) ? "index.html" : "learn.html");   // a short tour of the tabs, which ends on Learn
   }
   ask(known ? "Join this club?" : "Join your club", known ? ["You were invited to ", el("b", {}, known), "."] : "Ask a member for the code, or join one later in Network.",
-    el("form", {class: known ? "" : "lv-panel", novalidate:true, onsubmit: ev => { ev.preventDefault(); run(true); }}, !known && el("div", {class:"field"}, el("label", {for:"club"}, "Club code"), code), msg, btn), skip);
+    el("form", {class: known ? "" : "lv-panel", id:"q", novalidate:true, onsubmit: ev => { ev.preventDefault(); run(true); }}, !known && el("div", {class:"field"}, el("label", {for:"club"}, "Club code"), code), msg), [skip, btn]);
   if (!known) invited().then(n => { if (n && code.isConnected && code.value === joinCode() && !working) askClub(n); });
 }
 
@@ -756,10 +779,10 @@ async function signedIn(session){
   LevGate.use(user.id); seen("member"); noteCode(null);
   let r; try { r = await sb.rpc("onboarding_state"); } catch (error) { r = {error}; }
   if (r.error || !r.data) {
-    user = null; $("welcome").hidden = $("auth").hidden = true; $("ask").hidden = false; demo.stop();
-    return ask("Couldn't load your account", "Check your connection, then try again.", el("button", {class:"btn", type:"button", onclick: () => location.reload()}, "Try again"));
+    user = null; $("welcome").hidden = $("auth").hidden = true; $("ask").hidden = false; document.documentElement.classList.add("asking"); demo.stop();
+    return ask("Couldn't load your account", "Check your connection, then try again.", null, el("button", {class:"btn", type:"button", onclick: () => location.reload()}, "Try again"));
   }
-  const d = r.data, s = onPhone();
+  const d = r.data;
   if (!d.new) {
     LevGate.done(user.id);
     const mine = onPhone(); mine.track = mine.track || d.track || "ib"; mine.level = mine.level || d.level || "analyst"; store(LEARN_KEY, mine);
@@ -769,7 +792,7 @@ async function signedIn(session){
   let agreed = false; try { agreed = !!sessionStorage.getItem(AGREED_KEY); sessionStorage.removeItem(AGREED_KEY); } catch (e) {}
   const meta = user.user_metadata || {};
   A = {name: clean(kept.name || d.name || (sent && sent.from === "create" && sent.name) || meta.display_name || meta.full_name || meta.name, 40), terms: d.terms || kept.terms || (sent && sent.from === "create" ? TERMS : ""),
-    aim: kept.aim || d.aim || AIM_FOR[s.track] || "", level: kept.level || d.level || s.level || "", school: kept.school || d.school || ""};
+    aim: kept.aim || d.aim || "", level: kept.level || d.level || "", school: kept.school || d.school || ""};
   typed.agree = agreed;
   const open = !A.name || !A.terms ? "name" : !A.aim ? "track" : !A.level ? "level" : (kept.step || d.step) === "club" ? "club" : "school";
   go(open, "replace"); save();

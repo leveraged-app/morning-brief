@@ -20,10 +20,10 @@
 <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20270102a"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20270102a">
-<script src="assets/ui.js?v=20270102a"></script>
-<script src="assets/gate.js?v=20270102a"></script>
+<script src="assets/theme.js?v=20270102b"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102b">
+<script src="assets/ui.js?v=20270102b"></script>
+<script src="assets/gate.js?v=20270102b"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 h2{font-size:var(--t-lg);font-weight:600;margin:var(--gap) 0 0}
@@ -91,6 +91,7 @@ h3{font-size:var(--t-md);font-weight:600;margin:0}
 
   <h2>Help and legal</h2>
   <div class="lv-card">
+    <button class="lv-choice" id="tour" type="button"><span class="lv-choice-t"><b>Replay the tour</b></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
     <a class="lv-choice" href="mailto:leveragedbrief@gmail.com"><span class="lv-choice-t"><b>Contact us</b><span>leveragedbrief@gmail.com</span></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
     <a class="lv-choice" href="terms.html"><span class="lv-choice-t"><b>Terms of Use</b></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
     <a class="lv-choice" href="privacy.html"><span class="lv-choice-t"><b>Privacy Policy</b></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
@@ -151,6 +152,8 @@ try { if (window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY, {au
 document.getElementById("back").addEventListener("click", (ev) => {
   try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { ev.preventDefault(); history.back(); } } catch (e) {}
 });
+
+document.getElementById("tour").addEventListener("click", () => { if (window.LevGate && LevGate.tour()) location.href = "index.html"; else toast("Couldn't start the tour"); });
 
 // A row of choices with one pill that slides to the chosen one. desc: the line underneath that explains it
 const pills = {};

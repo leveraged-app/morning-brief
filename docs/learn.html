@@ -20,10 +20,10 @@
 <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="assets/theme.js?v=20270102a"></script>
-<link rel="stylesheet" href="assets/theme.css?v=20270102a">
-<script src="assets/ui.js?v=20270102a"></script>
-<script src="assets/gate.js?v=20270102a"></script>
+<script src="assets/theme.js?v=20270102b"></script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102b">
+<script src="assets/ui.js?v=20270102b"></script>
+<script src="assets/gate.js?v=20270102b"></script>
 <style>
 /* Colours, buttons, header, tab bar and shared motion live in assets/theme.css */
 body{overflow-x:hidden}
@@ -1145,9 +1145,11 @@ function finish(){
 }
 settleJoined();
 home();
-// Straight from set-up (learn.html#first): open question 1 of the first lesson, with nothing in between
-if(location.hash==="#first"){ history.replaceState(null,"",location.pathname);
-  const u=unitsFor(S.track).find(x=>x.level===S.level&&x.lessons.some(l=>!S.done[l.id])); if(u) startLesson(u,u.lessons.find(l=>!S.done[l.id])); }
+// The app tour (tour.js) ends here. Its button opens question 1 of the next lesson on this person's path:
+// one at their level, or else the next one left anywhere on the path, or else the first one again. It always opens something
+window.LevLearn={first:()=>!Object.keys(S.done).length,
+  start(){ const all=unitsFor(S.track), left=u=>u.lessons.some(l=>!S.done[l.id]), u=all.find(x=>x.level===S.level&&left(x))||all.find(left)||all[0];
+    startLesson(u,u.lessons.find(l=>!S.done[l.id])||u.lessons[0]); }};
 let synced=sbSync();
 // Coming back with the phone's Back button can show this page as it was: pick up what changed on the other pages
 addEventListener("pageshow",e=>{ if(e.persisted&&!inLesson&&!document.querySelector(".celebrate,.done-card")){ S=fresh(); settleJoined(); home(true); synced=sbSync(); } });
