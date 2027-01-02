@@ -50,5 +50,18 @@ class Pages(unittest.TestCase):
         self.assertIn(".w-card,.w-row{position:absolute;inset:0}", text)
 
 
+    def test_welcome_only_moves_what_is_cheap(self):
+        """Motion on Welcome and in the logo intro is transform and opacity only, so it stays smooth on phones."""
+        text = self.html("start")
+        css = text.split("#welcome{display:flex")[1].split("/* ---- the set-up questions")[0]
+        for value in re.findall(r"transition:([^;}]+)", css):
+            for part in re.sub(r"\([^)]*\)", "", value.replace("!important", "")).split(","):
+                self.assertIn(part.split()[0], {"transform", "opacity", "none"}, value)
+        script = text.split("const STILL")[1].split("// ---------- Log in, and Create account")[0]
+        self.assertNotIn("setInterval", script)
+        for frames in re.findall(r"\.animate\(\[(.*?)\],", text.split("function intro()")[1].split("async function boot")[0]):
+            self.assertLessEqual(set(re.findall(r"(\w+):", frames)), {"transform", "opacity"})
+
+
 if __name__ == "__main__":
     unittest.main()
